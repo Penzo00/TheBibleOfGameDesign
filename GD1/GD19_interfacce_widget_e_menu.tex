@@ -1,0 +1,2399 @@
+% =====================================================================
+%  Capitolo 19 — Le interfacce: Widget Blueprint, ancore, contenitori,
+%  menu, barra della vita e pannelli annidati (la quinta lezione di
+%  programmazione con i Blueprint di Unreal Engine)
+%  (Game Design, primo anno)
+%  Fonte: trascrizione della lezione GD19 (Game Design, primo anno),
+%  quinta lezione di programmazione, diretta prosecuzione dei capitoli
+%  7, 12, 13 e 16 (stesso docente: lo stesso che racconta di stare
+%  sviluppando un roguelite e che, come nel capitolo 16, lavora sul
+%  template in prima persona). Lezione in aula, con la classe che
+%  segue sul proprio progetto; alcuni arrivano a lezione iniziata e il
+%  docente ripete i passaggi d'apertura per loro.
+%  Contenuti, nell'ordine della lezione: il progetto nuovo in prima
+%  persona; le due "interfacce" di Unreal (quella grafica e quella per
+%  il codice, rimandata all'anno prossimo); il Widget Blueprint (User
+%  Widget, HUD), Designer e Graph, Palette e Library, il Canvas Panel
+%  come "monitor"; Create Widget e Add to Viewport; schermi e aspect
+%  ratio; il primo menu "a occhio" (testi sui bottoni, dimensione del
+%  font); le ancore (il "sole", il menu a tendina, mai trascinarle,
+%  ridimensionare spesso la viewport); posizioni pulite, Size To
+%  Content e Alignment (ancora, posizione, allineamento); i problemi
+%  degli studenti (il testo dentro il bottone); i contenitori (Vertical
+%  Box, Horizontal Box, Scroll Box, Fill, la gerarchia); Set Input Mode
+%  (UI Only, Game Only, Game and UI), Get Player Controller e Show Mouse
+%  Cursor; rinominare tutto; gli eventi dei bottoni (On Clicked, Print
+%  String, Quit Game, Open Level, la mappa vuota del menu); Is Variable
+%  e Set Text; l'esercizio della barra della vita (Progress Bar, tre
+%  testi in un Horizontal Box, le variabili sul personaggio, Event Tick,
+%  Get Player Pawn, cast, To Text con zero decimali come in Overwatch,
+%  Set Percent fra 0 e 1, la damage box, gli errori tipici); gli stessi
+%  concetti degli Actor con nomi diversi (Create Widget, Construct, Pre
+%  Construct, Tick, Remove from Parent); perché i widget si creano
+%  tutti subito e si nascondono (la Game Mode, il roguelite a stanze, il
+%  popup che si apre tre volte); il Level Blueprint e i giochi su Steam
+%  con il 90% del codice lì dentro, il game designer e il timer da
+%  portare su tre livelli; il Background Blur e l'ancora a tutto
+%  schermo; il pannello delle impostazioni come widget annidato (box
+%  dentro box, Spacer, chi fa solo UI, la preview su altri schermi); la
+%  visibilità (Visible, Collapsed, Hidden, Not Hit-Testable) e Set
+%  Visibility; il bottone unico per tutto il gioco; l'Event Dispatcher
+%  per far uscire un evento da un widget figlio; l'esercitazione del
+%  gioco "clicker" (slider, checkbox, gli eventi degli slider, le
+%  opinioni del docente sugli idle game, lo stile dei bottoni e i
+%  corner radius, la Render Opacity, l'Image con texture, materiali e
+%  video); Add Child to Vertical Box e il For Loop; le domande sui task
+%  (le animazioni, le timeline che nei widget non ci sono); il Widget
+%  Component negli Actor; mai usare Scale e Translation del Render
+%  Transform.
+%  Integrazioni dai libri "Blueprints Visual Scripting for Unreal Engine
+%  5" (Romero, Sewell) e "The Art of Game Design: A Book of Lenses"
+%  (Jesse Schell, terza edizione, capitolo 15), segnalate come
+%  approfondimenti. Rimandi ai capitoli UE11 e UE12 della parte
+%  "Fondamenti di Unreal Engine", che trattano gli stessi strumenti da
+%  un'altra angolazione.
+%
+%  Pacchetti richiesti nel preambolo del libro (già presenti nel
+%  main.tex): \usepackage{booktabs}, \usepackage{amsmath},
+%  \usepackage{enumitem}, \usepackage{tikz} con
+%    \usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,
+%      arrows.meta,positioning,calc,fit}
+%  (le librerie vanno caricate nel preambolo, non nel capitolo).
+%  Tutte le etichette di questo capitolo hanno il prefisso "gd19:"
+%  (gd19:sec:..., gd19:fig:..., gd19:tab:...) e tutti gli stili TikZ
+%  "propri" il prefisso "gd19", per non collidere con gli altri
+%  capitoli. I grafi Blueprint usano le macro di bp-tikz.tex (la piccola
+%  libreria in tasks/gd7-blueprint/), incluse qui sotto così che il
+%  capitolo sia autosufficiente; sono protette da un controllo, quindi
+%  se un altro capitolo le ha già definite non vengono ridefinite.
+%
+%  Nota sulla fonte: la trascrizione automatica è buona nelle
+%  spiegazioni fatte a tutta la classe (ancore, contenitori, input,
+%  bottoni, barra della vita, nomi, ciclo di vita, visibilità, bottone
+%  unico, dispatcher, Add Child), ma i momenti in cui la classe lavora
+%  da sola e il docente gira fra i banchi sono quasi interamente
+%  rovinati: il riconoscimento vocale ha riempito i silenzi con frasi
+%  in loop ("La situazione è quella che abbiamo trovato", "Se qualcuno
+%  di voi ha lavorato con me, non lo so", "E questo da l'anto", "si
+%  sbaglia il fatto che", "Mi spieghi cosa?", "Un'altra cosa", "Tutto
+%  ciò che vado a vedere", "fannu", "Il. Il. Il.", "sono in giro", "non
+%  prendermi per farla", una lunga sequenza di numeri "1:1:1:2") e con
+%  brani captati da una fonte esterna o inventati (frasi sulla
+%  "dottrina sul mercato del lavoro", "la migliore dal 2005", "il
+%  numero dei funzionari della società", "Signor Presidente, onorevoli
+%  colleghi", "il governo di Sarajevo", "Papa Nero", "Vittorio Prodi",
+%  "la società civile", "un'area di riscaldamento"): sono artefatti,
+%  omessi. Verso la fine si sente per qualche secondo il parlato di un
+%  video o di una partita a The Binding of Isaac (la scelta fra "il
+%  D6", "il Remote Detonator", "il Worm Friend"), estraneo alla lezione
+%  e omesso. Le risposte individuali agli studenti sono ricostruite solo
+%  dove il senso è certo. Diversi nomi sono storpiati ("RIA", "Arria"
+%  per Unreal; "bluetooth classici" per Blueprint Class; "HD", "HV",
+%  "HOD", "acqua" per HUD; "retrodomani" e "retributivo" per Return
+%  Value; "chiamo spanel", "canvaspan" per Canvas Panel; "virtual box",
+%  "visual box", "verità box" per Vertical Box; "Pelé" per Play; "set
+%  text sette mesce" per Settings; "Quantum Browser" per Content
+%  Browser; "GetPlayerPhone" per Get Player Pawn; "event TIC",
+%  "eventic" per Event Tick; "MaxEnt", "Arsen", "delta" per Max Health,
+%  Health; "7%" per Set Percent; "flotte" per float; "sole" per il
+%  medaglione dell'ancora; "SAIS" per Size; "Love Company", "Game
+%  Compact" per il logo dell'azienda; "Fast Traction Character" per
+%  First Person Character; "Post-it-en-Dispatch" per Event Dispatcher;
+%  "long clicked" e "Wicked" per On Clicked; "Roglite" per roguelite;
+%  "gamma file" per un pannello contenitore; "Brash" per Brush; "Correa"
+%  per Corner Radius): dove il riferimento è ricostruibile con certezza
+%  lo si riporta nella forma corretta; dove non lo è, lo si segnala in
+%  nota invece di indovinare. Le figure sono ricostruzioni schematiche
+%  dei widget e dei grafi costruiti a lezione, non screenshot.
+% =====================================================================
+
+% --- Macro per i grafi Blueprint (da tasks/gd7-blueprint/bp-tikz.tex) --
+% Richiedono TikZ e la libreria calc, già caricati nel preambolo.
+\ifcsname bpnode\endcsname\else
+\pgfdeclarelayer{bpbg}
+\pgfdeclarelayer{bpcomment}
+\pgfdeclarelayer{bpwire}
+\pgfsetlayers{bpbg,bpcomment,bpwire,main}
+
+% --- colori dell'editor ----------------------------------------------
+\definecolor{bpBg}{HTML}{262626}
+\definecolor{bpGridFine}{HTML}{2E2E2E}
+\definecolor{bpGridBold}{HTML}{1A1A1A}
+\definecolor{bpBody}{HTML}{141414}
+\definecolor{bpOutline}{HTML}{060606}
+\definecolor{bpText}{HTML}{F0F0F0}
+\definecolor{bpSub}{HTML}{B4B4B4}
+\definecolor{bpValBg}{HTML}{0C0C0C}
+\definecolor{bpValBorder}{HTML}{5A5A5A}
+
+% header dei nodi
+\definecolor{bpHEvent}{HTML}{8E1B1B}   % eventi (rosso)
+\definecolor{bpHFunc}{HTML}{1F5A8C}    % funzioni con esecuzione (blu)
+\definecolor{bpHPure}{HTML}{3F7A2E}    % funzioni pure, senza esecuzione (verde)
+\definecolor{bpHCast}{HTML}{14706F}    % cast (verde acqua)
+\definecolor{bpHFlow}{HTML}{5C5C5C}    % controllo del flusso, macro (grigio)
+\definecolor{bpHVar}{HTML}{3A3A3A}     % SET di una variabile
+
+% pin e fili, un colore per tipo di dato (come nell'editor)
+\definecolor{bpPinexec}{HTML}{FFFFFF}
+\definecolor{bpPinbool}{HTML}{A00000}
+\definecolor{bpPinint}{HTML}{1FE3AF}
+\definecolor{bpPinfloat}{HTML}{9DF53D}
+\definecolor{bpPinstr}{HTML}{F72BD3}
+\definecolor{bpPinname}{HTML}{C98AF7}
+\definecolor{bpPintext}{HTML}{E2779A}
+\definecolor{bpPinvec}{HTML}{F8C624}
+\definecolor{bpPinrot}{HTML}{A0B3FC}
+\definecolor{bpPintrans}{HTML}{F77A10}
+\definecolor{bpPinobj}{HTML}{19A7F2}
+\definecolor{bpPinclass}{HTML}{7B2BC4}
+\definecolor{bpPinsoft}{HTML}{98F2FF}
+\definecolor{bpPinstruct}{HTML}{1458C8}
+\definecolor{bpPinwild}{HTML}{8A8A8A}
+\definecolor{bpPinenum}{HTML}{0D7A6B}
+\definecolor{bpPinskip}{HTML}{141414}
+
+\def\bpRow{0.42}
+\def\bpExecStr{exec}
+\def\bpSkipStr{skip}
+\def\bpCompactStr{compact}
+
+\tikzset{
+  bpTitle/.style={text=bpText, font=\sffamily\scriptsize\bfseries,
+                  inner sep=0pt, align=left},
+  bpTitleC/.style={text=bpSub, font=\sffamily\large\bfseries, inner sep=0pt},
+  bpLabel/.style={text=bpText, font=\sffamily\tiny, inner sep=0pt},
+  bpNoteSty/.style={text=bpSub, font=\sffamily\tiny\itshape, align=left,
+                    inner sep=1pt},
+}
+
+\newcommand{\bpval}[1]{{\setlength{\fboxsep}{0.8pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{bpValBorder}{bpValBg}{\textcolor{bpText}{\,#1\,}}}}
+\newcommand{\bpsub}[1]{{\color{bpSub}\tiny\itshape\mdseries #1}}
+
+% conta gli elementi non vuoti di una lista "tipo/etichetta, ..."
+\newcommand{\bpcountlist}[1]{%
+  \gdef\bpres{0}%
+  \foreach \bpt/\bpl in {#1}{%
+    \ifx\bpt\empty\else
+      \pgfmathtruncatemacro\bptmp{\bpres+1}\global\let\bpres\bptmp
+    \fi}}
+
+% disegna un pin: tipo, x, y
+\newcommand{\bpXpin}[3]{%
+  \edef\bpPT{#1}%
+  \ifx\bpPT\bpExecStr
+    \fill[bpPinexec] (#2-0.085,#3+0.085) -- (#2+0.02,#3+0.085)
+       -- (#2+0.105,#3) -- (#2+0.02,#3-0.085) -- (#2-0.085,#3-0.085) -- cycle;
+  \else\ifx\bpPT\bpSkipStr
+  \else
+    \fill[bpPin#1] (#2,#3) circle (0.07);
+    \draw[bpPin#1!60!black, line width=0.3pt] (#2,#3) circle (0.07);
+  \fi\fi}
+
+% il nodo generico
+\newcommand{\bpnode}[8][1]{%
+  \bpcountlist{#7}\edef\bpNin{\bpres}%
+  \bpcountlist{#8}\edef\bpNout{\bpres}%
+  \pgfmathsetmacro\bpRows{max(\bpNin,\bpNout,1)}%
+  \edef\bpHC{#4}%
+  \ifx\bpHC\bpCompactStr
+    \def\bpHead{0.06}%
+  \else
+    \pgfmathsetmacro\bpHead{0.14+0.34*#1}%
+  \fi
+  \pgfmathsetmacro\bpH{\bpHead+\bpRows*\bpRow+0.12}%
+  \begin{scope}[shift={(#3)}]
+    \fill[black, opacity=0.45, rounded corners=4pt]
+         (0.07,-0.07) rectangle ++(#6,-\bpH);
+    \fill[bpBody, rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+    \ifx\bpHC\bpCompactStr
+      \node[bpTitleC] at ({#6-0.52},{-\bpH/2}) {#5};
+    \else
+      \begin{scope}
+        \clip[rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+        \shade[left color=#4, right color=#4!30!bpBody]
+              (0,0) rectangle (#6,-\bpHead);
+      \end{scope}
+      \node[bpTitle, anchor=west] at (0.14,{-\bpHead/2}) {#5};
+    \fi
+    \draw[bpOutline, line width=0.6pt, rounded corners=4pt]
+         (0,0) rectangle (#6,-\bpH);
+    \coordinate (#2-c)  at ({#6/2},{-\bpH/2});
+    \coordinate (#2-n)  at ({#6/2},0);
+    \coordinate (#2-s)  at ({#6/2},-\bpH);
+    \coordinate (#2-w)  at (0,{-\bpH/2});
+    \coordinate (#2-e)  at (#6,{-\bpH/2});
+    \coordinate (#2-sw) at (0,-\bpH);
+    \coordinate (#2-ne) at (#6,0);
+    \foreach \bpt/\bpl [count=\bpk] in {#7}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{0.17}{\bpy}%
+        \coordinate (#2-i\bpk) at (0.17,\bpy);
+        \node[bpLabel, anchor=west] at (0.33,\bpy) {\bpl};
+      \fi}%
+    \foreach \bpt/\bpl [count=\bpk] in {#8}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{#6-0.17}{\bpy}%
+        \coordinate (#2-o\bpk) at (#6-0.17,\bpy);
+        \node[bpLabel, anchor=east] at (#6-0.33,\bpy) {\bpl};
+      \fi}%
+  \end{scope}}
+
+% il GET di una variabile: una "pillola" con un'uscita
+\newcommand{\bpget}[5]{%
+  \begin{scope}[shift={(#2)}]
+    \fill[black, opacity=0.45, rounded corners=6pt]
+         (0.06,-0.06) rectangle ++(#5,-0.46);
+    \begin{scope}
+      \clip[rounded corners=6pt] (0,0) rectangle (#5,-0.46);
+      \shade[left color=bpPin#3!40!bpBody, right color=bpBody]
+            (0,0) rectangle (#5,-0.46);
+    \end{scope}
+    \draw[bpOutline, line width=0.6pt, rounded corners=6pt]
+         (0,0) rectangle (#5,-0.46);
+    \node[bpTitle, anchor=west] at (0.14,-0.23) {#4};
+    \bpXpin{#3}{#5-0.17}{-0.23}%
+    \coordinate (#1-o1) at (#5-0.17,-0.23);
+    \coordinate (#1-n) at ({#5/2},0);
+    \coordinate (#1-s) at ({#5/2},-0.46);
+  \end{scope}}
+
+% un filo (sotto i nodi)
+\newcommand{\bpwire}[3]{%
+  \begin{pgfonlayer}{bpwire}
+    \edef\bpWT{#1}%
+    \ifx\bpWT\bpExecStr\def\bpWW{1.15pt}\else\def\bpWW{0.95pt}\fi
+    \draw[bpPin#1, line width=\bpWW]
+      let \p1=(#2), \p2=(#3),
+          \n1={ifthenelse(\x2<\x1, 45pt, max(12pt, abs(\x2-\x1)*0.45))} in
+      (#2) .. controls +(\n1,0) and +(-\n1,0) .. (#3);
+  \end{pgfonlayer}}
+
+% riquadro di commento
+\newcommand{\bpcomment}[3]{%
+  \begin{pgfonlayer}{bpcomment}
+    \fill[white, opacity=0.07, rounded corners=3pt] (#1) rectangle (#2);
+    \draw[white!45!bpBg, rounded corners=3pt, line width=0.4pt] (#1) rectangle (#2);
+    \begin{scope}
+      \clip[rounded corners=3pt] (#1) rectangle (#2);
+      \path (#1) coordinate (bpcA) (#2) coordinate (bpcB);
+      \path ($(bpcA)+(0,-0.42)$) coordinate (bpcH);
+      \fill[white, opacity=0.10] (bpcA) rectangle (bpcB |- bpcH);
+    \end{scope}
+    \node[text=bpText, font=\sffamily\scriptsize\bfseries, anchor=north west,
+          inner sep=3pt] at (#1) {#3};
+  \end{pgfonlayer}}
+
+\newcommand{\bpnote}[2]{\node[bpNoteSty, anchor=north west] at (#1) {#2};}
+
+% l'ambiente grafo
+\newenvironment{bpgraph}[1][]{%
+  \begin{tikzpicture}[#1]}{%
+  \begin{pgfonlayer}{bpbg}
+    \path (current bounding box.south west) ++(-0.35,-0.35) coordinate (bpSW);
+    \path (current bounding box.north east) ++(0.35,0.35) coordinate (bpNE);
+    \fill[bpBg] (bpSW) rectangle (bpNE);
+    \begin{scope}
+      \clip (bpSW) rectangle (bpNE);
+      \draw[bpGridFine, line width=0.3pt, step=0.25] (bpSW) grid (bpNE);
+      \draw[bpGridBold, line width=0.5pt, step=2] (bpSW) grid (bpNE);
+    \end{scope}
+  \end{pgfonlayer}
+  \end{tikzpicture}}
+\fi
+
+\chapter[Le interfacce: widget, ancore e menu]{Le interfacce: Widget Blueprint,
+ancore, menu e la barra della vita}
+\label{gd19:cap:interfacce}
+
+Dopo i salvataggi del capitolo~\ref{gd16:cap:salvataggi}, la \textbf{quinta
+lezione di programmazione} con i Blueprint, con lo stesso docente dei
+capitoli~\ref{gd7:cap:blueprint}, \ref{gd12:cap:array-timeline},
+\ref{gd13:cap:git-componenti} e~\ref{gd16:cap:salvataggi}, affronta finalmente
+ciò che nei capitoli precedenti era stato rimandato più volte: le
+\textbf{interfacce}, cioè i \textbf{widget}. Nel capitolo~\ref{gd13:cap:git-componenti}
+il docente aveva mostrato come far comparire dei dati a schermo ``senza i
+widget'', con un Print String, perché ``ancora non conosciamo i widget, le
+interfacce visive''; e nel capitolo~\ref{gd16:cap:salvataggi} il trucco del
+Print String sull'Event Tick era stato presentato proprio come un ripiego in
+attesa di questa lezione. Ora si fa sul serio.
+
+È una lezione quasi interamente pratica, costruita su \textbf{tre
+esercizi} che crescono di complessità: un \textbf{menu principale}, la
+\textbf{barra della vita} del personaggio e, alla fine, un piccolo
+\textbf{gioco clicker} fatto solo di interfaccia. In mezzo, il docente fissa
+alcune regole che ripete con un'insistenza insolita (``su questa cosa qua
+dovrete farci un sacco di pratica, perché è super importante''): le
+\textbf{ancore}, i numeri \textbf{puliti} nelle posizioni, i
+\textbf{contenitori}, i \textbf{nomi} da dare a ogni elemento, il fatto che i
+widget si creano \textbf{una volta sola} e poi si mostrano e si nascondono, e
+il \textbf{bottone unico} da riusare in tutto il gioco. Chi ha letto i
+capitoli~\ref{ue11:cap:ui} e~\ref{ue12:cap:interazione} della parte
+\emph{Fondamenti di Unreal Engine} ritroverà gli stessi strumenti visti da un
+altro docente e con un altro taglio: qui l'accento è sul \emph{fare bene} la
+UI, perché funzioni su qualunque schermo e resti modificabile.
+
+La struttura della lezione, e quindi del capitolo, è questa:
+\begin{enumerate}
+  \item il progetto nuovo e le due ``interfacce'' di Unreal
+        (sezione~\ref{gd19:sec:apertura});
+  \item il \textbf{Widget Blueprint}: Designer e Graph, Palette, Canvas Panel
+        (sezione~\ref{gd19:sec:widget});
+  \item \textbf{Create Widget} e \textbf{Add to Viewport}, e il problema degli
+        schermi diversi (sezione~\ref{gd19:sec:viewport});
+  \item il primo menu ``a occhio'' e perché non funziona
+        (sezione~\ref{gd19:sec:menu-occhio});
+  \item le \textbf{ancore}, la posizione e l'\textbf{alignment}
+        (sezioni~\ref{gd19:sec:ancore} e~\ref{gd19:sec:allineamento});
+  \item i \textbf{contenitori}: Vertical Box, Horizontal Box, Scroll Box
+        (sezione~\ref{gd19:sec:box});
+  \item il mouse e l'\textbf{input mode} (sezione~\ref{gd19:sec:input});
+  \item dare un nome a tutto, \textbf{Is Variable} e gli \textbf{eventi dei
+        bottoni} (sezioni~\ref{gd19:sec:nomi} e~\ref{gd19:sec:bottoni});
+  \item l'esercizio della \textbf{barra della vita}
+        (sezione~\ref{gd19:sec:vita});
+  \item gli stessi concetti degli Actor con \textbf{nomi diversi}, e perché i
+        widget si creano \textbf{tutti subito} (sezioni~\ref{gd19:sec:nomi-diversi}
+        e~\ref{gd19:sec:ciclo});
+  \item il \textbf{Level Blueprint}, da usare pochissimo
+        (sezione~\ref{gd19:sec:level-bp});
+  \item il \textbf{Background Blur} e l'ancora a tutto schermo
+        (sezione~\ref{gd19:sec:blur});
+  \item i \textbf{widget annidati}: il pannello delle impostazioni, la
+        \textbf{visibilità}, il bottone unico e l'\textbf{Event Dispatcher}
+        (sezioni~\ref{gd19:sec:settings}--\ref{gd19:sec:dispatcher});
+  \item l'esercitazione del \textbf{clicker}: slider, stile dei bottoni,
+        immagini, \textbf{Add Child} (sezioni~\ref{gd19:sec:clicker}
+        e~\ref{gd19:sec:add-child});
+  \item le domande sui task, il \textbf{Widget Component} e l'avvertimento
+        sul \textbf{Render Transform} (sezioni~\ref{gd19:sec:domande},
+        \ref{gd19:sec:widget-component} e~\ref{gd19:sec:transform}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Un progetto nuovo, e due ``interfacce''}
+\label{gd19:sec:apertura}
+
+\subsection{Si riparte dalla prima persona}
+
+``Sì, facciamo un progetto nuovo.'' Il docente ne ha appena creato uno con il
+template \textbf{in prima persona}, lo stesso usato per i salvataggi
+(sezione~\ref{gd16:sec:template}), e chiede alla classe di fare altrettanto,
+``così ce l'abbiamo e possiamo partire da qui''. Mentre i progetti si aprono
+(``dite un attimino come siete messi con l'apertura del progetto: se l'avete
+carico, se sta caricando''), mostra i primi passaggi su un widget di prova, con
+la promessa di rifarli da capo ``quando vi avrà caricato tutti quanti''. Diversi
+studenti arrivano a lezione iniziata, e più volte il docente ripete i passaggi
+d'apertura ``per chi è arrivato dopo''.
+
+\subsection{Interfaccia grafica e interfaccia per il codice}
+
+La prima avvertenza è terminologica, e serve a non fare confusione quando si
+parla con gli altri:
+\begin{quote}
+Da fare attenzione che su Unreal ci sono due tipi di interfacce, ma sono due
+concetti completamente separati. Ci sono le interfacce quelle grafiche, quindi
+quelle che vi aspettate, l'HUD, eccetera, eccetera, e poi c'è l'interfaccia per
+i codici, che è una roba completamente separata che vedremo l'anno prossimo.
+Quindi fate attenzione quando parlate a sapere la differenza.
+\end{quote}
+Quella di oggi è la \textbf{UI} (\emph{User Interface}): tutto ciò che il
+giocatore vede ``sopra'' il gioco, barre, menu, testi, mappe. L'altra è la
+\textbf{Blueprint Interface}, un meccanismo di programmazione con cui
+Blueprint diversi si scambiano messaggi senza conoscere l'uno il tipo
+dell'altro.
+
+\paragraph{Approfondimento: la Blueprint Interface, in anticipo.} Chi vuole
+sapere fin d'ora che cos'è la ``interfaccia per i codici'' la trova nel
+capitolo~\ref{ue12:cap:interazione} (sezione~\ref{ue12:sec:bpi}), dove un
+altro docente la usa per un sistema di interazione: un'interfaccia dichiara
+delle funzioni senza implementarle, e ogni Blueprint che la
+``implementa'' decide che cosa fare quando gliele si chiama. Romero e Sewell la
+descrivono come un \emph{contratto}: chi chiama non ha bisogno di fare un
+cast, perché gli basta sapere che l'altro ``rispetta il contratto''. Con la UI
+di questo capitolo non ha nulla in comune se non il nome.
+
+% ---------------------------------------------------------------------
+\section{Il Widget Blueprint}
+\label{gd19:sec:widget}
+
+\subsection{Crearlo}
+
+``Come si creano le interfacce? Tasto destro, \textbf{User Interface}.'' Nel
+Content Browser: tasto destro, \textbf{User Interface} $\rightarrow$
+\textbf{Widget Blueprint}; nella finestra che chiede la classe di partenza,
+``c'è lo \textbf{User Widget}, che sarebbe quello base: facciamo sempre
+questo''. Il primo lo si chiama \textbf{HUD} (\emph{Heads-Up Display}, il
+nome tradizionale dell'interfaccia di gioco sempre a schermo).
+
+\subsection{Designer e Graph}
+
+``Questa è la schermata del widget.'' La cosa comoda, osserva il docente, è
+che, come negli Actor, ``c'è una parte visiva e una parte di codice'':
+\begin{itemize}
+  \item il \textbf{Designer}, in alto a destra, per la parte visiva: si
+        dispongono gli elementi come su una tela;
+  \item il \textbf{Graph}, per la parte di codice, ``esattamente come quella
+        dei Blueprint Class classici che abbiamo sempre visto''.
+\end{itemize}
+``Fin qua direi abbastanza facile.''
+
+\subsection{La Palette (e la Library)}
+
+``Come abbiamo i componenti sugli Actor, qua c'è la \textbf{Palette}, che ha
+tutti quanti gli elementi'': bottoni (\emph{Button}), immagini
+(\emph{Image}), \emph{Slider}, \emph{Progress Bar}, testi (\emph{Text}),
+``tutto quanto quello che ci può servire da mettere poi nel nostro gioco''.
+Accanto alla Palette c'è una seconda scheda, \textbf{Library}: più avanti
+nella lezione il docente toglie un dubbio che molti si pongono.
+\begin{quote}
+Palette e Library sono la stessa cosa, soltanto con due interfacce lievemente
+diverse. Completamente inutile come roba. Quindi non sono robe diverse da
+imparare: sono semplicemente la stessa roba con due viste.
+\end{quote}
+Gli elementi trascinati nel Designer compaiono nella \textbf{Hierarchy}, la
+gerarchia del widget, che funziona ``come i componenti'' di un Actor: chi sta
+dentro chi lo decide l'albero, non la posizione sullo schermo
+(sezione~\ref{gd19:sec:box}).
+
+\subsection{Prima di tutto, il Canvas Panel}
+
+Si potrebbe essere tentati di trascinare subito dentro bottoni e testi. ``Il
+fatto è che non possiamo, cioè possiamo, ma non dobbiamo metterli tutti quanti
+semplicemente trascinandoli dentro subito, perché ci manca una cosa, che è il
+\textbf{Canvas Panel}.''
+\begin{quote}
+Prendiamo un Canvas Panel e lo mettiamo dentro. E questo qua definisce proprio
+lo schermo che avremo. Quindi questo qua sarà il nostro monitor del nostro
+gioco.
+\end{quote}
+Solo dopo, ``sì, possiamo metterci bottoni, immagini, slider, testi, tutto
+quanto ciò che preferiamo'', dentro il Canvas Panel.
+
+\paragraph{Approfondimento: perché il Canvas viene prima.} Nel
+capitolo~\ref{ue11:cap:ui} (sezione~\ref{ue11:sec:progress}) uno studente non
+riusciva ad aggiungere il Canvas Panel dopo aver trascinato una Progress Bar
+in un widget vuoto: la barra era diventata la \emph{radice} del widget, e un
+elemento come la Progress Bar non può contenere figli. Il Canvas Panel è un
+\emph{pannello}, cioè un elemento fatto apposta per contenerne altri, e il
+solo che permette di posizionarli liberamente con ancore e coordinate. Romero e
+Sewell (capitolo~7): ``il grande rettangolo nella vista del grafo rappresenta i
+confini dello schermo che il giocatore vedrà, ed è chiamato \emph{canvas}'':
+è l'oggetto Canvas Panel al livello più alto della Hierarchy. Nelle versioni
+recenti di Unreal un Widget Blueprint nuovo nasce \emph{vuoto}, senza Canvas:
+per questo il docente insiste che sia la prima cosa da aggiungere.
+
+% ---------------------------------------------------------------------
+\section{Sullo schermo: Create Widget e Add to Viewport}
+\label{gd19:sec:viewport}
+
+\subsection{Creare non basta}
+
+Premendo Play, ``chiaramente non vediamo niente di quello che abbiamo messo
+sull'interfaccia'': il widget esiste come asset, ma nessuno lo ha ancora
+\emph{creato} nel gioco. ``Ricordiamoci questi due nodi che servono per
+crearlo.'' Il docente li mette, per ora, nel \textbf{First Person
+Character}, all'\textbf{Event BeginPlay}: ``quando viene creato il nostro
+personaggio''.
+\begin{enumerate}
+  \item \textbf{Create Widget}, con il pin \emph{Class} impostato sul widget
+        appena fatto (HUD). Premendo Play, però, ``non funziona comunque,
+        perché non basta crearlo il widget: bisogna anche metterlo sullo
+        schermo. Perché potremmo anche crearlo e poi non metterlo sullo
+        schermo, per altri motivi'' (motivi che si vedranno nella
+        sezione~\ref{gd19:sec:add-child});
+  \item \textbf{Add to Viewport}, tirato fuori dal \textbf{Return Value} del
+        Create Widget.
+\end{enumerate}
+``Mi raccomando, collegatelo sempre al Return Value, altrimenti non sa cosa
+mettere sullo schermo'' (figura~\ref{gd19:fig:viewport}). Ora, premendo Play,
+compaiono gli elementi messi nel Designer: ``lo slider, il testo, i tasti:
+stesso identico''.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.86\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{cw}{3.6,0}{bpHFunc}{Create HUD Widget}{3.6}{exec/, class/Class \bpval{HUD}, obj/Owning Player}{exec/, obj/Return Value}
+  \bpnode{av}{8.2,0}{bpHFunc}{Add to Viewport}{3.0}{exec/, obj/Target, int/ZOrder \bpval{0}}{exec/}
+  \bpwire{exec}{bp-o1}{cw-i1}
+  \bpwire{exec}{cw-o1}{av-i1}
+  \bpwire{obj}{cw-o2}{av-i2}
+  \bpnote{3.6,-2.2}{il Return Value è il widget appena creato:\\senza questo filo Add to Viewport non sa che cosa mostrare}
+\end{bpgraph}}
+\caption{I due nodi che portano un widget sullo schermo. \emph{Create Widget}
+crea un'istanza del Widget Blueprint scelto nel pin \emph{Class} (il nodo
+prende il nome del widget: \emph{Create HUD Widget}); \emph{Add to Viewport}
+la aggiunge alla viewport. Creare senza aggiungere è possibile, e a volte
+voluto.}
+\label{gd19:fig:viewport}
+\end{figure}
+
+\subsection{Non tutti gli schermi sono uguali}
+
+``Di base, in realtà, c'è questo.'' Ma il docente mette subito le mani avanti:
+\begin{quote}
+Chiaramente ci sono molte cose di cui tener conto, tra cui per esempio il fatto
+che non tutti i monitor siano della stessa dimensione e grandezza. L'aspect
+ratio anche cambia, quindi tipo verticale, orizzontale, più stretchato, meno:
+sono tutta una serie di cose da tenere in considerazione.
+\end{quote}
+Tutto il resto della lezione, in un certo senso, è la risposta a questo
+problema.
+
+% ---------------------------------------------------------------------
+\section{Il primo menu, a occhio}
+\label{gd19:sec:menu-occhio}
+
+``Io direi di partire semplici e provare a fare un \textbf{menu principale}.''
+Si trascinano dentro bottoni e testi; ``i testi si possono mettere sui
+bottoni'': trascinando un \emph{Text} sopra un \emph{Button}, il testo diventa
+la scritta del bottone. ``E come tutti quanti i componenti sugli Actor, qua sul
+widget possiamo modificare i \textbf{dettagli}.'' La consegna è volutamente
+approssimativa:
+\begin{quote}
+Vi lascio cinque minuti soltanto per fare così, a occhio, un setup di un menu.
+Quindi menu, poi Play, Quit, eccetera, eccetera.
+\end{quote}
+Un suggerimento pratico dato durante il lavoro: la \textbf{dimensione del
+testo} non si cambia allargando la casella, ma nei dettagli del testo, alla
+voce \emph{Font} $\rightarrow$ \textbf{Size}, ``che potreste non trovare''.
+
+\subsection{Ed ecco che cosa succede}
+
+``Abbiamo tutti quanti una cosa approssimativa, circa.'' Premendo Play, ``in
+teoria, tutto quanto è storto, tutto quanto sballato''. Peggio: ridimensionando
+la finestra del gioco, gli elementi escono dallo schermo. ``Già non funziona
+molto bene. Tutti i tasti sono messi un po' così, neanche della stessa
+dimensione: chiaramente dobbiamo fare un lavoro un pochettino migliore.''
+
+% ---------------------------------------------------------------------
+\section{Le ancore}
+\label{gd19:sec:ancore}
+
+\subsection{Il concetto più importante, e il meno intuitivo}
+
+\begin{quote}
+Il concetto più importante, ma poco intuitivo, sui widget sono le
+\textbf{ancore}. Le ancore sono fondamentali. Se fate male queste, i vostri
+widget sono da buttare, fondamentalmente, perché proprio non possono funzionare
+sui dispositivi vari.
+\end{quote}
+Selezionando un elemento nel Designer compare ``questa specie di \textbf{sole}
+qui in alto a sinistra'': è l'ancora, e ``vuol dire che si ancorerà lì''. La
+posizione dell'elemento viene misurata \emph{da quel punto}. Per ciò che sta
+davvero in alto a sinistra, ``tipo, che ne so, le quest'', l'ancora di default
+funziona. Per qualcosa al centro no, ``perché lui prende la distanza tra il
+bordo dello schermo e qui'': se lo schermo si allarga, la distanza resta la
+stessa e l'elemento non è più al centro.
+
+\subsection{Dove ancorare}
+
+La regola è intuitiva: \emph{si ancora un elemento al punto dello schermo a
+cui appartiene}.
+\begin{itemize}
+  \item ``Se dovessi mettere, che ne so, la \textbf{minimappa} qua'' (in alto
+        a destra), ``la ancorerei da questa parte'';
+  \item ``se devo mettere la \textbf{barra della vita} qua sotto, la ancorerei
+        qui sotto'';
+  \item il \textbf{titolo} e i bottoni del menu, che stanno al centro,
+        vanno ancorati al centro (il titolo in alto al centro);
+  \item il \textbf{logo dell'azienda}, che il docente aggiunge al menu in
+        basso a destra, ``chiaramente'' si ancora in basso a destra.
+\end{itemize}
+``Abbastanza facile.'' La prova del logo è eloquente: ancorato in basso a
+destra, ridimensionando la finestra resta sempre nell'angolo; ``se lo
+ancorassi, per esempio, qui in alto'' e ridimensionassi, ``vedete che scompare
+via quando cambio la dimensione: invece deve sempre stare nello schermo''
+(figura~\ref{gd19:fig:ancore}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+  gd19sun/.style={draw=orange!80!black, fill=orange!60, circle, inner sep=1.6pt},
+  gd19el/.style={draw, fill=white, rounded corners=1pt, inner sep=2pt, font=\scriptsize}]
+  % schermo piccolo
+  \draw[very thick, fill=gray!6] (0,0) rectangle (6.4,3.6);
+  \node[anchor=south west] at (0,3.65) {\textbf{finestra stretta}};
+  % schermo largo
+  \begin{scope}[xshift=7.4cm]
+    \draw[very thick, fill=gray!6] (0,0) rectangle (8.6,3.6);
+    \node[anchor=south west] at (0,3.65) {\textbf{finestra larga}};
+  \end{scope}
+  % --- finestra stretta ---
+  \node[gd19sun] at (0,3.6) {};
+  \node[gd19el, anchor=north west] at (0.25,3.35) {quest};
+  \node[gd19sun] at (6.4,3.6) {};
+  \node[gd19el, anchor=north east] at (6.15,3.35) {minimappa};
+  \node[gd19sun] at (3.2,0) {};
+  \node[gd19el, anchor=south, fill=red!25] at (3.2,0.25) {barra della vita};
+  \node[gd19sun] at (6.4,0) {};
+  \node[gd19el, anchor=south east] at (6.15,0.25) {logo};
+  \node[gd19sun] at (3.2,1.8) {};
+  \node[gd19el] at (3.2,1.8) {menu al centro};
+  % --- finestra larga: stesse ancore ---
+  \begin{scope}[xshift=7.4cm]
+    \node[gd19sun] at (0,3.6) {};
+    \node[gd19el, anchor=north west] at (0.25,3.35) {quest};
+    \node[gd19sun] at (8.6,3.6) {};
+    \node[gd19el, anchor=north east] at (8.35,3.35) {minimappa};
+    \node[gd19sun] at (4.3,0) {};
+    \node[gd19el, anchor=south, fill=red!25] at (4.3,0.25) {barra della vita};
+    \node[gd19sun] at (8.6,0) {};
+    \node[gd19el, anchor=south east] at (8.35,0.25) {logo};
+    \node[gd19sun] at (4.3,1.8) {};
+    \node[gd19el] at (4.3,1.8) {menu al centro};
+    % il logo ancorato male
+    \node[gd19el, draw=red, dashed, text=red] at (6.1,2.55) {logo ancorato in alto a sx};
+    \draw[-{Stealth}, red] (6.1,2.35) -- (5.1,0.55);
+  \end{scope}
+  \node[text width=15.6cm, align=left, anchor=north] at (8.0,-0.25) {Ogni
+    elemento è ancorato al punto dello schermo a cui appartiene (il
+    ``sole'' arancione): quando la finestra cambia forma, l'ancora si sposta
+    con il bordo o con il centro e l'elemento la segue. Un elemento ancorato
+    altrove (in rosso) misura la sua posizione dal punto sbagliato e, in una
+    finestra diversa, finisce fuori posto o fuori dallo schermo.};
+\end{tikzpicture}
+\caption{Le ancore al lavoro. Le stesse ancore in due finestre di forma
+diversa: quest e minimappa negli angoli in alto, barra della vita in basso al
+centro, logo in basso a destra, menu al centro. Schema ricostruito.}
+\label{gd19:fig:ancore}
+\end{figure}
+
+\subsection{Come si cambiano: mai a mano}
+
+``Le ancore come si modificano?'' Si seleziona l'elemento e, nei dettagli,
+si apre il menu \textbf{Anchors}, che mostra con dei disegnini le posizioni
+possibili: ``dovete praticamente sempre cliccare prima qua e poi
+selezionarla''. La cosa da \emph{non} fare è trascinare il ``sole'' con il mouse
+nel Designer:
+\begin{quote}
+Non fatelo mai, perché non serve praticamente mai e vi confonde tantissimo.
+Sta roba qua, non fatela. Fate sempre dal menu.
+\end{quote}
+``Questa cosa qua dobbiamo farla per tutti quanti gli elementi del widget,
+fondamentalmente'': titolo, bottoni, logo. Con titolo e bottoni ancorati al
+centro, premendo Play il menu ``sarà circa al centro: non ancora perfetto,
+poi vedremo come mai, però sicuramente funziona meglio''.
+
+\subsection{Ridimensionate spesso}
+
+Un'abitudine da prendere subito:
+\begin{quote}
+Io vi consiglio di provare spesso a ridimensionare questa viewport, per vedere
+se tutto quanto funziona sempre. Anche perché poi, spesso e volentieri, anche
+sugli stessi schermi i widget vengono comunque ridimensionati per vari motivi.
+\end{quote}
+(Per esempio una finestra non a schermo intero, una barra delle applicazioni,
+una risoluzione di rendering diversa da quella del monitor.)
+
+\paragraph{Approfondimento: le ancore nel libro.} Romero e Sewell
+(capitolo~7): ``poiché le dimensioni e i rapporti degli schermi possono
+variare, vogliamo assicurarci che gli elementi della UI restino nella stessa
+posizione relativa sullo schermo. Le ancore servono a definire la posizione
+desiderata di un widget sul canvas, indipendentemente dalla dimensione dello
+schermo.'' Il ``sole'' del docente nel libro si chiama \textbf{Anchor
+Medallion}, un medaglione a forma di fiore che ``rappresenta la posizione
+dell'ancora dell'elemento selezionato''. Il libro ammette che lo si possa
+trascinare; il docente lo sconsiglia perché trascinandolo si finisce facilmente
+con ancore ``a metà'' e numeri senza senso, mentre dal menu si sceglie sempre
+uno dei punti esatti. Il menu \emph{Anchors} offre, oltre ai nove punti (angoli,
+centri dei lati e centro), le ancore ``\emph{stirate}'' lungo un lato o su
+tutto lo schermo, che si vedranno con il blur
+(sezione~\ref{gd19:sec:blur}).
+
+% ---------------------------------------------------------------------
+\section{Posizione, dimensione e alignment}
+\label{gd19:sec:allineamento}
+
+\subsection{Numeri puliti}
+
+``Non ancora perfetto.'' Il motivo sta nella \textbf{dimensione} degli
+elementi. Un testo ha un riquadro, ``che è quello che vede l'engine
+effettivamente come elemento'', e poi c'è ``tutto quanto quello fuori, che è
+soltanto la parte visiva'': è il riquadro che va centrato, non la scritta.
+Da qui una seconda regola:
+\begin{quote}
+Un'altra cosa da non fare è ridimensionare gli elementi o spostare gli
+elementi così [trascinandoli]. Potete farlo soprattutto per vedere circa dove
+metterli, ma una volta che li spostate o ridimensionate, scrivete sempre i
+numeri qui dentro. Non lasciate mai queste robe tipo 298,632. Non ha veramente
+senso.
+\end{quote}
+I campi \textbf{Position X/Y} e \textbf{Size X/Y} vanno riempiti a mano, con
+valori tondi. ``L'importante è tenere sempre questa sezione delle ancore e
+posizioni molto pulite, perché altrimenti va poi a inficiare, ed è molto
+complicato modificare qualcosa dopo. E vi si sballa tutta quanta l'interfaccia.''
+
+\subsection{Size To Content}
+
+Per i testi c'è un'opzione comoda, \textbf{Size To Content}, ``così si
+ridimensiona in base alla dimensione del contenuto''. Con la spunta attiva,
+``queste due dimensioni qua sotto non valgono più, perché prende la dimensione
+del testo'': Size X e Size Y si possono lasciare a zero, ``e funziona
+comunque''. Il titolo del menu, per esempio, va ``circa'' a \textbf{Position Y
+= 80}, con X a zero.
+
+\subsection{L'alignment}
+
+Resta un ultimo difetto: ``se io cambio nome del gioco, vedete che mi si
+allunga di qua, non al centro''. Allungando il titolo, la scritta cresce verso
+destra. Il motivo:
+\begin{quote}
+Lui parte sempre dal presupposto che l'ancora sarà sempre in alto a sinistra
+dell'oggetto. Non è sempre così, chiaramente, tipo in questo caso.
+\end{quote}
+Serve l'\textbf{Alignment}, sempre nella stessa sezione dei dettagli, che
+dice \emph{quale punto dell'elemento} va messo sull'ancora, in frazioni della
+sua dimensione: ``mettimelo dall'altra parte se metto~1, sotto se metto~1 qua,
+e 0,5 vuol dire che me lo mette al centro''. Riassumendo, tre impostazioni
+che lavorano insieme (figura~\ref{gd19:fig:alignment}):
+\begin{itemize}
+  \item le \textbf{ancore}, ``per la posizione generale'': il punto dello
+        schermo di riferimento;
+  \item la \textbf{posizione}, ``per la posizione specifica'': lo scostamento
+        dall'ancora;
+  \item l'\textbf{alignment}, ``per allinearlo per l'appunto con l'ancora'':
+        il punto dell'elemento che si aggancia.
+\end{itemize}
+``Su questa cosa qua dovrete farci un sacco di pratica, perché è super
+importante.'' Per il titolo il risultato è: ancora in alto al centro,
+posizione (0;~80), Size To Content, alignment (0,5;~0). ``E in questo modo
+funziona correttamente. Se anche allungo il nome del mio gioco, rimane sempre
+al centro.'' E ridimensionando la finestra ``mi rimane sempre lì. A parte se
+vado su valori estremi, tipo questa roba qua'' (una finestra larghissima e
+bassissima), ``ma è quasi impossibile che succeda in un caso reale''.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  \foreach \ax/\ay/\lab/\xx in {0/0/{(0;\,0)}/0, 0.5/0/{(0,5;\,0)}/4.4, 0.5/0.5/{(0,5;\,0,5)}/8.8, 1/1/{(1;\,1)}/13.2}{
+    \begin{scope}[xshift=\xx cm]
+      \draw[gray!60, densely dashed] (-1.6,0) -- (1.6,0);
+      \draw[gray!60, densely dashed] (0,-1.3) -- (0,1.3);
+      % elemento largo 2.4, alto 0.8; il punto (ax,ay) sta sull'ancora (0,0)
+      \pgfmathsetmacro\xl{-\ax*2.4}
+      \pgfmathsetmacro\yt{\ay*0.8}
+      \draw[thick, fill=blue!12] (\xl,\yt) rectangle ++(2.4,-0.8);
+      \node at ({\xl+1.2},{\yt-0.4}) {TITOLO};
+      \fill[orange] (0,0) circle (0.09);
+      \node[anchor=north, font=\scriptsize\bfseries] at (0,-1.35) {Alignment \lab};
+    \end{scope}}
+  \node[text width=15cm, align=left, anchor=north] at (6.6,-1.95) {Il punto
+    arancione è l'ancora più la posizione. L'alignment sceglie quale punto del
+    riquadro dell'elemento ci si appoggia: (0;\,0) l'angolo in alto a sinistra
+    (il default), (0,5;\,0) il centro del lato superiore, (0,5;\,0,5) il centro,
+    (1;\,1) l'angolo in basso a destra. Con (0,5;\,0) un titolo che si allunga
+    cresce da entrambe le parti e resta centrato; con (0;\,0) cresce solo verso
+    destra.};
+\end{tikzpicture}
+\caption{L'alignment. Le stesse ancora e posizione con quattro alignment
+diversi: cambia il punto del riquadro che si aggancia, non il punto di
+riferimento sullo schermo. Schema ricostruito.}
+\label{gd19:fig:alignment}
+\end{figure}
+
+\subsection{I bottoni, e il testo dentro il bottone}
+
+``Vi chiederei di fare lo stesso anche su tutti quanti gli altri pulsanti ed
+elementi'', il nome dell'azienda in basso compreso: ``fatelo con criterio''.
+Il test è sempre lo stesso: ``se io cambio il testo dentro, non mi deve mai
+andare fuori dall'interfaccia. Deve sempre rimanere dentro, mai fuori.'' Per i
+bottoni del docente, con l'ancora al centro, la posizione diventa
+(\,$-50$;\,$-25$), ``e diventa bello allineato'': cioè metà della larghezza e
+metà dell'altezza del bottone, che è lo stesso effetto di un alignment
+(0,5;\,0,5).\footnote{La trascrizione riporta solo ``sarà meno 50 meno 25''.
+Il valore è coerente con un bottone di 100 per 50 unità centrato sull'ancora
+spostandolo indietro di metà delle sue dimensioni; l'alignment (0,5;\,0,5) con
+posizione (0;\,0) ottiene lo stesso risultato ed è la strada indicata dal
+docente per il titolo.} ``Se abbiamo fatto un buon lavoro, facendo Play e
+ridimensionando tutto quanto, funziona sempre tutto quanto bene. Tranne se fate
+robe super estreme.''
+
+\paragraph{Una domanda: e il testo nel bottone?} Uno studente non capisce
+perché il testo dentro un bottone non abbia le stesse opzioni di ancora degli
+altri elementi. La risposta è un principio generale: le ancore servono per gli
+elementi che stanno \emph{direttamente nel Canvas Panel}. ``Il testo, quello lì,
+non lo sto ancorando al Canvas: sta sul bottone, e il bottone sta ancorato al
+Canvas.'' Il testo segue il suo contenitore, cioè il bottone, e si regola con
+le opzioni che il bottone gli offre (allineamento orizzontale e verticale). A
+un altro studente, con i bottoni messi in orizzontale e i numeri
+``strani'', il docente fa notare che l'ancora è rimasta in alto: ``forse, se tu
+vuoi fare in orizzontale, sarebbe meglio mettere l'ancora magari al centro''.
+
+\paragraph{Approfondimento: posizione relativa all'ancora.} Romero e Sewell
+costruiscono un \emph{WinMenu} (capitolo~8) con esattamente la tecnica del
+docente: il testo ``You Win!'' ancorato al centro dello schermo, posizione
+($-190$;\,$-250$) e Size To Content, ``così non dobbiamo regolare i valori di
+Size X e Size Y''; i bottoni \emph{Restart} e \emph{Quit} ancorati al centro,
+grandi 360 per 100, alle posizioni ($-180$;\,$-50$) e ($-180$;\,$150$): metà
+larghezza a sinistra dell'ancora, come i ($-50$;\,$-25$) del docente. Uno dei
+quesiti del loro capitolo~7 chiede se ``i valori X e Y della posizione di un
+elemento in un canvas sono sempre relativi all'angolo in alto a sinistra dello
+schermo'': la risposta è no, sono relativi all'ancora. Il
+capitolo~\ref{ue11:cap:ui} (figura~\ref{ue11:fig:ancore}) mostra lo stesso
+trio ancora--posizione--alignment applicato a una barra della vita.
+
+% ---------------------------------------------------------------------
+\section{I contenitori: Vertical Box, Horizontal Box, Scroll Box}
+\label{gd19:sec:box}
+
+\subsection{Il problema delle liste}
+
+``Come avete visto, mettere gli elementi a mano, soprattutto quelli di cui ce
+ne sono parecchi, non è proprio comodissimo'': incolonnare i bottoni uno
+sotto l'altro con i numeri ``è abbastanza complicato''. E lo sarebbe ancora di
+più quando a disporli non è il designer ma il gioco stesso:
+\begin{quote}
+Ammettiamo che ci sia l'inventario: ho il sistema delle quest, e ho venti
+quest. Come le faccio a mettere tutte quante una sotto l'altra con i numerini?
+Sarebbe molto complicato.
+\end{quote}
+
+\subsection{I box}
+
+Per questo, nella Palette, ci sono i \textbf{contenitori} (\emph{Panel}):
+``proprio come il Canvas Panel, ce ne sono degli altri''.
+\begin{itemize}
+  \item \textbf{Vertical Box}: ``ci permette di allineare automaticamente
+        quello che c'è dentro''. Trascinandoci dentro tre bottoni, ``vedete
+        che li allinea tutti quanti'', uno sotto l'altro. ``Quindi,
+        allineando la Vertical Box, tutto quanto il resto va di
+        conseguenza'': ancore, posizione e alignment si impostano una volta
+        sola, sulla box;
+  \item \textbf{Horizontal Box}: la stessa cosa in orizzontale, per chi aveva
+        messo i bottoni in fila;
+  \item \textbf{Scroll Box}: una lista con lo \emph{scroll} già pronto, per
+        quando gli elementi non entrano nello spazio a disposizione.
+\end{itemize}
+Per allineare la Vertical Box del menu: ancora al centro, ``allineamento 0,5,
+0,5 per allinearlo al centro, effettivamente'', e ``una certa dimensione che
+puoi scegliere tu'' (``magari non 500: 400''), che è la dimensione della box
+stessa.
+
+\subsection{Fill}
+
+Dentro un box, gli elementi hanno opzioni diverse da quelle del Canvas: niente
+ancore, ma un allineamento rispetto alla box e una \textbf{dimensione}
+(\emph{Size}) che può essere \emph{Auto} o \textbf{Fill}. ``I bottoni dentro
+potete metterli come Fill, perché sennò si mettono tutti quanti in cima:
+semplicemente fa una lista. Mentre invece con Fill riempiono tutto quanto lo
+spazio che gli avete dato.'' Con il Fill i bottoni si dividono lo spazio della
+box ``e sicuramente così sono sempre super precisi'': ``se ne metto degli altri,
+funzionerà sempre: posso mettere due elementi, tre, quattro, cinque, venti''.
+
+\subsection{È la gerarchia che conta}
+
+Un errore ricorrente fra gli studenti: mettere i bottoni \emph{sopra} la box
+nel Designer, senza che siano davvero \emph{dentro} la box.
+\begin{quote}
+Quando mettete gli elementi all'interno di questo grafico, tutto quanto va
+nella gerarchia, come i componenti. Quindi devo avere qui la Vertical Box, e poi
+sotto i bottoni. Chiaramente non basta metterli nello stesso posto: devono
+avere una certa gerarchia. Questa è la parte più importante.
+\end{quote}
+A una studentessa la cui Vertical Box non si allarga, il docente spiega che la
+box ha \textbf{Size To Content} attivo: in quel caso la box è grande quanto il
+suo contenuto e ``non si può espandere''; togliendo la spunta, si può darle la
+dimensione voluta e i figli in Fill la riempiono. ``Purtroppo non vi posso far
+spiegare tutti quanti i singoli allineamenti, perché ci vorrebbe moltissimo'':
+la regola è sperimentare, ma \emph{dentro una gerarchia ordinata}
+(figura~\ref{gd19:fig:gerarchia}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+  gd19h/.style={anchor=west, inner sep=1pt},
+  gd19tag/.style={font=\tiny, text=gray!70!black, anchor=west, text width=5.6cm, align=left}]
+  % albero
+  \node[gd19h] (r) at (0,0) {\textbf{[MainMenu]}};
+  \node[gd19h] (c) at (0.5,-0.55) {\textbf{Canvas Panel}};
+  \node[gd19h] (t) at (1.0,-1.1) {Text \emph{Title}};
+  \node[gd19h] (v) at (1.0,-1.65) {Vertical Box \emph{ButtonsBox}};
+  \node[gd19h] (b1) at (1.5,-2.2) {Button \emph{PlayButton}};
+  \node[gd19h] (b1t) at (2.0,-2.75) {Text};
+  \node[gd19h] (b2) at (1.5,-3.3) {Button \emph{SettingsButton}};
+  \node[gd19h] (b2t) at (2.0,-3.85) {Text};
+  \node[gd19h] (b3) at (1.5,-4.4) {Button \emph{QuitButton}};
+  \node[gd19h] (b3t) at (2.0,-4.95) {Text};
+  \node[gd19h] (l) at (1.0,-5.5) {Text \emph{LogoCompany}};
+  \draw (0.25,-0.25) |- (0.5,-0.55);
+  \draw (0.75,-0.8) |- (1.0,-1.1);
+  \draw (0.75,-0.8) |- (1.0,-1.65);
+  \draw (0.75,-0.8) |- (1.0,-5.5);
+  \draw (1.25,-1.9) |- (1.5,-2.2); \draw (1.25,-1.9) |- (1.5,-3.3); \draw (1.25,-1.9) |- (1.5,-4.4);
+  \draw (1.75,-2.45) |- (2.0,-2.75); \draw (1.75,-3.55) |- (2.0,-3.85); \draw (1.75,-4.65) |- (2.0,-4.95);
+  % annotazioni
+  \node[gd19tag] at (4.6,-1.1) {ancora in alto al centro, pos.\ (0;\,80), alignment (0,5;\,0), Size To Content};
+  \node[gd19tag] at (4.6,-1.65) {ancora al centro, alignment (0,5;\,0,5), dimensione scelta};
+  \node[gd19tag] at (4.6,-2.2) {niente ancore: Size = Fill dentro la box};
+  \node[gd19tag] at (4.6,-2.75) {il testo segue il bottone};
+  \node[gd19tag] at (4.6,-5.5) {ancora in basso a destra, alignment (1;\,1)};
+  % schermo a destra
+  \begin{scope}[xshift=11.6cm, yshift=-5.6cm]
+    \draw[very thick, fill=gray!6] (0,0) rectangle (4.4,5.2);
+    \node[font=\scriptsize\bfseries] at (2.2,4.6) {MY GAME};
+    \draw[thin, dashed, gray] (1.1,1.2) rectangle (3.3,3.9);
+    \foreach \yy/\tt in {3.0/Play, 2.1/Settings, 1.2/Quit}{
+      \draw[fill=white] (1.15,\yy+0.05) rectangle (3.25,\yy+0.82);
+      \node at (2.2,\yy+0.44) {\tt};}
+    \node[anchor=south east, font=\tiny] at (4.35,0.05) {Game Company};
+  \end{scope}
+\end{tikzpicture}
+\caption{La gerarchia del menu principale. Solo gli elementi figli diretti
+del Canvas Panel (titolo, Vertical Box, logo) hanno ancore; i bottoni stanno
+\emph{dentro} la Vertical Box e ne riempiono lo spazio con \emph{Fill}; i testi
+stanno dentro i bottoni. Gli elementi hanno un nome (sezione~\ref{gd19:sec:nomi}).
+Schema ricostruito; nomi e valori come a lezione dove noti.}
+\label{gd19:fig:gerarchia}
+\end{figure}
+
+\paragraph{Approfondimento: i box nell'HUD del libro.} Romero e Sewell
+costruiscono l'HUD del loro sparatutto (capitolo~7) proprio con i box: un
+\emph{Horizontal Box} (\emph{Player Stats}) con dentro due \emph{Vertical
+Box}, uno per le etichette (\emph{Text}) e uno per le barre (\emph{Progress
+Bar}), così che etichette e barre restino allineate fra loro qualunque sia la
+loro lunghezza. Il capitolo~\ref{ue11:cap:ui} lo riporta e osserva che, con
+pochi elementi, il Canvas basta; i box diventano indispensabili ``quando gli
+elementi sono molti e devono restare allineati fra loro''. È lo stesso
+argomento dell'inventario del docente.
+
+% ---------------------------------------------------------------------
+\section{Il mouse e l'input mode}
+\label{gd19:sec:input}
+
+\subsection{Il menu che non si clicca}
+
+``Una cosa, di cui vi sarete accorti anche subito'': premendo Play con il
+``bellissimo menu'', quando si clicca il mouse sparisce e ``mi posso muovere in
+giro''. ``Non molto comodo.''
+\begin{quote}
+Questo è perché ci mancano ancora dei nodi, che devono dire: guarda, questo
+widget qua non è l'interfaccia di gioco con la vita, che in quel caso
+funzionerebbe, ma è un menu che devo poter premere.
+\end{quote}
+
+\subsection{Set Input Mode}
+
+I nodi sono della famiglia \textbf{Set Input Mode}:
+\begin{itemize}
+  \item \textbf{Set Input Mode UI Only}: ``questo qua è quando dovete fare il
+        focus sulla UI'': l'input va solo all'interfaccia;
+  \item \textbf{Set Input Mode Game Only}: ``questo qua è quando deve tornare
+        sul gioco'', l'opposto: ``chiaramente, una volta che togliete questo
+        menu, dovete fare l'opposto'';
+  \item \textbf{Set Input Mode Game and UI}, mostrato a fine lezione: ``potete
+        fare un'interfaccia sia con il mouse sia con il gioco
+        contemporaneamente'', per esempio muoversi con WASD e intanto cliccare.
+\end{itemize}
+Per il menu serve \emph{UI Only}. Collegato da solo, però, ``così di base non
+funzionerà'': il nodo vuole sapere \emph{di chi} è l'input, cioè il
+\textbf{Player Controller}. ``Dovete mettere qua sul Player Controller e fare
+\textbf{Get Player Controller}. Molto semplice. Questo qua è l'input del player,
+fondamentalmente.''
+
+\subsection{Show Mouse Cursor}
+
+Ancora non basta: ``vedete che non mi posso più muovere in giro sullo
+scenario, però non ho neanche il mouse''. Dal Player Controller si fa
+\textbf{Set Show Mouse Cursor} e lo si mette su \emph{vero}: ``quindi mostrami
+il cursore del mouse''. Ora il personaggio è fermo e i tasti si premono: ``se
+funziona questa roba qua, vuol dire che l'abbiamo fatto bene''
+(figura~\ref{gd19:fig:input}).
+\begin{quote}
+Questi qua purtroppo sono da ricordare, perché sennò diventa complicato. Se non
+trovate questo Show Mouse Cursor, tiratelo fuori dal Player Controller, perché
+altrimenti non viene fuori.
+\end{quote}
+(Nel menu contestuale dei nodi, con l'opzione \emph{Context Sensitive} attiva,
+compaiono solo i nodi compatibili con il pin da cui si trascina: Show Mouse
+Cursor è una variabile del Player Controller, e la si trova solo partendo da
+lì, oppure togliendo la spunta.)
+
+\paragraph{Ma nell'editor il mouse si vede.} Uno studente osserva che, anche
+senza quel nodo, il cursore a volte si vede. ``Te lo fa vedere quando fai Play
+sull'engine semplicemente perché non è ancora dato il focus'' alla finestra di
+gioco: appena ci si clicca, scompare. Il nodo serve ``per fare in modo che
+proprio il gioco ce l'abbia, il mouse, perché altrimenti, quando fai la build,
+non lo vedi''.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{cw}{3.6,0}{bpHFunc}{Create MainMenu Widget}{3.9}{exec/, class/Class \bpval{MainMenu}}{exec/, obj/Return Value}
+  \bpnode{av}{8.3,0}{bpHFunc}{Add to Viewport}{2.9}{exec/, obj/Target}{exec/}
+  \bpnode{gpc}{8.3,-2.3}{bpHPure}{Get Player Controller}{3.4}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{im}{12.0,0}{bpHFunc}{Set Input Mode UI Only}{3.9}{exec/, obj/Player Controller, obj/Widget to Focus}{exec/}
+  \bpnode{sm}{16.7,0}{bpHVar}{SET Show Mouse Cursor}{3.8}{exec/, bool/Show Mouse Cursor \bpval{\checkmark}, obj/Target}{exec/}
+  \bpwire{exec}{bp-o1}{cw-i1}
+  \bpwire{exec}{cw-o1}{av-i1}
+  \bpwire{obj}{cw-o2}{av-i2}
+  \bpwire{exec}{av-o1}{im-i1}
+  \bpwire{obj}{gpc-o1}{im-i2}
+  \bpwire{exec}{im-o1}{sm-i1}
+  \bpwire{obj}{gpc-o1}{sm-i3}
+  \bpnote{12.0,-2.1}{per tornare al gioco:\\Set Input Mode Game Only\\e Show Mouse Cursor a falso}
+\end{bpgraph}}
+\caption{Un menu che si può cliccare. Dopo averlo creato e aggiunto alla
+viewport, l'input del Player Controller passa alla sola interfaccia e il
+cursore viene mostrato. Per un HUD che si guarda e basta (la barra della vita)
+gli ultimi due nodi non servono: il controllo resta al gioco.}
+\label{gd19:fig:input}
+\end{figure}
+
+\paragraph{Approfondimento: i tre modi di input nel libro.} Romero e Sewell
+(capitolo~15) definiscono così i tre nodi: con \emph{Game Only} ``solo il
+Player Controller riceve gli eventi di input''; con \emph{UI Only} ``solo la UI
+riceve gli eventi''; con \emph{Game and UI} ``la UI ha la priorità nel gestire
+un evento di input, ma se la UI non lo gestisce lo riceve il Player
+Controller''. Il loro esempio è quello del docente: un negozio che, quando il
+giocatore ci si avvicina, mostra un'interfaccia da usare con il mouse, mentre
+con i tasti direzionali ci si può allontanare. Nel loro \emph{WinMenu}
+(capitolo~8) la sequenza è la stessa della figura~\ref{gd19:fig:input}, con
+in più un \textbf{Set Game Paused} prima di tutto, per fermare il gioco mentre
+il giocatore sceglie.
+
+\paragraph{Approfondimento: la Lens of Modes.} Jesse Schell (\emph{The Art of
+Game Design}, capitolo~15) chiama \emph{modo} dell'interfaccia ogni
+cambiamento nel modo in cui gli input si traducono in azioni: il tasto che
+smette di far correre e comincia ad aprire un menu. L'input mode di Unreal è
+esattamente questo, e la sua lente n.~67 suggerisce tre regole che valgono per
+i menu: usare \emph{il minor numero di modi possibile}; \emph{non farli
+sovrapporre} (il menu e il movimento che rispondono allo stesso tasto: è il
+caso in cui \emph{Game and UI} va usato con giudizio); e \emph{farli sembrare
+il più diversi possibile}, così che il giocatore sappia sempre in quale si
+trova. Il cursore che compare, lo sfondo sfocato (sezione~\ref{gd19:sec:blur})
+e il gioco che si ferma sono tutti segnali di cambio di modo.
+
+% ---------------------------------------------------------------------
+\section{Dare un nome a tutto, e Is Variable}
+\label{gd19:sec:nomi}
+
+\subsection{Rinominare}
+
+``Una cosa super importante da fare poi: più il widget che state facendo è di
+test e meno interagibile, meno serve; però di base sarebbe importante
+\textbf{rinominare} tutti quanti gli elementi.'' Il titolo diventa
+\textbf{Title}, il bottone Play \textbf{PlayButton}, il logo
+\textbf{LogoCompany}, ``e facciamo che rinominiamo anche la Vertical Box, nel
+dubbio'': \textbf{ButtonsBox}. Va fatto ``tendenzialmente con tutti quanti gli
+elementi, ma in particolare quelli che poi dovranno cambiare da codice'':
+\begin{quote}
+I tasti che premo, i testi che possono cambiare: perché altrimenti poi da
+Blueprint diventa complicatissimo capire cosa cambia cosa, e chiaramente crea
+dei problemi. Non perché voglio rompervi le scatole, ma se no poi la cosa
+diventa davvero complicata: interagire con il sistema rischia di confondervi
+molto in fretta.
+\end{quote}
+Dalla Hierarchy, un \emph{Button\_0}, un \emph{Button\_1} e un
+\emph{TextBlock\_37} sono indistinguibili; \emph{PlayButton} no.
+
+\subsection{Is Variable}
+
+Nel Graph, ``vedete qua di lato gli elementi che avete messo dall'altra parte'',
+ma non tutti: ci sono il bottone Quit, il bottone Settings, il bottone Play,
+``che sono le cose che l'engine capisce già che voi volete fare qualcosa da
+codice''. I testi, le box, il titolo no. Ma ``è super facile'':
+\begin{quote}
+Tutto quanto ciò che volete cambiare da codice deve essere \emph{variable}.
+Quindi c'è la spunta qui in alto, \textbf{Is Variable}: la mettete vera, e
+quando tornate su Graph trovate qui di lato le variabili nuove.
+\end{quote}
+Durante l'esercizio della barra della vita un caso concreto: ``non funziona
+perché non le hai messe Is Variable di qua''. La regola completa: ``questi
+elementi qua devono essere Is Variable se cambiano; se non cambiano mai, tipo
+la barretta qui in mezzo'' (lo slash fra i due numeri), ``non serve. Però tutti
+quanti quelli Is Variable rinominateli sempre, altrimenti poi vi confondete
+molto''.
+
+\subsection{Get e Set, come sui componenti}
+
+Una volta variabile, un elemento si legge e si modifica come un componente:
+``tutto quanto ciò che c'è qui di lato, come sui componenti, c'è \emph{get}
+per tutte quante queste informazioni, \emph{set} per tutte quante queste
+informazioni''. L'esempio del docente, ``una cosa senza molto senso, solo
+come esempio'': premendo Settings cambia il titolo del gioco. Dal titolo si
+trascina \textbf{Set Text}, e:
+\begin{quote}
+Mi raccomando, mettete questo qui in basso, perché ce ne sono altri che fanno
+altre cose.
+\end{quote}
+Di \emph{Set Text} ce ne sono ``tipo cinque o sei'', ``e trovi sempre quello
+sbagliato, perché è un casino'': va scelto quello che ha come \emph{Target} il
+blocco di testo (\emph{Text Block}). ``Devi tirarlo fuori prima dalla
+variabile: quindi tiri la variabile qua dentro, e poi da qua fai Set Text. Se
+no non funziona.'' Premendo Settings, il titolo cambia.
+
+% ---------------------------------------------------------------------
+\section{I bottoni fanno qualcosa}
+\label{gd19:sec:bottoni}
+
+\subsection{On Clicked}
+
+``Come abbiamo già fatto in passato: sapete quando c'è la Trigger Box, che io
+ci vado sopra, mi esce l'evento sul grafico.'' Per i bottoni ``c'è una roba
+molto simile'': selezionato il bottone Quit, scorrendo i dettagli ``fino in
+fondo in fondo'' ci sono i suoi \textbf{eventi}, e premendo il \textbf{+}
+accanto a \textbf{On Clicked} ``mi fa la stessa cosa che faceva l'Actor sulle
+Trigger Box'': nel Graph compare l'evento, con il nome del bottone (``con il
+nome che ho dato al bottone stesso'': un'altra ragione per rinominare).
+``Quando schiacci direttamente sul più, ti porta già di là'', nel Graph.
+
+Una prova: un \textbf{Print String} con scritto ``Quit''. Premendo il tasto in
+gioco, compare la scritta. Poi la cosa vera: ``c'è proprio il nodo per quittare
+il gioco, che si chiama \textbf{Quit Game}''. Premendo Quit, il gioco si chiude
+(nell'editor si ferma il Play).
+
+\subsection{Il bottone Play e la mappa del menu}
+
+``Vi chiedo di fare l'altro tasto, Play'': ``immagino che apra tendenzialmente
+un'altra mappa, dove effettivamente si gioca''. È il nodo \textbf{Open Level}
+già visto nei capitoli~\ref{gd7:cap:blueprint} e~\ref{gd12:cap:array-timeline}.
+\begin{quote}
+Solitamente si fa una mappa anche vuota, vuota, vuota per il menu, e poi il
+gioco per una mappa seria.
+\end{quote}
+(Il menu principale non ha bisogno di un livello: tutt'al più di uno sfondo.)
+La figura~\ref{gd19:fig:bottoni} riassume il Graph del menu.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{oq}{0,0}{bpHEvent}{On Clicked (QuitButton)}{3.8}{}{exec/}
+  \bpnode{qg}{4.6,0}{bpHFunc}{Quit Game}{3.2}{exec/, obj/Specific Player, enum/Quit Preference \bpval{Quit}}{exec/}
+  \bpnode{op}{0,-2.5}{bpHEvent}{On Clicked (PlayButton)}{3.8}{}{exec/}
+  \bpnode{ol}{4.6,-2.5}{bpHFunc}{Open Level (by Name)}{3.6}{exec/, name/Level Name \bpval{GameMap}}{exec/}
+  \bpnode{os}{0,-4.6}{bpHEvent}{On Clicked (SettingsButton)}{4.2}{}{exec/}
+  \bpget{ti}{1.4,-6.1}{obj}{Title}{1.5}
+  \bpnode{st}{5.0,-4.6}{bpHFunc}{SetText (Text)}{3.0}{exec/, obj/Target, text/In Text \bpval{Nuovo titolo}}{exec/}
+  \bpwire{exec}{oq-o1}{qg-i1}
+  \bpwire{exec}{op-o1}{ol-i1}
+  \bpwire{exec}{os-o1}{st-i1}
+  \bpwire{obj}{ti-o1}{st-i2}
+  \bpnote{9.0,-4.75}{il Set Text giusto è quello\\tirato fuori dalla variabile\\del Text Block (Is Variable)}
+\end{bpgraph}}
+\caption{Il Graph del menu principale. Ogni bottone ha i suoi eventi (On
+Clicked, On Pressed, On Hovered\dots), che si aggiungono con il + in fondo ai
+dettagli. Quit chiude il gioco, Play apre la mappa di gioco, Settings (per ora,
+solo come esempio) cambia il testo del titolo.}
+\label{gd19:fig:bottoni}
+\end{figure}
+
+\paragraph{Approfondimento: i bottoni nel libro.} Nel \emph{WinMenu} di Romero
+e Sewell (capitolo~8) il bottone \emph{Restart} fa \emph{Open Level (by Object
+Reference)} sullo stesso livello, ``resettando tutti gli aspetti del livello'',
+seguito da un \textbf{Remove from Parent} che toglie il menu dalla vista (il
+nodo che, si vedrà, è il Destroy Actor dei widget); il bottone \emph{Quit} fa
+\emph{Quit Game}. Gli eventi di un bottone, elencati anche nel
+capitolo~\ref{ue11:cap:ui}, sono \emph{On Clicked}, \emph{On Pressed},
+\emph{On Released}, \emph{On Hovered} e \emph{On Unhovered}: i due di
+\emph{hover} servono per gli effetti quando il mouse passa sopra (un suono, un
+ingrandimento), che contano molto nella sensazione di un menu.
+
+% ---------------------------------------------------------------------
+\section{L'esercizio: la barra della vita}
+\label{gd19:sec:vita}
+
+\subsection{La consegna}
+
+``Essendo che questo menu sembra funzionare abbastanza bene'', il secondo
+esercizio:
+\begin{quote}
+Vi chiederei di fare un nuovo widget nel vostro Content Browser e andare a
+creare la vita del personaggio. Quindi la barra della vita con i numeri,
+sfruttando tutte quante le cose che abbiamo imparato poco fa.
+\end{quote}
+Si crea un nuovo Widget Blueprint (``ve lo ricordo ancora: tasto destro, User
+Interface, Widget Blueprint''), lo si mette sullo schermo con i due nodi della
+sezione~\ref{gd19:sec:viewport}, ``ma non sarà interagibile, questo, perché è
+una barra della vita'': niente input mode e niente cursore. A chi aveva copiato
+anche quei nodi dal menu e non riesce più a muoversi: ``ti basta staccare
+questa parte qua dopo. Questa qui dopo serve per togliere il controllo dal
+personaggio e mostrarti il mouse. Se stacchi questo, ti crea soltanto il widget,
+ma il resto funziona correttamente.''
+
+\subsection{Il widget: Progress Bar e tre testi}
+
+Per la barra si usa la \textbf{Progress Bar}, ``che non vi ho fatto vedere'':
+``si usa per la vita, perché è una progress bar, ma si usa tranquillamente per
+la vita''. (A una studentessa la barra non si aggiorna: ``è perché l'aveva fatta
+come immagine, la barra, non come Progress Bar, e quindi non era una barra''.)
+Sopra, un testo del tipo ``100 / 100''. ``Per non complicarvi la vita troppo
+subito, e anzi per farvi fare pratica'', il testo non è uno solo:
+\begin{quote}
+Facciamo che per il testo qua c'è un Horizontal Box, con all'interno diverse
+cose: quindi la prima parte di testo, che è la vita attuale, poi un altro
+testo che è lo slash, e poi un altro testo che è la vita massima. Così abbiamo
+tre elementi separati e possiamo cambiarli individualmente.
+\end{quote}
+I due numeri si rinominano (\textbf{CurrentHealth} e \textbf{MaxHealth}) e
+diventano \textbf{Is Variable}, ``perché se no poi dal codice non possiamo
+interagirci''; lo slash, che non cambia mai, no. Ancore ``giuste'': l'HUD del
+docente sta in basso a sinistra. ``Fate attenzione alle ancore, che abbiano
+sempre numeri precisi, non virgole strane''.
+
+\subsection{La vita sta nel personaggio, non nell'HUD}
+
+``I widget funzionano come i Blueprint classici, quindi possiamo chiaramente
+interagire tra uno e l'altro.'' Il docente avverte che quello che segue sarà
+``tra virgolette un minimo bruttino, perché chiaramente non conosciamo ancora
+tutte le funzionalità di Unreal'', ma ``per ora va benissimo''. Sul
+\textbf{First Person Character} si creano due variabili \textbf{float},
+\textbf{MaxHealth} e \textbf{CurrentHealth}, entrambe a 100 (``non stiamo a
+fare componenti, eccetera, soltanto per semplificarci un attimino la vita'';
+i componenti erano quelli del capitolo~\ref{gd13:cap:git-componenti}).
+\begin{quote}
+Questi sono proprio sul player. Mi raccomando, non sull'HUD: sennò, se
+distruggo l'HUD, non ho più un sistema di vita sul player, che ha poco senso
+come roba.
+\end{quote}
+È una regola di separazione che vale ben oltre la vita: \emph{i dati stanno in
+chi li possiede; il widget li mostra e basta}. Più avanti, a uno studente che
+cerca di far partire un timer dal widget, il docente lo ripete con altre
+parole: ``il widget deve riflettere i valori'', non contenerli.
+
+\subsection{Il Graph dell'HUD}
+
+Nel Graph dell'HUD si va a prendere la vita del giocatore:
+\begin{enumerate}
+  \item \textbf{Get Player Pawn}, il nodo del capitolo~\ref{gd16:cap:salvataggi}
+        (sezione~\ref{gd16:sec:suggerimenti}): ``questo ci ritorna sempre il
+        Pawn del player, a prescindere'';
+  \item \textbf{Cast To First Person Character}, ``per controllare che sia
+        effettivamente questo qua'' e poter leggere le sue variabili;
+  \item dal cast, \textbf{Get CurrentHealth} e \textbf{Get MaxHealth}.
+\end{enumerate}
+Il tutto parte dall'\textbf{Event Tick}:
+\begin{quote}
+Al momento lo faccio sull'Event Tick perché non conosciamo funzioni più
+avanzate. Solitamente non si fa sull'Event Tick, perché pesa un pochettino.
+Però vabbè, per ora ce lo faremo andare bene.
+\end{quote}
+(Il costo del Tick era stato discusso nel capitolo~\ref{gd12:cap:array-timeline},
+sezione~\ref{gd12:sec:tick}.)
+
+\paragraph{Che cosa aggiornare.} ``Ditemi voi: cosa dobbiamo fare con questi
+valori qua?'' Uno studente parte dalla percentuale per la barra e propone di
+moltiplicare la lunghezza della barra per il rapporto; il docente lo frena
+(``quello molto dopo'') e riporta l'attenzione su che cosa va aggiornato:
+``chiaramente questi'', i due testi, ``e la barra''.
+
+\paragraph{I testi.} ``Come aggiorniamo i testi? Cosa vi immaginate?''
+\textbf{Set Text} (quello giusto) sulla variabile \emph{CurrentHealth} del
+widget, con dentro il valore \emph{CurrentHealth} del personaggio; e la stessa
+cosa, con un copia-incolla, per \emph{MaxHealth}. Unreal inserisce da solo il
+nodo di conversione da float a testo (\textbf{To Text (Float)}). Un errore
+visto fra i banchi: collegare a Set Text il \emph{widget} invece del
+\emph{valore}. ``Questo qua è l'oggetto testo. Prendi questo oggetto e metti
+in questo testo'' il numero, ``perché altrimenti ti prenderai il nome di
+questo oggetto e lo metterai come testo''.
+
+\paragraph{Niente decimali.} Con 100 su 100 non si nota nulla. Ma impostando
+sul personaggio una vita come 7 su 214, il testo esce ``tutto quanto
+virgolato. Non bellissimo.'' La conversione float--testo ha dei parametri
+apposta (si aprono con la freccina in fondo al nodo): \textbf{Minimum} e
+\textbf{Maximum Fractional Digits}, le cifre decimali minime e massime; ``si
+può fare mettendo numeri frazionali minimi e massimi a zero, così non esce''.
+\begin{quote}
+Questo qua lo fanno praticamente tutti quanti i giochi: tenere la vita in
+float, però poi tagliare sul numero. Tipo su Overwatch funziona così.
+\end{quote}
+La vita resta un numero con la virgola per i calcoli (un danno da 7,5 non va
+perso), ma a schermo si vedono solo interi.
+
+\paragraph{La barra: tra 0 e 1.} ``Un po' più complicato: come aggiorno la
+barra?''
+\begin{quote}
+Vi do una piccola informazione: alla barra non gli possiamo dare un minimo e
+un massimo, ma va sempre tra 0 e 1, purtroppo. C'è questa piccola limitazione.
+\end{quote}
+La classe ci arriva: ``dividi la vita attuale con la vita massima''. Il
+risultato va nel nodo \textbf{Set Percent} della Progress Bar (anche questa
+\emph{Is Variable}). Con 7 su 214 la barra è quasi vuota (``8 di 100 di 215,
+tra l'altro un valore molto particolare''); ``fantastico, e la nostra barra
+della vita funziona correttamente''. Il docente riassume il codice a uno
+studente rimasto indietro:
+\begin{quote}
+Il codice fa: prendi il player, dovunque sia. Controlla che sia il First Person
+Character, quindi faccio il cast, e tutti quanti i frame faccio questa roba:
+prendo il CurrentHealth, faccio Set Text con la vita effettiva attuale, poi
+faccio la stessa roba con la vita massima, e poi faccio anche la barra della
+vita, proprio.
+\end{quote}
+La figura~\ref{gd19:fig:hud} riporta il grafo.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{tk}{0,0}{bpHEvent}{Event Tick}{2.4}{}{exec/, float/In Delta Time}
+  \bpnode{gp}{0,-2.4}{bpHPure}{Get Player Pawn}{2.9}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{ca}{3.4,0}{bpHCast}{Cast To FirstPersonCharacter}{4.3}{exec/, obj/Object}{exec/, exec/Cast Failed, obj/As First Person Character}
+  \bpget{wc}{8.4,-1.95}{obj}{CurrentHealth (testo)}{3.1}
+  \bpnode{tt1}{8.4,-2.75}{bpHPure}{To Text (Float)}{3.4}{float/Value, int/Min. Fractional Digits \bpval{0}, int/Max. Fractional Digits \bpval{0}}{text/Return Value}
+  \bpnode{s1}{12.5,0}{bpHFunc}{SetText (Text)}{2.8}{exec/, obj/Target, text/In Text}{exec/}
+  \bpget{wm}{12.5,-1.95}{obj}{MaxHealth (testo)}{2.8}
+  \bpnode{tt2}{12.5,-2.75}{bpHPure}{To Text (Float)}{3.4}{float/Value, int/Min. Fractional Digits \bpval{0}, int/Max. Fractional Digits \bpval{0}}{text/Return Value}
+  \bpnode{s2}{16.6,0}{bpHFunc}{SetText (Text)}{2.8}{exec/, obj/Target, text/In Text}{exec/}
+  \bpget{hb}{16.6,-1.95}{obj}{HealthBar}{2.0}
+  \bpnode{dv}{16.6,-2.75}{bpHPure}{/}{1.4}{float/, float/}{float/}
+  \bpnode{sp}{20.2,0}{bpHFunc}{Set Percent}{2.6}{exec/, obj/Target, float/In Percent}{exec/}
+  \bpwire{exec}{tk-o1}{ca-i1}
+  \bpwire{obj}{gp-o1}{ca-i2}
+  \bpwire{exec}{ca-o1}{s1-i1}
+  \bpwire{obj}{wc-o1}{s1-i2}
+  \bpwire{text}{tt1-o1}{s1-i3}
+  \bpwire{exec}{s1-o1}{s2-i1}
+  \bpwire{obj}{wm-o1}{s2-i2}
+  \bpwire{text}{tt2-o1}{s2-i3}
+  \bpwire{exec}{s2-o1}{sp-i1}
+  \bpwire{obj}{hb-o1}{sp-i2}
+  \bpwire{float}{dv-o1}{sp-i3}
+  \bpnote{3.4,-2.2}{dal pin As First Person Character:\\Get CurrentHealth $\rightarrow$ To Text e numeratore\\Get MaxHealth $\rightarrow$ To Text e denominatore\\(fili omessi per leggibilità)}
+  \bpnote{19.5,-2.0}{la Progress Bar va da 0 a 1:\\CurrentHealth / MaxHealth}
+\end{bpgraph}}
+\caption{Il Graph dell'HUD come fatto a lezione. A ogni frame si prende il
+personaggio, si scrivono i due numeri nei rispettivi testi (senza decimali) e
+si imposta la percentuale della barra. Funziona, ma l'Event Tick ``pesa un
+pochettino'': più avanti si useranno metodi che aggiornano l'HUD solo quando la
+vita cambia. Ricostruzione: i Get delle variabili del personaggio, che escono
+tutti dal cast, non sono disegnati.}
+\label{gd19:fig:hud}
+\end{figure}
+
+\subsection{La prova: la damage box}
+
+``Facciamo anche magari qualcosa che fa danno, per controllare che
+effettivamente funzioni come ci aspettiamo.'' Una \textbf{damage box} come
+quelle dei task (``questo qua l'avete già fatto per il task,
+tendenzialmente''): all'overlap, cast al personaggio, \emph{Get CurrentHealth},
+meno un valore, \emph{Set CurrentHealth}. ``Lo faccio un po' rapidamente,
+semplicemente perché l'abbiamo già fatto più volte.'' In gioco, entrando nella
+box, ``effettivamente la barra della vita si aggiorna''. A uno studente che non
+vede cambiare nulla: ``ti manca'' il set; ``qua devi prendere la vita, poi
+devi fare questo meno 10, e poi il risultato lo metti'' nella variabile.
+
+\paragraph{Approfondimento: aggiornare senza Tick.} Il ``minimo bruttino'' di
+cui parla il docente è proprio l'Event Tick. Le alternative sono due, ed
+entrambe compaiono nella parte \emph{Fondamenti di Unreal Engine} e nel libro:
+\begin{itemize}
+  \item il \textbf{binding} di una proprietà: nel Designer, accanto a
+        \emph{Percent} o a \emph{Text}, il menu \emph{Bind} crea una funzione
+        che Unreal chiama a ogni frame per ottenere il valore. Romero e Sewell
+        (capitolo~7) collegano così la barra della vita e i contatori di
+        munizioni. È comodo ma, quanto a costo, equivale al Tick;
+  \item l'\textbf{evento}: il personaggio avvisa l'HUD \emph{solo quando} la
+        vita cambia. Nel capitolo~\ref{ue11:cap:ui}
+        (sezione~\ref{ue11:sec:bind}) un Event Dispatcher del personaggio,
+        chiamato a ogni danno, è agganciato con \emph{Bind Event} a un evento
+        dell'HUD che fa \emph{Set Percent}. È la soluzione ``da produzione'',
+        e usa lo stesso Event Dispatcher che il docente mostra alla fine della
+        lezione (sezione~\ref{gd19:sec:dispatcher}).
+\end{itemize}
+
+\paragraph{Approfondimento: la Lens of Virtual Interface.} Schell (capitolo~15,
+lente n.~61) mette in guardia: un'interfaccia virtuale fatta male ``diventa un
+muro fra il giocatore e il mondo di gioco''; fatta bene, ``amplifica il potere e
+il controllo'' del giocatore. Le sue domande valgono come checklist per un
+HUD: quali informazioni servono al giocatore \emph{che non sono già evidenti
+guardando il mondo}? \emph{Quando} gli servono: sempre, ogni tanto, solo a fine
+livello? Come fargliele arrivare \emph{senza interferire} con l'azione? La
+barra della vita sempre visibile in un angolo, con i numeri interi e grandi, è
+una risposta classica alle prime due domande; la lente n.~62, \emph{Transparency},
+aggiunge che l'interfaccia ideale è quella che il giocatore smette di notare.
+
+% ---------------------------------------------------------------------
+\section{Gli stessi concetti, con nomi diversi}
+\label{gd19:sec:nomi-diversi}
+
+Una studentessa chiede come si distrugge un widget. ``Bella domanda'', perché
+introduce una stranezza:
+\begin{quote}
+Una cosa strana è che i widget hanno le stesse robe degli Actor, ma con nomi
+diversi.
+\end{quote}
+Il docente fa un ``piccolo riassunto di tutti quanti i nomi della stessa roba''
+(tabella~\ref{gd19:tab:nomi}). ``Gli hanno cambiato nome perché gli piaceva
+così, non che abbia un vero significato.''
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Negli Actor} & \textbf{Nei widget} & \textbf{Che cosa fa} \\
+\midrule
+Spawn Actor from Class & \textbf{Create Widget} & crea un'istanza \\
+Event BeginPlay & \textbf{Event Construct} & parte quando l'istanza è pronta \\
+Event Tick & \textbf{Event Tick} & a ogni frame \\
+Construction Script & \textbf{Event Pre Construct} & anche nell'editor, prima del gioco \\
+Destroy Actor & \textbf{Remove from Parent} & toglie l'istanza \\
+\bottomrule
+\end{tabular}
+\caption{Gli stessi concetti negli Actor e nei widget, secondo il riassunto del
+docente. Il Construction Script degli Actor, ricorda, ``non l'abbiamo ancora
+visto, ma è la stessa roba'' del Pre Construct.}
+\label{gd19:tab:nomi}
+\end{table}
+
+La prova è immediata: un \textbf{Remove from Parent} dopo l'Add to Viewport, e
+``quando faccio Play mi si toglie'': ``chiaramente non rimane più niente''.
+
+\paragraph{Approfondimento: Pre Construct e Destruct.} L'\emph{Event Pre
+Construct} gira anche nel Designer, ogni volta che si compila o si cambia un
+valore: per questo è il posto giusto per le impostazioni ``visive'' che si
+vogliono vedere mentre si lavora (per esempio il testo di un bottone
+riutilizzabile, sezione~\ref{gd19:sec:bottone}), esattamente come il
+Construction Script degli Actor si vede mentre si sposta un oggetto nel
+livello. Esiste anche un \emph{Event Destruct}, la controparte dell'\emph{End
+Play}, chiamato quando il widget viene distrutto davvero. Una precisazione
+tecnica: \emph{Remove from Parent} toglie il widget dallo schermo (o dal
+contenitore in cui sta); se nessuna variabile lo tiene più, il widget viene
+poi eliminato dalla memoria. Per questo, se si conserva il widget in una
+variabile, lo si può rimettere a schermo con un nuovo Add to Viewport.
+
+% ---------------------------------------------------------------------
+\section{Creare una volta, mostrare quando serve}
+\label{gd19:sec:ciclo}
+
+\subsection{Una regola di produzione}
+
+Subito dopo, ``una cosa super importante, che poi vedremo anche come si applica
+nel pratico'':
+\begin{quote}
+Di base, mentre va il gioco, è difficilissimo che vengano creati e distrutti i
+widget. Semplicemente si tende a creare tutti quanti subito, ma nascosti, e poi
+si mostrano quando servono, per evitare troppi problemi.
+\end{quote}
+Quali problemi? Il più classico è il \textbf{popup moltiplicato}: ``quel
+classico bug che premete un tasto tipo tre volte, vi esce il popup tre volte, e
+poi dovete fare X, X, X''. Ogni pressione esegue un altro Create Widget, e
+quindi un'altra copia. ``Può capitare: lì è ancora ragionevole. Su altre cose
+diventa molto più grave: se ho quattro mappe una sopra l'altra, non è
+bellissimo'', e il gioco diventa anche più pesante. Con un widget creato una
+volta sola e poi mostrato o nascosto, premere tre volte un tasto non fa danni.
+
+\subsection{Dove si creano: la Game Mode}
+
+``Allora tendenzialmente vengono creati alla creazione della mappa'': quando
+si apre un livello, si crea ``tutta quanta la UI per quel livello''. Il posto
+tipico è la \textbf{Game Mode}:
+\begin{quote}
+Non ha senso che io mi crei, quando faccio Play, il widget del menu e del
+player, e poi tengo quello del menu mentre cambio mappa.
+\end{quote}
+Quindi all'apertura del livello si creano l'HUD del player e, nascosti, il menu
+di pausa (``quando faccio Esc''), l'inventario, la mappa: ``le cose principali
+vengono tutte quante create subito''. Fanno eccezione le cose rare: ``che ne so,
+c'è un mercante che trovo soltanto una volta ogni mille: non sto a crearlo,
+perché magari non serve''.
+
+\paragraph{E la Game Instance?} Uno studente suggerisce di usare la Game
+Instance, che sopravvive ai cambi di mappa (capitolo~\ref{gd16:cap:salvataggi}).
+``Sì, è vero, ci sta'', ma ``tendenzialmente il widget non si può proprio creare
+sulla Game Instance: circa, si possono fare delle robe, ma non benissimo''. Il
+docente preferisce la Game Mode, con il prezzo che la UI ``si distrugge tra un
+livello e l'altro, e poi la ricreo''. ``Per un open world non è un problema
+particolare''; per un gioco a livelli molto piccoli potrebbe diventarlo,
+``però è molto difficile''.
+
+\paragraph{Il roguelite a stanze.} ``Se avete livelli veramente piccoli, ci sono
+altri sistemi.'' L'esempio è un gioco a cui il docente sta lavorando:
+\begin{quote}
+Io sto facendo un roguelite che ha delle piccole stanzine. Ma non è che tutte
+quante le volte cambio livello, quindi distruggo tutto, ricreo tutto, perché
+peserebbe troppo. Creo le singole stanze e poi sposto il player.
+\end{quote}
+``Il cambio livello, proprio, è una roba che c'è, si fa, ma non spessissimo.''
+
+\paragraph{Approfondimento: la Game Mode e la UI.} Il capitolo~\ref{gd13:cap:git-componenti}
+(sezione~\ref{gd13:sec:game-instance}) aveva annunciato la Game Mode come ``una
+roba simile [alla Game Instance] ma un po' diversa''. La differenza è proprio
+nella durata: la Game Instance vive per tutta la sessione di gioco, la Game
+Mode vive con il livello e ne definisce le regole (quale personaggio,
+quale controller, quale HUD). Per questo la UI ``di quel livello'' trova
+posto naturale lì. Una precisazione: i widget appartengono a un
+\emph{giocatore} (il pin \emph{Owning Player} del Create Widget), e la Game
+Mode esiste solo sul server; nei giochi multigiocatore la UI si crea perciò
+dal Player Controller o dalla classe \emph{HUD} del giocatore. In un gioco a
+giocatore singolo come quelli del corso, la Game Mode va benissimo.
+
+% ---------------------------------------------------------------------
+\section{Il Level Blueprint, da usare pochissimo}
+\label{gd19:sec:level-bp}
+
+\subsection{Un caso in cui ci sta}
+
+Un problema pratico: con il bottone Play si apre la mappa di gioco, ma ``ti
+rimane la schermata'' del menu, ``chiaramente, perché spawna lo stesso
+personaggio'', che all'Event BeginPlay crea di nuovo il menu. ``Questo finché
+non mettiamo la Game Mode.'' Nel frattempo, il menu si può creare in un posto
+legato alla \emph{sola} mappa del menu: il \textbf{Level Blueprint}, ``una
+delle poche cose che effettivamente potrebbe star bene'' lì. Si apre dalla
+barra in alto dell'editor, \textbf{Open Level Blueprint}: ``questo qua è un
+Blueprint del livello stesso''. Il suo codice non viaggia con il personaggio
+né con il gioco: ``se lo metti qui sicuramente funzionerà, perché cambiando
+livello non apri questa mappa specifica''. (Il docente aveva messo i nodi nel
+personaggio ``come test, perché non avevamo ancora visto il Level Blueprint'':
+``taglia e incolla, lo metti di là e via''.)
+
+\subsection{E in tutti gli altri casi no}
+
+Ma è uno strumento che il docente sconsiglia ``per quasi tutto quanto, tranne per
+testing e cose veramente relative alla mappa stessa''. Con un'enfasi rara:
+\begin{quote}
+Ho visto purtroppo giochi anche pubblicati su Steam, eccetera, che avevano tipo
+il 90\% del codice qui dentro. Terribile, non fatelo mai! Mai, mai, mai, mai.
+Perché poi diventa impossibile. Ho visto cose tipo, che ne so, il sistema di
+salvataggio qui dentro, e poi hanno cinque livelli: copia-incolla, copia-incolla.
+Robe atroci.
+\end{quote}
+Il ragionamento: ``pensa, fai tutto quanto il gioco con il sistema di
+salvataggio, eccetera, poi lo metti qui dentro, cambi mappa e non funziona più
+niente''. Il Level Blueprint ha senso solo per ciò che \emph{appartiene} a
+quella mappa: ``tipo, c'è un portone, e quando spacco il portone parte la
+cinematic, e c'è solo su quella mappa perché è il portone finale. Allora ha
+anche senso. Ma altrimenti è veramente raro utilizzarlo.''
+
+\paragraph{Il game designer e il timer.} A uno studente che ha messo nel Level
+Blueprint il timer del suo livello, il docente racconta come va a finire in un
+team, dove i game designer ``capita che ce ne sia più di uno'':
+\begin{quote}
+Ti arriva il game designer e ti dice: guarda, la meccanica del timer è
+bellissima, è pazzesca, ma mettiamola su altri tre livelli. [\dots] Poi ti
+dice: sì, ma fai che quando arriva a zero fa apparire la schermata di fine. E
+poi: fai che non dura 60 secondi ma 90. E poi abbiamo cambiato widget. Diventa
+un casino.
+\end{quote}
+Ogni modifica andrebbe ripetuta in ogni Level Blueprint. ``Quindi fatelo sulla
+Game Mode, per dire, e così si vedrà in tutti quanti i vari livelli.'' Nel Level
+Blueprint il docente mette al massimo ``altre cose, tipo un Play Music, oppure
+cose di debug, tipo sull'Event Tick stampami questi valori qua che devo capire''.
+``Meno robe metti qua, meglio è, perché poi sugli altri livelli non lo puoi
+portare.'' Lo stesso principio vale per il timer dello studente: ``il timer è
+quando parte il livello, quando vai su una box e quindi ci interagisci'':
+la logica sta in un Blueprint riutilizzabile, non nella mappa.
+
+\paragraph{Cambiare livello vuol dire cambiare input mode.} Diversi studenti,
+dopo il bottone Play, arrivano nella mappa di gioco con il personaggio che non
+si muove. ``Chiaramente, perché cambiate livello. Vi ricordo che l'opposto di
+questa cosa qua è questa cosa qua'': il menu aveva messo l'input su \emph{UI
+Only}, e qualcuno deve rimetterlo su \textbf{Game Only} (e nascondere il
+cursore). ``Quando cambiate il livello, dovete anche dire se deve controllare di
+base il player o l'interfaccia, perché se no chiaramente non lo sa.''
+
+\paragraph{Approfondimento: la Trigger Box nel Level Blueprint.} Il
+capitolo~\ref{gd7:cap:blueprint} riportava l'esempio di Romero e Sewell in cui
+un evento di una Trigger Box viene gestito nel Level Blueprint: è il caso
+d'uso ``legittimo'' del docente, un evento che riguarda un oggetto preciso di
+una mappa precisa. Il libro avverte che il Level Blueprint può riferirsi agli
+Actor del livello senza bisogno di cercarli, ed è proprio questa comodità che
+spinge a metterci troppo: ciò che è comodo da scrivere lì è anche ciò che non
+si può riusare altrove.
+
+% ---------------------------------------------------------------------
+\section{Il Background Blur e l'ancora a tutto schermo}
+\label{gd19:sec:blur}
+
+``Per rendere il menu bellissimo, cosa importantissima'': nella Palette c'è il
+\textbf{Background Blur}, ``pazzesco''. Messo nel Canvas Panel, con un
+\emph{Blur Strength} superiore a zero, ``vi blurra lo sfondo e diventa
+pazzesco'': il gioco dietro al menu si vede sfocato.
+
+\paragraph{Davanti o dietro.} Il primo tentativo del docente va storto: il blur
+``parte che è davanti a tutto'' e copre il menu. ``Invece deve stare dietro,
+chiaramente'': nella Hierarchy, l'ordine conta, e gli elementi più in alto
+vengono disegnati per primi, cioè sotto gli altri; il blur va quindi messo prima
+del resto (oppure gli si dà un \emph{ZOrder} più basso).
+
+\paragraph{L'ancora che copre tutto.} Poi il blur ``deve essere su tutto quanto
+lo schermo''. Ancorato al centro e allargato a mano, ``non funziona più,
+mannaggia''. ``C'è un'ancora migliore per questa cosa qua'':
+\begin{quote}
+Questa qua copre tutto quanto lo schermo. Queste ancore qua sono super
+importanti: per le cose che non sono destra, sinistra, eccetera, ma per esempio
+tutto quanto il lato sinistro, tipo quando avete il menu di pausa sulla
+sinistra, lo ancorate lì. Questo qua è full screen, quindi tutto quanto.
+\end{quote}
+Sono le ancore \textbf{stirate} del menu Anchors (l'ultima riga e l'ultima
+colonna): un'ancora che si estende lungo un lato o, con l'ultima, su tutto lo
+schermo. Con queste i campi \emph{Position} e \emph{Size} diventano
+\textbf{Offset} (\emph{Left}, \emph{Top}, \emph{Right}, \emph{Bottom}), le
+distanze dai bordi:
+\begin{quote}
+E quando mettete tutto quanto, mi raccomando, qui dentro deve essere tutto
+quanto a zero, perché altrimenti ci sono questi offset terrificanti, che
+chiaramente non vanno bene. Quindi lo mettiamo a zero, così si allinea
+correttamente.
+\end{quote}
+Con l'ancora a tutto schermo e gli offset a zero, il blur copre esattamente la
+finestra, qualunque forma abbia (figura~\ref{gd19:fig:stirate}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  % tre esempi
+  \foreach \xx/\tit in {0/{punto (centro)}, 5.4/{stirata a sinistra}, 10.8/{a tutto schermo}}{
+    \draw[very thick, fill=gray!6] (\xx,0) rectangle ++(4.6,2.9);
+    \node[anchor=south west, font=\scriptsize\bfseries] at (\xx,2.95) {\tit};}
+  % punto
+  \fill[orange] (2.3,1.45) circle (0.08);
+  \draw[thick, fill=blue!12] (1.5,1.0) rectangle (3.1,1.9);
+  \node[font=\tiny, align=center] at (2.3,0.45) {Position, Size, Alignment};
+  % sinistra
+  \fill[orange] (5.4,0) circle (0.08); \fill[orange] (5.4,2.9) circle (0.08);
+  \draw[orange, very thick] (5.4,0) -- (5.4,2.9);
+  \draw[thick, fill=blue!12] (5.4,0) rectangle (6.9,2.9);
+  \node[font=\tiny, align=center, rotate=90] at (6.15,1.45) {menu di pausa};
+  \node[font=\tiny, align=left, anchor=west] at (7.0,1.45) {alta come lo\\schermo, larghezza\\fissa};
+  % tutto schermo
+  \foreach \cx/\cy in {10.8/0, 15.4/0, 10.8/2.9, 15.4/2.9}{\fill[orange] (\cx,\cy) circle (0.08);}
+  \fill[blue!12, opacity=0.8] (10.8,0) rectangle (15.4,2.9);
+  \draw[thick] (10.8,0) rectangle (15.4,2.9);
+  \node[font=\tiny, align=center] at (13.1,1.45) {Background Blur\\Offset L, T, R, B = 0};
+\end{tikzpicture}
+\caption{Ancore a punto e ancore stirate. Un'ancora a punto fissa un elemento
+in un punto dello schermo; un'ancora stirata lo lega a un intero lato (un menu
+di pausa a sinistra, alto quanto lo schermo) o all'intera finestra (lo sfondo
+sfocato). Con le ancore stirate, le distanze dai bordi (offset) vanno a zero.
+Schema ricostruito.}
+\label{gd19:fig:stirate}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Widget dentro widget: il pannello delle impostazioni}
+\label{gd19:sec:settings}
+
+\subsection{Un widget non è mai uno}
+
+``Adesso vi faccio vedere come tendenzialmente si fanno i widget in maniera
+effettivamente funzionale, soprattutto perché solitamente un widget non è mai
+uno, ma sono più widget innestati uno dentro l'altro.'' L'esempio è un
+\textbf{pannello delle impostazioni}, ``non funzionante'' (gli slider non
+cambieranno davvero il volume): nuovo Widget Blueprint, User Widget,
+\textbf{SettingsPanel}. Dentro, un Canvas Panel, ``che potrebbe anche non
+esserci in questa cosa, ma lo metteremo per sicurezza''.
+
+\subsection{Box dentro box}
+
+``E qua si cominciano a capire un po' come si mettono le box dentro le box.''
+La struttura del docente:
+\begin{itemize}
+  \item una \textbf{Vertical Box} principale, con dentro un testo
+        ``Settings'';
+  \item sotto, un \textbf{Horizontal Box} con dentro \textbf{due Vertical
+        Box}: a sinistra le etichette (``text, text, text'': Audio, Graphics,
+        Resolution e così via), a destra i controlli (``magari gli slider'');
+  \item lo \textbf{Spacer}, ``un componente super comodo, che vi permette di
+        creare spazio tra due oggetti'', anche ``sui bordi'';
+  \item in alto a destra un bottone con la \textbf{X} per chiudere;
+  \item dietro, un'\textbf{Image} semitrasparente a tutto schermo
+        (``fatelo full screen, quindi copro tutto quanto il canvas'') al posto
+        del blur.
+\end{itemize}
+``Dovete capire un attimino come approcciarla, dipendentemente da come ce
+l'avete in mente.'' Non va copiato pedissequamente: ``se volete fare, che ne
+so, il V-Sync on/off, potete anche metterli come bottoni''. Il vincolo è un
+altro:
+\begin{quote}
+Basta che funzioni correttamente, con le Vertical Box e le Horizontal Box, per
+creare qualcosa che sia comunque sempre allineato con sé stesso. Deve essere
+sempre funzionante e coerente.
+\end{quote}
+``Io, tipo, qua non ho messo nessun valore sugli offset, eccetera: fa tutto
+quanto in base alle box che gli ho messo dentro.'' A una domanda su come
+cambiare la dimensione di una Vertical Box: ``dipende dentro che cos'è. Se è
+dentro un Canvas Panel puoi modificarla liberamente; se è dentro un'altra
+Vertical Box, no'': la decide il contenitore, con Fill, Auto e gli Spacer
+(figura~\ref{gd19:fig:settings}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  % sfondo
+  \draw[very thick, fill=black!55] (0,0) rectangle (9.6,6.0);
+  \node[anchor=north west, text=white, font=\tiny] at (0.05,5.95) {Image semitrasparente, ancora a tutto schermo};
+  % pannello
+  \draw[thick, fill=white] (1.4,0.6) rectangle (8.2,5.2);
+  \draw[densely dashed, red!70] (1.6,0.8) rectangle (8.0,5.0);
+  \node[red!70, font=\tiny, anchor=south east] at (8.0,5.0) {Vertical Box};
+  \node[font=\small\bfseries] at (4.8,4.6) {Settings};
+  \draw[fill=gray!20] (7.55,4.7) rectangle (7.95,5.1); \node at (7.75,4.9) {X};
+  \draw[densely dotted, blue!70] (1.8,1.0) rectangle (7.8,4.15);
+  \node[blue!70, font=\tiny, anchor=north west] at (1.8,1.0) {Horizontal Box};
+  \draw[densely dashed, green!50!black] (2.0,1.2) rectangle (3.9,3.95);
+  \draw[densely dashed, green!50!black] (4.5,1.2) rectangle (7.6,3.95);
+  \node[green!50!black, font=\tiny, anchor=south] at (2.95,3.95) {Vertical Box};
+  \node[green!50!black, font=\tiny, anchor=south] at (6.05,3.95) {Vertical Box};
+  \foreach \yy/\tt in {3.5/Audio, 2.8/Graphics, 2.1/Music, 1.4/Resolution}{
+    \node[anchor=west] at (2.1,\yy) {\tt};
+    \draw[gray, line width=1.2pt] (4.7,\yy) -- (7.4,\yy);
+    \fill[gray!70] ({4.7+0.5*(7.4-4.7)+0.3*(\yy-2)},\yy) circle (0.09);}
+  \draw[<->, gray] (3.95,2.45) -- node[above, font=\tiny]{Spacer} (4.45,2.45);
+\end{tikzpicture}
+\caption{Il pannello delle impostazioni del docente, ricostruito. Box dentro box:
+una Vertical Box con il titolo e un Horizontal Box, che a sua volta contiene
+due Vertical Box (etichette e slider) separate da uno Spacer. Nessun valore
+scritto a mano negli offset: l'allineamento lo fanno i contenitori. Voci e
+proporzioni indicative.}
+\label{gd19:fig:settings}
+\end{figure}
+
+\subsection{Chi fa solo UI}
+
+``Non vi sto a fare tasto per tasto, perché diventerebbe lunghissimo''; ma:
+\begin{quote}
+Dovete prenderci veramente la mano per fare i widget, se volete farli. Ci sono
+game designer che fanno solo widget: è una professione a tutti gli effetti.
+Perché effettivamente sono super importanti, si usano spessissimo, e sono
+lunghi da fare. I programmatori, difficile che li facciano: dipende quanti ne
+avete.
+\end{quote}
+È la figura dello \emph{UI designer} (e, sul lato tecnico, del \emph{UI
+programmer}), che il capitolo~\ref{ue11:cap:ui} descriveva con parole simili:
+negli studi grandi ``c'è sicuramente qualcuno allocato a quel ruolo''; in quelli
+piccoli la UI ``ve la prendete voi''.
+
+\subsection{La preview su altri schermi}
+
+Un'ultima funzione del Designer, per controllare il lavoro senza premere Play:
+\begin{quote}
+Avete la possibilità di fare la preview su altri schermi. Quindi se io dico:
+ok, ma questo gioco qua in realtà è per mobile, mettiamo che sia tipo un iPhone
+X, lo metto così, ed è la dimensione dello schermo dell'iPhone X.
+\end{quote}
+Il menu \textbf{Screen Size} in alto nel Designer elenca ``tutti quanti i vari
+dispositivi'', e la tela prende la loro dimensione. ``Io questo qua non lo uso
+quasi mai, ma uso molto spesso questo qua, \textbf{Custom}, in cui posso dirgli:
+guarda, ho questa box grande così per così, deve funzionare.'' (Accanto c'è
+anche \emph{Fill Screen}, ``che fa la base''.) Con il Custom si verifica che il
+pannello regga dimensioni diverse prima ancora di inserirlo nel menu.
+
+\paragraph{Approfondimento: Lens of Channels e i livelli dell'interfaccia.}
+Schell (capitolo~15, \emph{Interface Tip \#6}) suggerisce di bilanciare
+``tante opzioni'' e ``semplicità'' creando \textbf{livelli} di interfaccia:
+modi e sotto-modi, con le opzioni meno usate nascoste dietro un tasto poco
+usato, ``come lo \emph{start}''. Il pannello delle impostazioni dentro il menu,
+che compare solo su richiesta, è esattamente un livello di questo tipo. Il
+metodo di Schell per progettare un'interfaccia da zero (\emph{Channels of
+Information}) parte da un elenco: \emph{elencare e ordinare per priorità le
+informazioni} da mostrare, \emph{elencare i canali} disponibili (un angolo dello
+schermo, un suono, il colore di un oggetto), \emph{abbinare} informazioni e
+canali, e infine \emph{rivedere le dimensioni} di ciascun canale (posizione,
+colore, dimensione, animazione). È un buon esercizio da fare su carta prima di
+aprire il Designer.
+
+% ---------------------------------------------------------------------
+\section{La visibilità}
+\label{gd19:sec:visibilita}
+
+\subsection{Il widget nel widget}
+
+``E qua c'è il prossimo concetto, super importante.'' Il SettingsPanel ``potrei
+metterlo non qui, ma magari qui'': dentro il menu principale. ``Se vedete, qua
+tra i componenti si è aggiunto quello che ho creato di là'': nella Palette, in
+una sezione dedicata ai widget creati dall'utente, c'è \emph{SettingsPanel}, e
+lo si trascina nel Canvas del menu come qualunque bottone. (``Se non lo vedete, è
+perché non avete compilato.'') Il docente lo dimensiona e lo centra, ``magari
+con lo sfondo non così trasparente, sennò non si capisce niente''.
+\begin{quote}
+Ed è così che in realtà si fa: semplicemente poi si nasconde, e poi si mostra
+quando serve.
+\end{quote}
+
+\subsection{Le quattro visibilità}
+
+Così com'è, premendo Play il pannello è subito aperto. ``Di base dovrebbero
+essere tutti quanti gli elementi di questo tipo non visibili.'' Nei dettagli,
+\textbf{Visibility}: ``queste qua ve le devo spiegare, e imparatevele, perché
+sono molto importanti'' (tabella~\ref{gd19:tab:visibilita}).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}l p{0.37\linewidth} p{0.33\linewidth}@{}}
+\toprule
+\textbf{Visibility} & \textbf{Che cosa fa} & \textbf{Le parole del docente} \\
+\midrule
+Visible & si vede e si può cliccare & ``vuol dire visibile; fin qua è facile'' \\
+Collapsed & non si vede \emph{e non occupa spazio}: per i contenitori è come se
+non ci fosse & ``è come se non esistesse più, come se lo cancellaste; però
+potete rimetterlo visibile per rimostrarlo'' \\
+Hidden & non si vede \emph{ma occupa lo spazio}: nei box gli altri elementi non
+si spostano & ``non ve lo mostra, ma occupa comunque gli spazi'' \\
+Not Hit-Testable & si vede ma non riceve clic (\emph{Self Only}: lui sì, i
+figli no; \emph{Self \& All}: né lui né i figli) & ``vuol dire che c'è, ma non
+si può premere'' \\
+\bottomrule
+\end{tabular}
+\caption{Le opzioni di visibilità di un widget. \emph{Hidden} serve quando la
+dimensione conta (``Horizontal Box, Vertical Box, cose strane per cui serve la
+dimensione''); \emph{Collapsed} quando l'elemento deve sparire del tutto.}
+\label{gd19:tab:visibilita}
+\end{table}
+
+Il pannello si imposta \textbf{Collapsed}, ``così quando faccio Play non si
+vede, è come se non esistesse. Proprio quando io premo questo diventerà
+visibile, semplicemente.''
+
+\subsection{Set Visibility}
+
+Il codice è minimo (figura~\ref{gd19:fig:visibilita}):
+\begin{itemize}
+  \item nel menu, \emph{On Clicked (SettingsButton)} $\rightarrow$
+        \textbf{Set Visibility} sul SettingsPanel, \emph{Visible} (il pannello
+        va selezionato come target: deve essere \emph{Is Variable});
+  \item nel SettingsPanel, \emph{On Clicked} della X $\rightarrow$ \textbf{Set
+        Visibility} \emph{Collapsed}, con target sé stesso: ``su questo non
+        bisogna selezionarlo, perché è sé stesso, e quindi non è necessario''.
+\end{itemize}
+``Quindi faccio Play, Settings, chiudo, e vedete che funziona, effettivamente.''
+Gli slider si muovono, ``effettivamente è anche funzionante''. E il punto di
+tutto il discorso:
+\begin{quote}
+Questo è concettualmente come si tende a fare. Perché, se lo creasse tutte
+quante le volte, se io riuscissi a spammare il tasto Settings ne apparirebbero
+tipo quindici; e poi sui settings diventa particolarmente complicato, perché poi
+vanno in contrasto. Sarebbe un casino. Invece così rimane al punto.
+\end{quote}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{os}{0,0}{bpHEvent}{On Clicked (SettingsButton)}{4.2}{}{exec/}
+  \bpget{sp}{1.4,-1.5}{obj}{SettingsPanel}{2.4}
+  \bpnode{sv}{5.0,0}{bpHFunc}{Set Visibility}{3.4}{exec/, obj/Target, enum/In Visibility \bpval{Visible}}{exec/}
+  \bpnode{ox}{0,-3.0}{bpHEvent}{On Clicked (CloseButton)}{4.2}{}{exec/}
+  \bpnode{sv2}{5.0,-3.0}{bpHFunc}{Set Visibility}{3.4}{exec/, obj/Target \bpval{self}, enum/In Visibility \bpval{Collapsed}}{exec/}
+  \bpwire{exec}{os-o1}{sv-i1}
+  \bpwire{obj}{sp-o1}{sv-i2}
+  \bpwire{exec}{ox-o1}{sv2-i1}
+  \bpcomment{-0.3,0.75}{8.8,-2.25}{nel menu principale (MainMenu)}
+  \bpcomment{-0.3,-2.35}{8.8,-4.75}{nel pannello (SettingsPanel)}
+\end{bpgraph}}
+\caption{Mostrare e nascondere invece di creare e distruggere. Il pannello
+delle impostazioni è creato una volta sola, come figlio del menu, e parte
+\emph{Collapsed}; il bottone Settings lo rende visibile, la X lo collassa di
+nuovo. Premere Settings dieci volte non crea dieci pannelli.}
+\label{gd19:fig:visibilita}
+\end{figure}
+
+\subsection{Collassare il padre collassa i figli}
+
+Una studentessa vuole nascondere il menu principale quando si aprono le
+impostazioni, e collassa il widget del menu: sparisce tutto, impostazioni
+comprese. ``Purtroppo, se rendi collapsed questo qua, prendi il collapsed dei
+settings dentro'': la visibilità di un contenitore vale anche per tutto ciò che
+contiene. La soluzione del docente: mettere tutto il resto del menu (titolo,
+box dei bottoni, logo) in un \textbf{pannello contenitore} a parte, fratello
+del SettingsPanel, e collassare quello.\footnote{Nella trascrizione ``dovresti
+fare che tutto quanto il resto fa parte del gamma file, e poi il collapse di
+quel gamma file'': il nome del contenitore è irriconoscibile (forse un Canvas
+Panel o un Overlay); il senso, cioè raggruppare gli elementi del menu in un
+contenitore separato dal pannello delle impostazioni e collassare quello, è
+chiaro dal resto della spiegazione.} ``Tutto quanto quello che è'' del menu
+``lo metti qui dentro, e quindi funziona.''
+
+\paragraph{Render Opacity.} Più tardi, a uno studente che vuole un elemento
+invisibile ma presente, il docente mostra un'ultima opzione, ``qua di lato su
+tutti quanti i widget, praticamente'': la \textbf{Render Opacity}, ``quanto è
+semitrasparente''. A zero l'elemento non si vede, ma ``funziona come se ci
+fosse'': si clicca ancora. È il modo per avere un'area cliccabile invisibile, o
+per far apparire e sparire un elemento in dissolvenza.
+
+% ---------------------------------------------------------------------
+\section{Un bottone per tutto il gioco}
+\label{gd19:sec:bottone}
+
+\subsection{Mai bottone, bottone, bottone}
+
+Ora, ammette il docente, ``l'abbiamo fatto male'':
+\begin{quote}
+Mai dovete fare tipo questa roba qua. Ve l'ho fatta fare perché è l'unico modo
+che noi conosciamo al momento, ma in realtà non si mettono mai bottone,
+bottone, bottone. Perché se poi passa la UI designer e mi dice: guarda,
+bellissimo, però tutti quanti i bottoni devono essere gialli con un bordo
+azzurro, è molto complicato. Perché poi devo tornare indietro, farlo su tutti
+quanti: è un casino.
+\end{quote}
+La soluzione: ``si fa creare un bottone come widget, e poi si usa sempre
+quello lì, dappertutto''.
+
+\subsection{MyGameButton}
+
+``Io di base, quando creo un progetto nuovo, mi creo, che ne so: User Widget,
+\textbf{MyGameButton}, ci metto il mio bottone.'' Dentro, un Button (e il suo
+testo); fuori, in tutto il resto del gioco, ``io userò sempre questo
+MyGameButton'', trascinato dalla Palette come il SettingsPanel. Così:
+\begin{quote}
+Mettiamo che io ne metto quindicimila in tutto quanto il mio gioco. Poi mi
+dicono: no, ma guarda, in realtà il contenuto blu, ma il coso verde, con le
+animazioni, perché ci sono anche quelle. Faccio compila, e così funziona.
+\end{quote}
+Altrimenti ``devo cambiare colore, c'è l'animazione che fa bloc bloc, devo
+rifarlo per tutti quanti: sarebbe impossibile''. La regola generale: ``cercate
+di evitare gerarchie enormi con le stesse robe''.
+
+\paragraph{Le impostazioni si generano.} Un'aggiunta, ``più da programmatori che
+altro'': ``anche le impostazioni solitamente non si fanno a mano: si dice
+all'engine, creami quindici slider, e te li crea lui''. È ciò che si vedrà con
+Add Child (sezione~\ref{gd19:sec:add-child}). Il docente chiude con un
+aneddoto professionale:
+\begin{quote}
+Mi è capitato di vedere molto spesso game designer non troppo bravi fare delle
+impostazioni con 120 elementi qui dentro, tutti quanti separati. Poi c'era da
+fare: ah sì, ma lo slider facciamolo blu. Panico. Quindi cercate di strutturare
+le cose fatte bene, fondamentalmente.
+\end{quote}
+
+\paragraph{Approfondimento: Theme your interface.} Schell (capitolo~15,
+\emph{Interface Tip \#4}) osserva che spesso l'artista che disegna
+l'interfaccia non è quello che disegna il mondo di gioco, e invita a passare
+``ogni centimetro'' dell'interfaccia sotto la \emph{Lens of Unification}, per
+legarla al resto dell'esperienza. Un bottone unico è la condizione tecnica
+perché questo sia possibile: quando lo stile dell'interfaccia cambia (e
+cambierà, durante lo sviluppo), cambia in un posto solo. Il bottone
+riutilizzabile è anche il primo esempio, nei widget, del principio già visto
+con l'ereditarietà nel capitolo~\ref{gd13:cap:git-componenti}: scrivere una
+cosa una volta e usarla ovunque.
+
+% ---------------------------------------------------------------------
+\section{Far uscire un evento: l'Event Dispatcher}
+\label{gd19:sec:dispatcher}
+
+\subsection{Il problema}
+
+Il bottone unico porta con sé un problema, che il docente mostra ``per farvi un
+accenno super pre-tempo'', perché ``ci servirà molto più in là'' (``a parte per
+Lorenzo, che l'ha già visto mille volte'', aggiunge, rivolto a uno
+studente\footnote{Nella trascrizione ``a parte per Lorenzo che l'ha già visto
+mille volte'': probabilmente un riferimento al fatto che lo studente aveva già
+incontrato gli Event Dispatcher nella parte \emph{Fondamenti di Unreal Engine}
+(capitolo~\ref{ue7:cap:pulsante}).}). Dentro MyGameButton, il bottone ha il
+suo \emph{On Clicked} e funziona. Ma nel menu, dove MyGameButton è usato, ``non
+ho On Clicked qui: manca proprio, perché il bottone è \emph{dentro} il widget,
+non è il widget stesso''. Il widget esterno non sa che cosa succede al bottone
+interno.
+
+\subsection{La soluzione}
+
+``Vi basta creare un \textbf{Event Dispatcher}, che è un'opzione che non
+abbiamo visto.'' Dentro MyGameButton:
+\begin{enumerate}
+  \item nel pannello \emph{My Blueprint}, sezione \emph{Event Dispatchers}, il
+        \textbf{+}: nasce un dispatcher, che il docente chiama
+        \textbf{ButtonClicked};
+  \item lo si trascina nel Graph e si sceglie \textbf{Call};
+  \item lo si collega all'\emph{On Clicked} del bottone interno.
+\end{enumerate}
+``Semplicemente, questo ora ci permette di avere il tastino qua'': nel menu,
+selezionando l'istanza di MyGameButton, fra i suoi eventi compare
+\emph{ButtonClicked}, con il suo +. ``Quindi, quando premiamo quel tastino
+dentro, mi chiamerà questo'' (figura~\ref{gd19:fig:dispatcher}).
+
+\paragraph{Close Settings.} Lo stesso trucco, nel pannello delle impostazioni:
+``facciamo che quando io premo questo'' (la X) ``mi chiama sull'Event
+Dispatcher \textbf{CloseSettings}, lo metto come Call. Così quando vado sul
+menu ce l'ho'': nel menu compare l'evento \emph{CloseSettings} del pannello, e
+da lì si fa il \emph{Set Visibility Collapsed}. Il vantaggio è che la decisione
+torna a chi ha il quadro completo: ``perché se devo fare altre cose, almeno ce
+l'ho. Per esempio, poi mi serve sapere se ho i settaggi aperti quando premo
+altre cose. Quindi è parecchio utile.''
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{oc}{0,0}{bpHEvent}{On Clicked (Button)}{3.4}{}{exec/}
+  \bpnode{cl}{4.2,0}{bpHFunc}{Call ButtonClicked}{3.2}{exec/, obj/Target \bpval{self}}{exec/}
+  \bpwire{exec}{oc-o1}{cl-i1}
+  \bpcomment{-0.3,0.75}{7.7,-1.55}{dentro MyGameButton}
+  \bpnode{ev}{10.0,0}{bpHEvent}{On Button Clicked (MyGameButton\_Settings)}{6.0}{}{exec/}
+  \bpget{sp}{12.4,-1.5}{obj}{SettingsPanel}{2.4}
+  \bpnode{sv}{16.8,0}{bpHFunc}{Set Visibility}{3.4}{exec/, obj/Target, enum/In Visibility \bpval{Visible}}{exec/}
+  \bpwire{exec}{ev-o1}{sv-i1}
+  \bpwire{obj}{sp-o1}{sv-i2}
+  \bpcomment{9.7,0.75}{20.5,-2.25}{nel menu principale, che usa MyGameButton}
+  \draw[-{Stealth[length=3mm]}, dashed, bpSub, line width=0.8pt] (7.7,-0.4) -- node[below=2pt, bpNoteSty, align=center]{il dispatcher\\``fa uscire''\\l'evento} (9.7,-0.4);
+\end{bpgraph}}
+\caption{L'Event Dispatcher in un bottone riutilizzabile. Dentro MyGameButton
+l'On Clicked del bottone interno chiama il dispatcher \emph{ButtonClicked};
+nel widget che usa MyGameButton, \emph{ButtonClicked} compare come un evento
+qualsiasi dell'istanza, e lì si decide che cosa fare. Lo stesso schema vale
+per \emph{CloseSettings} nel pannello delle impostazioni.}
+\label{gd19:fig:dispatcher}
+\end{figure}
+
+\subsection{Le priorità}
+
+Il docente rimette il progetto ``un pochettino come era prima'' e chiarisce che
+cosa conta di più:
+\begin{quote}
+Questa cosa di fare questi eventi che si chiamano Event Dispatcher non è super
+fondamentale. Ma quello di dire: guarda, io ho tot bottoni e mi uso sempre
+quelli per il mio progetto, per mantenere una coerenza di stile visiva,
+eccetera, quello sì, quello è molto importante, perché altrimenti create robe
+enormi senza senso.
+\end{quote}
+``So che non vi sarà super chiaro da subito, però spero che poi ci farete pratica
+anche con i task futuri.''
+
+\paragraph{Approfondimento: i dispatcher, già visti altrove.} Il
+capitolo~\ref{ue7:cap:pulsante} della parte \emph{Fondamenti di Unreal Engine}
+introduce gli Event Dispatcher con un pulsante nel livello che avvisa una luce:
+chi \emph{chiama} (Call) non sa chi ascolta, chi \emph{ascolta} si aggancia con
+\emph{Bind Event}. Nei widget il meccanismo è lo stesso, con una comodità in
+più: un dispatcher di un widget figlio messo nel Designer compare direttamente
+fra gli eventi dell'istanza, senza bisogno di un Bind esplicito. Romero e
+Sewell (capitolo~20) analizzano un configuratore di prodotto costruito da Epic
+in cui ``tutti e cinque i Widget Blueprint hanno degli event dispatcher'': il
+primo è proprio quello di un \textbf{WBP\_Button}, chiamato quando l'utente
+clicca, a cui gli altri widget agganciano i propri eventi. È il MyGameButton
+del docente, in un progetto professionale.
+
+% ---------------------------------------------------------------------
+\section{L'esercitazione: un clicker}
+\label{gd19:sec:clicker}
+
+\subsection{La consegna}
+
+Per l'ultima mezz'ora, un esercizio libero: ``cerco questo gioco a caso, se
+qualcuno non lo conosce lo tiro fuori un secondino''. È un \textbf{gioco
+clicker} (o incrementale)\footnote{Nella trascrizione ``cerco questo gioco
+speaker a caso'': il titolo mostrato non è ricostruibile. Dalla descrizione
+(``schiacciando qua'', ``più schiaccio, più mi escono cose qua di fianco'') si
+tratta di un gioco del genere \emph{clicker}, di cui \emph{Cookie Clicker} è
+l'esempio più noto.}:
+\begin{quote}
+L'obiettivo di questo gioco è raggiungere un sacchissimo di punti schiacciando
+qua, e poi più schiaccio, più mi escono cose qua di fianco che posso sfruttare
+per incrementare ancora di più il mio punteggio.
+\end{quote}
+``Mi piacerebbe che sfruttaste quest'ultima mezz'oretta per fare una replica
+circa di un gioco di quel tipo'': uno \emph{score}, un bottone da schiacciare, e
+``varie funzionalità con slider, eccetera, per incrementare il mio punteggio il
+più possibile''. Il fine è didattico:
+\begin{quote}
+Vi consiglio di utilizzare slider, di utilizzare bottoni, checkbox il più
+possibile, in modo da avere più elementi possibili da apprendere e capire come
+funzionano.
+\end{quote}
+``Fate un mini gioco full di UI.'' Non è un task: ``questo qua non ve lo do come
+task, però vi consiglio caldamente di lavorarci un po'. Magari quando potete,
+per prenderci la mano.''
+
+\subsection{Gli eventi degli slider}
+
+Ogni elemento ha i suoi eventi, ``con nomi diversi ed elementi diversi''. Gli
+slider, per esempio, non hanno ``premuto'' e ``non premuto'', ma:
+\begin{itemize}
+  \item \textbf{On Mouse Capture Begin} e \textbf{On Mouse Capture End}:
+        quando si comincia e si smette di trascinarli;
+  \item \textbf{On Value Changed}: ``mentre faccio così, mi avvisa, e funziona
+        come un bottone, però che vi ritorna anche il valore''.
+\end{itemize}
+``Tutto quanto funziona più o meno allo stesso modo.'' Il print string, nel
+frattempo, cambia statuto: ``d'ora in poi, i Print String li voglio solo vedere
+per il debug, e non per il test'': ciò che il giocatore deve vedere, adesso, si
+mostra con un widget.
+
+\subsection{Il docente e gli idle game}
+
+Guardando i clicker online la conversazione scivola sui giochi che ``si giocano
+da soli''. Il docente non ha dubbi:
+\begin{quote}
+Tutti quanti, quando c'è AFK nel nome, non lo gioco, skip. Perché non è un
+gioco: si gioca da solo. Ma anche tutti quanti quelli con il bottone di auto:
+già quelli per me sono skip istantanei. Quello che fa lui le battaglie,
+eccetera: skip. O quelli con il 2x di speed.
+\end{quote}
+Uno studente obietta che sono ``gusti personali''; resta una presa di posizione
+interessante per un game designer, perché tocca la domanda di fondo del
+capitolo~\ref{gd18:cap:player-type}: per chi è fatto un gioco che chiede di non
+essere giocato?
+
+\subsection{Bottoni più carini: lo stile}
+
+``Potete fare i bottoni più carini, perché me l'avete chiesto.'' Nei dettagli
+di un bottone, la sezione \textbf{Style} ha uno stato per ogni situazione
+(\emph{Normal}, \emph{Hovered}, \emph{Pressed}, \emph{Disabled}); per ciascuno,
+con il disegno in \textbf{Rounded Box}, ``potete modificare i \textbf{corner
+radius} per farlo più così, e quindi fare anche tipo circolare'': con un
+bottone 50 per 50 e i raggi al massimo, ``è sì soltanto molto tondo''. Per
+qualcosa di più elaborato si può mettere un'immagine nel bottone, ``con
+il bottone trasparente sopra'' che fa da area cliccabile (la Render Opacity
+della sezione~\ref{gd19:sec:visibilita}).
+
+\subsection{L'Image, che sembra semplice}
+
+``Un componente che non abbiamo visto, ma è super importante, è quello
+dell'\textbf{Image}.''
+\begin{quote}
+L'Image sembra semplice, perché ci potete mettere chiaramente una texture
+qualsiasi. Però in realtà funziona anche con i materiali: quindi potete mettere
+i materiali sulla UI, ma anche tipo le minimappe, le texture, i video. Proprio
+il video player funziona, praticamente, con questa roba qua.
+\end{quote}
+L'immagine si sceglie nei dettagli, ``sotto la categoria \textbf{Brush}: la
+trovate qui sotto, Brush, c'è Image''. Le texture si possono anche trascinare
+direttamente dal Content Browser. (Una minimappa, tipicamente, è il render di
+una telecamera dall'alto scritto in una \emph{Render Target} e mostrato con un
+materiale; un video è una \emph{Media Texture}: in entrambi i casi, nell'HUD,
+è un'Image.)
+
+\paragraph{Approfondimento: la Lens of Juiciness, e il genere clicker.} Un
+clicker è quasi tutto interfaccia, ed è il genere in cui si vede meglio la
+lente n.~64 di Schell, \emph{Juiciness}: un'interfaccia ``succosa'' è quella
+che dà ``molta ricompensa per poco input'', con una risposta continua e
+generosa a ogni azione. Il numero che sale, il bottone che rimbalza, le
+particelle, il suono a ogni clic: in un clicker l'interfaccia \emph{è} il
+feedback (lente n.~63). Schell aggiunge un consiglio pratico (\emph{Interface
+Tip \#5}, ``il suono si mappa sul tatto''): un clic che \emph{suona} sembra più
+concreto, perché la mente associa facilmente il suono alla sensazione fisica.
+
+% ---------------------------------------------------------------------
+\section{Creare widget da codice: Add Child}
+\label{gd19:sec:add-child}
+
+Verso la fine, ``faccio anche vedere come mai ce l'ha dentro un box'', perché
+``in realtà è potentissimo sfruttarlo bene''. Ecco a che cosa serviva poter
+creare un widget \emph{senza} metterlo subito sullo schermo
+(sezione~\ref{gd19:sec:viewport}):
+\begin{quote}
+Mettiamo che io ho una Vertical Box e ho l'inventario, quindi un sacco di
+tasti, non so quanti. Io posso fare, dall'Event Construct, Create Widget, per
+esempio ci metto dentro i bottoni, e metterli, al posto che sulla viewport,
+nella Vertical Box.
+\end{quote}
+Con Add to Viewport il bottone andrebbe ``a full screen'', a coprire tutto lo
+schermo: ``chiaramente non va bene''. Al suo posto, dalla variabile della
+Vertical Box, \textbf{Add Child to Vertical Box}, con il widget appena creato
+come \emph{Content}. ``Vedete, questo bottone qua non l'ho messo io: l'ha messo
+il codice qui dentro.'' E se ne servono tanti:
+\begin{quote}
+Adesso faccio questa cosa qua, che non conoscete ancora, però tipo
+\textbf{For Loop}: quindi fammene tipo venti. Track. Sono venti bottoni.
+Potentissima, sta roba.
+\end{quote}
+(Figura~\ref{gd19:fig:addchild}.) È così che si costruiscono inventari, liste
+di quest, elenchi di salvataggi e, come anticipato, le schermate di
+impostazioni: il numero di elementi lo decidono i dati, non il designer.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ec}{0,0}{bpHEvent}{Event Construct}{2.8}{}{exec/}
+  \bpnode{fl}{3.6,0}{bpHFlow}{For Loop}{2.8}{exec/, int/First Index \bpval{1}, int/Last Index \bpval{20}}{exec/Loop Body, int/Index, exec/Completed}
+  \bpnode{cw}{7.4,0}{bpHFunc}{Create MyGameButton Widget}{4.4}{exec/, class/Class \bpval{MyGameButton}}{exec/, obj/Return Value}
+  \bpget{vb}{12.3,-1.75}{obj}{ButtonsBox}{2.1}
+  \bpnode{ac}{12.3,0}{bpHFunc}{Add Child to Vertical Box}{4.2}{exec/, obj/Target, obj/Content}{exec/, obj/Return Value}
+  \bpwire{exec}{ec-o1}{fl-i1}
+  \bpwire{exec}{fl-o1}{cw-i1}
+  \bpwire{exec}{cw-o1}{ac-i1}
+  \bpwire{obj}{cw-o2}{ac-i3}
+  \bpwire{obj}{vb-o1}{ac-i2}
+  \bpnote{7.4,-1.65}{non Add to Viewport (andrebbe a tutto schermo):\\il bottone diventa figlio della Vertical Box,\\che lo allinea da sola}
+\end{bpgraph}}
+\caption{Venti bottoni generati dal codice. All'\emph{Event Construct} (il
+BeginPlay dei widget) un For Loop crea venti istanze del bottone
+riutilizzabile e le aggiunge alla Vertical Box, che le incolonna da sola. Il
+Return Value di Add Child è lo \emph{slot}, da cui si regolano Fill e
+allineamento del nuovo figlio.}
+\label{gd19:fig:addchild}
+\end{figure}
+
+\paragraph{Approfondimento: Event Construct nel libro.} Nel configuratore di
+prodotto analizzato da Romero e Sewell (capitolo~20), i bottoni delle varianti
+``sono creati nell'Event Construct del widget \emph{WBP\_MainSelector}'' da
+una funzione \emph{Populate Options} che crea un bottone per ogni variante,
+usando come immagine le miniature delle varianti stesse: lo schema della
+figura~\ref{gd19:fig:addchild}, con un For Each Loop sui dati al posto del
+For Loop con un numero fisso.
+
+% ---------------------------------------------------------------------
+\section{Le domande sui task: animazioni e timeline}
+\label{gd19:sec:domande}
+
+Prima della fine, ``vi ricordo: chi non ha passato il task, o è rimandato,
+eccetera, eccetera'': è la settimana per recuperare. ``A proposito, domande sui
+task in generale? Dubbi?''
+
+\paragraph{I livelli sempre più difficili.} Uno studente chiede come rendere i
+livelli ``progressivamente più complessi'' nel task: il docente risponde che
+il criterio è ``abbastanza approssimativo'' e che va bene una progressione
+ragionevole.\footnote{La domanda e la risposta sono quasi illeggibili nella
+trascrizione (``la sottigliezza dei livelli progressivamente più complessi
+[\dots] se uno ci mette meno tentativi [\dots] lo fanno in tempo pari''): si
+riporta solo che la richiesta del task è da intendersi in senso approssimativo.}
+
+\paragraph{La trasparenza che cambia.} Un altro vuole far cambiare la
+trasparenza di un elemento nel tempo. ``Questo mi porterebbe al prossimo
+concetto, che sono le \textbf{animazioni}'' dei widget, che si vedranno più
+avanti. E c'è un limite da conoscere:
+\begin{quote}
+Purtroppo qui dentro non vanno le timeline. C'è questa piccola limitazione,
+perché la timeline è tecnicamente un componente.
+\end{quote}
+(Le timeline del capitolo~\ref{gd12:cap:array-timeline} sono componenti degli
+Actor, e un widget non ha componenti.) L'alternativa, ``con un minimo di
+ingegno, senza conoscere le animazioni'': ``se riesci a fare un numero che sale e
+che scende, puoi fare così, più uno, più uno, più uno'', per esempio con un
+timer o con il Tick, e usare quel numero come Render Opacity.
+
+\paragraph{Approfondimento: le Widget Animation.} Le animazioni annunciate dal
+docente sono le \emph{Widget Animation}, che si creano nel pannello
+\emph{Animations} del Designer: una piccola timeline interna al widget, con
+tracce per opacità, posizione, colore e qualunque proprietà animabile, che si
+avvia dal Graph con \emph{Play Animation}. Sono lo strumento per il ``bloc
+bloc'' del bottone di cui parlava il docente
+(sezione~\ref{gd19:sec:bottone}), e vivono nel widget: messe nel
+MyGameButton, valgono per tutti i bottoni del gioco.
+
+% ---------------------------------------------------------------------
+\section{Widget nel mondo: il Widget Component}
+\label{gd19:sec:widget-component}
+
+``E visto che manca poco tempo, vi faccio vedere anche un'altra cosa, che potrebbe
+anche non servirvi, però dipende.'' C'è un \textbf{componente}, ``proprio sugli
+Actor'', che si chiama \textbf{Widget}: ``potete mettere qui dentro i widget,
+cosa che avrete visto in tanti giochi; soprattutto quelli VR vanno tutti
+quanti così''. Il docente ne aggiunge uno a un Actor (``dove cavolo l'hanno
+messo? L'hanno spostato'') e gli assegna il menu: ``e così potete mettere
+l'elemento nella scena, proprio''. Il menu compare nel mondo 3D come un
+pannello, ``un pochettino gigantesco, ma funziona così. Se vi serve un monitor,
+uno schermo di qualche tipo, lo potete fare in questo modo.''
+
+\paragraph{Approfondimento: World e Screen.} Il Widget Component ha
+un'impostazione \emph{Space}: in \emph{World} il widget è una superficie nel
+mondo, che si vede in prospettiva e può essere nascosta dagli oggetti (il
+monitor, il pannello VR); in \emph{Screen} è disegnato sempre rivolto alla
+telecamera, alla posizione dell'Actor sullo schermo: è il modo classico per le
+barre della vita sopra la testa dei nemici o per il ``premi E'' sopra un
+oggetto, come nel capitolo~\ref{ue12:cap:interazione}
+(sezione~\ref{ue12:sec:widget}). La sua dimensione si regola con \emph{Draw
+Size}, e la scala del componente (non quella del widget) per renderlo meno
+``gigantesco''.
+
+% ---------------------------------------------------------------------
+\section{Un errore da non fare: il Render Transform}
+\label{gd19:sec:transform}
+
+L'ultima avvertenza della lezione, ``perché ho visto fare questo errore molto
+spesso'':
+\begin{quote}
+Quando dovete ridimensionare qualcosa, non modificate la scale, e anche le
+posizioni, se non in rari casi. Sotto c'è Transform, e avete Scale, questa
+roba qua che sembra che lo faccia diventare più grande, e funziona, però sgrana
+tutto. E anche la Translation non modificatela, perché sennò si bugga l'engine,
+quando non vedete alcune parti, eccetera.
+\end{quote}
+Il \textbf{Render Transform} di un widget agisce solo sul \emph{disegno}: la
+\emph{Scale} ingrandisce l'immagine già calcolata (un testo scalato del doppio
+è sgranato, un testo con il doppio della dimensione del font è nitido), e la
+\emph{Translation} sposta il disegno ma non il riquadro che l'engine usa per
+il layout e per i clic, che restano dov'erano. ``Il massimo che potete sfruttare
+di questa roba qua è lo \textbf{Shear}, per farlo inclinato così, oppure la
+\textbf{rotation}. Tutto il resto, no: crea più problemi.'' Dimensioni e
+posizioni si regolano dove si è visto per tutta la lezione: ancore, posizione,
+size, alignment e contenitori.
+
+% ---------------------------------------------------------------------
+\section{La chiusura}
+\label{gd19:sec:chiusura}
+
+La lezione si chiude con la classe al lavoro sul clicker e il docente che gira
+fra i banchi a risolvere problemi (un'ancora rimasta nel posto sbagliato, un
+filo non collegato, ``qui il fill era completamente sballato''). La registrazione
+di quella parte non restituisce altro. Il messaggio che il docente ripete più
+volte, e che vale come sintesi, è questo: ``vi chiederei di fare un sacco di
+pratica, perché mi pare che questa sia una cosa super importante''. Le
+interfacce si imparano facendole: un menu, una barra della vita, un pannello,
+un piccolo gioco tutto di UI, rifatti finché ancore, box e nomi diventano
+un'abitudine.
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item In Unreal ci sono due ``interfacce'': la \textbf{UI} grafica (oggi) e
+        la \textbf{Blueprint Interface} per il codice (l'anno prossimo). Non
+        confonderle quando se ne parla.
+  \item Un widget è un \textbf{Widget Blueprint} (User Interface $\rightarrow$
+        Widget Blueprint $\rightarrow$ User Widget), con un \textbf{Designer}
+        per la parte visiva e un \textbf{Graph} per il codice. Palette e
+        Library sono la stessa cosa. Il primo elemento è il \textbf{Canvas
+        Panel}, ``il monitor del gioco''.
+  \item Per vederlo: \textbf{Create Widget} e \textbf{Add to Viewport},
+        sempre collegato al Return Value. Creare senza mostrare è possibile, e
+        utile.
+  \item Le \textbf{ancore} sono il concetto più importante: ogni elemento si
+        ancora al punto dello schermo a cui appartiene, scegliendo dal menu
+        Anchors e mai trascinando il ``sole''. Ridimensionare spesso la
+        viewport per controllare.
+  \item \textbf{Ancora} per la posizione generale, \textbf{posizione} per
+        quella specifica, \textbf{alignment} (0, 0,5, 1) per il punto
+        dell'elemento che si aggancia. Numeri sempre \textbf{puliti}, mai
+        lasciare i valori del trascinamento. \textbf{Size To Content} per i
+        testi.
+  \item Le liste si fanno con i \textbf{contenitori}: Vertical Box, Horizontal
+        Box, Scroll Box, con i figli in \textbf{Fill}. Conta la
+        \textbf{gerarchia}, non la posizione sullo schermo; le ancore valgono
+        solo per i figli del Canvas.
+  \item Per un menu cliccabile: \textbf{Set Input Mode UI Only} (dal
+        \textbf{Get Player Controller}) e \textbf{Set Show Mouse Cursor} a
+        vero; per tornare al gioco, \textbf{Game Only}. C'è anche \textbf{Game
+        and UI}. Cambiando livello, l'input mode va reimpostato.
+  \item \textbf{Rinominare} tutti gli elementi (Title, PlayButton\dots) e
+        rendere \textbf{Is Variable} quelli che cambiano da codice. Il
+        \textbf{Set Text} giusto è quello del Text Block.
+  \item I bottoni hanno eventi (\textbf{On Clicked}\dots) che si aggiungono con
+        il +. \textbf{Quit Game} chiude, \textbf{Open Level} apre la mappa di
+        gioco; il menu sta di solito su una mappa vuota.
+  \item Barra della vita: i valori stanno sul \textbf{personaggio}, non
+        sull'HUD; l'HUD li legge (per ora sull'Event Tick, che pesa) con Get
+        Player Pawn e cast; \textbf{To Text} con zero decimali (vita in float,
+        mostrata intera); la \textbf{Progress Bar} va da 0 a 1:
+        \textbf{Set Percent} con vita attuale / vita massima.
+  \item Stessi concetti, nomi diversi: Spawn Actor = \textbf{Create Widget},
+        BeginPlay = \textbf{Construct}, Construction Script = \textbf{Pre
+        Construct}, Tick = Tick, Destroy Actor = \textbf{Remove from Parent}.
+  \item I widget si \textbf{creano tutti subito} (di solito nella
+        \textbf{Game Mode}, all'apertura del livello) e si
+        \textbf{mostrano e nascondono}: evita il popup che si apre tre volte.
+        Eccezione: le schermate rarissime.
+  \item Il \textbf{Level Blueprint} solo per test e per cose legate a quella
+        mappa (il portone finale, la musica): mai il codice del gioco, che non
+        si potrebbe portare su altri livelli.
+  \item \textbf{Background Blur} per sfocare lo sfondo, dietro al resto, con
+        l'ancora \textbf{a tutto schermo} e gli offset a zero. Le ancore
+        stirate servono anche per i pannelli lungo un lato.
+  \item I widget si \textbf{annidano}: un pannello (SettingsPanel) fatto di box
+        dentro box e Spacer, inserito nel menu e mostrato con \textbf{Set
+        Visibility}. Visibilità: \textbf{Visible}, \textbf{Collapsed} (non
+        c'è), \textbf{Hidden} (non si vede ma occupa spazio),
+        \textbf{Not Hit-Testable} (si vede ma non si clicca). Collassare un
+        padre collassa i figli. Preview su altri schermi con Screen Size e
+        Custom.
+  \item Un \textbf{bottone unico} (MyGameButton) riusato ovunque: lo stile si
+        cambia in un posto solo. Per far uscire il suo clic si usa un
+        \textbf{Event Dispatcher} (Call dentro, evento fuori).
+  \item Slider: \textbf{On Value Changed}, \textbf{On Mouse Capture
+        Begin/End}. Stile dei bottoni con Rounded Box e corner radius;
+        \textbf{Image} (Brush) per texture, materiali, minimappe e video;
+        \textbf{Render Opacity} per l'invisibile cliccabile.
+  \item \textbf{Add Child to Vertical Box} (con un For Loop) genera elementi
+        da codice: inventari, liste, impostazioni.
+  \item Nei widget non ci sono le \textbf{timeline} (sono componenti): ci
+        saranno le animazioni. Il \textbf{Widget Component} mette un widget
+        nel mondo (VR, monitor). Del \textbf{Render Transform} si usano solo
+        Shear e Angle, mai Scale e Translation.
+  \item I Print String, d'ora in poi, solo per il \textbf{debug}.
+\end{itemize}
