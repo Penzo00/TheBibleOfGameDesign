@@ -1,0 +1,2016 @@
+% =====================================================================
+%  Analog Game Design, lezione 17 — Il premortem dei progetti di gruppo.
+%  Una lezione senza slide e senza lezione frontale, l'ultima con i
+%  docenti prima della consegna del 4 dicembre. Daniele, malato, dà le
+%  comunicazioni e lascia la conduzione a Ruggero e Beatrice. I tre
+%  gruppi mostrano i materiali del prototipo e raccontano i playtest:
+%  Automa (Tancredi; ora burattini e attori, con le carte vizio, le
+%  carte domanda e la lettera di Mangiafuoco), Murder Memory (Lorenzo
+%  L. e Angelo; carte stanza, carte soluzione numerate, gran finale),
+%  il gioco di narrazione con i tarocchi (Rita e Nicola). Temi: il
+%  setup "barocco" e le bustine di carte uguali, due condizioni di
+%  vittoria attive, il canone del party game (Lupus, The Resistance,
+%  Deception), il prototipo linkabile a un gruppo blind, le scelte da
+%  motivare; le carte numerate come elemento vestigiale di Unlock, la
+%  soluzione "pigra" dell'app, il feedback differito al codice finale,
+%  il colino e i sassi, test qualitativi e non quantitativi; il test di
+%  implementazione, la pagina dei principi di gioco, il regolamento
+%  "farraginoso", il peso di un feedback secondo chi lo dà, i motori
+%  narrativi, gli esempi nel regolamento, For the Queen. Poi le domande:
+%  il print and play (retri, indicazioni di stampa, The Daily Weather),
+%  le bustine per i tarocchi, il libro di Daniel Solis, la piantina
+%  della villa ("me lo possono dire solo i playtester"), i giochi come
+%  ecosistemi, le energie personali, i piani fino alla consegna, la
+%  tabella dei playtest, la cartella "delivery", la casa-negozio di
+%  Ruggero.
+%  Fonte: trascrizione della diciassettesima lezione (AGD17) del corso
+%  breve di Analog Game Design, seconda edizione: una lezione online di
+%  circa due ore e mezza, con ogni probabilità lunedì 30 novembre 2026,
+%  condotta da Ruggero e Beatrice, con Daniele in ascolto.
+%  Pacchetti richiesti nel preambolo del libro (già presenti nel
+%  main.tex): \usepackage{booktabs}, \usepackage{tikz} con
+%    \usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,
+%      arrows.meta,positioning,calc,fit}
+%  (le librerie vanno caricate nel preambolo, non nel capitolo).
+%  Consigliati, come per gli altri capitoli: \usepackage[italian]{babel}
+%  e \usepackage[T1]{fontenc} (il capitolo compila anche senza).
+%
+%  Collocazione nel libro: parte "Analog Game Design", diciassettesimo
+%  capitolo (numerazione propria 2.17). Nel file della parte
+%  (parti/analog_game_design.tex), subito dopo il capitolo 2.16:
+%
+%    \input{AGD/AGD16_fiction_e_roleplay}
+%    \input{AGD/AGD17_il_premortem_dei_progetti}
+%
+%  Tutte le etichette di questo capitolo hanno il prefisso "a17:"
+%  (a17:cap:..., a17:sec:..., a17:fig:..., a17:tab:...). Il capitolo è
+%  autonomo: non contiene \ref verso altri capitoli.
+%  Le figure e le tabelle sono ricostruzioni schematiche di quanto
+%  detto a voce e dei documenti mostrati a schermo (che non sono nella
+%  trascrizione), non copie dei materiali dei gruppi.
+%
+%  TRATTI ILLEGGIBILI O NON RICOSTRUIBILI DELLA TRASCRIZIONE
+%  (il capitolo li segnala anche nel testo, in nota, dove servono):
+%   1. I primi minuti, prima che qualcuno parli davvero: frasi senza
+%      senso generate dal riconoscimento vocale sul silenzio ("Grazie a
+%      tutti per l'attenzione che ci ha spiato", "il governo di Dalai
+%      Lama", "il numero dei funzionari della società è la migliore dal
+%      2005"). Scartati.
+%   2. Le chiacchiere tra Ruggero e Daniele prima della lezione (un
+%      video passato su Telegram, "la sit design", "la prima di agency
+%      stamattina"): di che video e di quale lezione si tratti non è
+%      ricostruibile.
+%   3. Il nome del gioco con Winnie Pooh che Ruggero mostra a inizio e
+%      fine lezione ("Winnie Pooh, Sirius Detective", "Un Nipu Sirius
+%      Detective", "Piuma oppure Ferro"): riportato come nella
+%      trascrizione, senza poterlo verificare.
+%   4. Il gioco di Ruggero con le bustine di carte uguali: "The Cruelest
+%      Club" (due volte) e "The Clueless Club" (una volta). Il titolo
+%      esatto non è verificabile.
+%   5. "Stappare un lacera, stappare Lupus in Tabula o The Resistance":
+%      il primo titolo ("un lacera") non è ricostruibile.
+%   6. Nella presentazione di Automa: "gettoneviste" (forse "gettoni
+%      vista"?), "un po' di egetico" (forse "diegetico"), "ICHA" (forse
+%      itch.io), "carovaccio" (non ricostruibile), "106 carte"
+%      (probabilmente 108, cioè 6 x 18); e la contraddizione tra
+%      "adesso non c'è Mangiafuoco" e "la lettera di Mangiafuoco".
+%   7. La lettura ad alta voce del libretto di Murder Memory è quasi
+%      tutta rovinata ("martedì 1-30", "Mandi se la persona che
+%      contiene...", "monete di penne o matite", "se il tempo desiderate
+%      per la giugna e la finale"): il capitolo ne riporta solo il senso
+%      ricostruibile.
+%   8. Il gioco con i tarocchi: il nome del progetto precedente ("Random
+%      MD", "Random Meat") e del PDF ("Gruppo 1 Targi"); il gioco di
+%      riferimento "Cult Poker" (le carte segnate per sempre) e il gioco
+%      "Detailed Journey" citato da Beatrice; "Apotecaria" (forse
+%      Apothecaria, un gioco di journaling). Riportati come nella
+%      trascrizione.
+%   9. Le misure delle bustine per i tarocchi ("120x80 o 110x80",
+%      "100x80", "il 65", "il 70 10"): confuse; il capitolo riporta solo
+%      le misure che tornano e lo dice in nota.
+%  10. Il titolo del libro di Daniel Solis ("Graphic Design per la
+%      progettazione dei..."): la frase è tronca.
+%  11. Chi parla in molti punti (la trascrizione non lo segnala), in
+%      particolare chi chiede delle bustine "in Calabria", chi chiede del
+%      libro di Solis, e alcune battute tra Beatrice e Ruggero; e frasi
+%      ripetute due volte, o rotte, che il capitolo ignora.
+%  12. "Le insegnanti di Caramagna" (Beatrice): il luogo non è
+%      verificabile; "Bruce" nella tabella di playtest di Ruggero; "ho
+%      vinte" (con ogni probabilità Vinted).
+% =====================================================================
+
+\chapter[Il premortem dei progetti di gruppo]{Il premortem dei progetti di gruppo:
+materiali, playtest e le ultime domande prima della consegna}
+\label{a17:cap:premortem}
+
+Questa è la \textbf{diciassettesima lezione} del corso di \textbf{Analog Game Design}, e
+come quella dei \emph{pitch} non ha slide e non è una lezione frontale. Daniele la chiama
+il \textbf{\emph{premortem}}: l'ultima revisione dei \emph{project work} prima della
+consegna. I tre gruppi mostrano a schermo i \textbf{materiali} del loro prototipo (carte,
+regolamenti, libretti, file di stampa), raccontano come sono andati i \textbf{playtest} e
+che cosa hanno iterato; i docenti fanno domande, aprono i file, provano a ``preparare'' il
+gioco come farebbe una persona qualunque, e restituiscono i loro dubbi. ``Non è più un
+\emph{pitch} a questo punto'': si vede che materiali avete, com'è il progetto, che cosa
+gli manca per essere \textbf{un prototipo ultimato} e, soprattutto, \textbf{il processo}.
+
+I tre progetti sono gli stessi presentati il 12 ottobre, molto cambiati. Il primo,
+\textbf{\emph{Automa}}, il \emph{party game} a ruoli segreti del gruppo di Tancredi, ha
+cambiato ambientazione un'altra volta: ora ci sono i \textbf{burattini} e gli
+\textbf{attori} di un mondo alla Pinocchio, con le \textbf{carte vizio} che i burattini
+devono interpretare e gli attori devono scoprire. Il secondo, \textbf{\emph{Murder
+Memory}}, è diventato una \emph{escape room} da tavolo con \textbf{carte stanza} che
+descrivono una villa, \textbf{carte soluzione} numerate da 1 a 30, buste personaggio con un
+\emph{flashback} ciascuna e un \textbf{gran finale} in cui si scrivono il codice per
+fuggire e il nome dell'assassino. Il terzo, il gioco di narrazione in solitario del gruppo
+di Rita e Nicola, ha trovato la sua forma nei \textbf{tarocchi}: sei tappe di un viaggio
+dell'eroe, una carta pescata per ogni tappa, e i segni lasciati sulle carte che ritornano
+nelle partite successive.
+
+Le critiche sono concrete e, come sempre, franche. Per \emph{Automa} il nodo è il
+\textbf{\emph{setup}}, che ``ha tanta roba per ottenere molto poco''. Per \emph{Murder
+Memory} sono le \textbf{carte numerate}, che sembrano ``un elemento vestigiale di
+\emph{Unlock!}'': una soluzione presa da un altro gioco, che non risponde a una domanda di
+design del proprio. Per il gioco con i tarocchi è il \textbf{regolamento}, che deve
+spiegare a chi non ha mai visto un tarocco come leggerlo, senza diventare un manuale da
+trecento pagine. E ritornano, per tutti, poche indicazioni di metodo: \textbf{iterare tra
+un playtest e l'altro}, fare \textbf{\emph{blind test}} veri, \textbf{motivare} le scelte,
+\textbf{semplificare} prima di aggiungere, e non andare in \emph{burnout}. ``Non è il
+vostro prototipo [la cosa importante], è che abbiate preso confidenza con gli strumenti
+che vi portano a fare il prototipo.''
+
+L'ultima parte è aperta alle domande, ed è molto pratica: che cosa deve contenere un
+\textbf{\emph{print and play}}, come si stampano i retri delle carte, dove si trovano le
+bustine per i tarocchi, come si tiene traccia dei playtest. Si chiude con una curiosità
+di Nicola sulla parete di giochi alle spalle di Ruggero.
+
+\paragraph{Data, formato, persone.} La lezione è \textbf{online} e si tiene, con ogni
+probabilità, \textbf{lunedì 30 novembre 2026}\footnote{La data non viene detta. La
+ricostruiscono tre indizi: è ``l'ultima lezione con noi prima del 4'' (la consegna di
+venerdì 4 dicembre); Lorenzo L. ha fatto un playtest ``ieri'' e ne farà un secondo
+``mercoledì sera'', dopo il quale resterà ``un giorno, un giorno e mezzo''; e si parla del
+\emph{Black Friday} come di una cosa in corso. Il lunedì è anche il giorno abituale delle
+lezioni del corso.}. Dura circa due ore e mezza: i gruppi finiscono di presentare con mezz'ora
+abbondante di anticipo, e la lezione si chiude dopo le domande. La conducono
+\textbf{Ruggero} e \textbf{Beatrice} (``Bea''). \textbf{Daniele}, il docente titolare, è
+collegato con la telecamera spenta: ha ``una forma influenzale di non bellissima natura'',
+dà le comunicazioni, nomina Ruggero e Bea co-organizzatori della riunione ``in via
+preventiva'' e resta in ascolto ``quanto più possibile''. Anche Ruggero non è al massimo:
+ha la tosse da quando, il giorno prima, ha ``preso un cambio del treno al volo''.
+
+Dei tre gruppi si collegano: per \emph{Automa}, \textbf{Tancredi} (Lorenzo in quel momento
+sta facendo un playtest, Gianmarco non si sa se arriverà); per \emph{Murder Memory},
+\textbf{Lorenzo L.} e \textbf{Angelo} (Tiziana è collegata, ma non interviene sul
+progetto)\footnote{Come nei capitoli precedenti, ``Lorenzo L.'' è il Lorenzo del gruppo di
+\emph{Murder Memory} (con Angelo e Tiziana), ``Lorenzo'' quello del gruppo di Tancredi e
+Gianmarco. In questa lezione il secondo non è collegato: quando Tancredi dice ``Lorenzo sta
+playtestando'' parla di lui. Tutti gli altri ``Lorenzo'' della trascrizione sono Lorenzo L.:
+è lui che dice ``io e Angelo abbiamo playtestato ieri''.}; per il gioco con i tarocchi,
+\textbf{Rita} e \textbf{Nicola} (un terzo membro del gruppo ``prima delle 18:30 non riesce a
+tornare dal lavoro'').
+
+\paragraph{Avvertenze di lettura.} Le stesse dei capitoli precedenti. La trascrizione è
+automatica e storpia molti nomi: Ruggero diventa ``Ruger'', ``Rugger'', ``Rug'', ``Roger'' e
+``RUG''; Tancredi è ``Dan Credi'' e ``Tangredi''; \emph{Murder Memory} è ``Mordor Memory'';
+\emph{Unlock!} è ``unlock'', ``un lock'' e ``alloc''; \emph{Inhuman Conditions} è ``Human
+Conditions'' e ``Human Condition''; \emph{Dungeons \& Dragons} è ``DD'', ``Angel and Dragon''
+e ``Angela Dragon''; \emph{Daggerheart} è ``Daggerhart''; \emph{The Quiet Year} è ``The Quiet
+Ear''. Dove la ricostruzione è sicura il capitolo usa la forma corretta; dove non lo è,
+riporta la forma della trascrizione e lo dice in nota. La trascrizione non segnala quasi
+mai chi parla, e in molti punti ripete la stessa frase due volte: il capitolo attribuisce
+le battute quando il contesto lo rende chiaro (chi viene chiamato per nome, chi dice ``io
+ci posso provare'') e resta generico altrimenti. Infine, i documenti dei gruppi sono
+mostrati a schermo e non sono nella trascrizione: il capitolo li ricostruisce da ciò che
+viene letto e detto a voce.
+
+\paragraph{Come leggere questo capitolo.} Come per la lezione dei \emph{pitch}, i progetti
+sono descritti per come erano a quattro giorni dalla consegna, con i loro difetti: è
+proprio quello che serve. Quasi ogni critica è un caso particolare di un principio
+generale, e il capitolo prova a renderlo esplicito ogni volta. Il percorso è questo:
+\begin{enumerate}
+  \item l'attesa e le comunicazioni di Daniele sulle scadenze
+        (sezioni~\ref{a17:sec:attesa} e~\ref{a17:sec:comunicazioni});
+  \item \emph{Automa}: i materiali, il \emph{setup} da semplificare, le due condizioni di
+        vittoria, il prototipo pronto per un gruppo \emph{blind}
+        (sezioni da~\ref{a17:sec:automa} a~\ref{a17:sec:automaconsigli});
+  \item \emph{Murder Memory}: i materiali, il problema delle carte numerate, il colino dei
+        playtest (sezioni da~\ref{a17:sec:murder} a~\ref{a17:sec:colino});
+  \item il gioco con i tarocchi: il test di implementazione, il regolamento, il pubblico,
+        gli esempi (sezioni da~\ref{a17:sec:tarocchi} a~\ref{a17:sec:esempi});
+  \item le domande: il \emph{print and play}, le bustine, i libri, la piantina della villa,
+        le energie, i piani fino alla consegna, la cartella di consegna
+        (sezioni da~\ref{a17:sec:printplay} a~\ref{a17:sec:delivery});
+  \item la chiusura, la tabella dei principi della serata e i punti chiave.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{L'attesa}
+\label{a17:sec:attesa}
+
+La registrazione parte qualche minuto prima della lezione\footnote{I primi secondi della
+trascrizione sono frasi senza senso (``grazie a tutti per l'attenzione che ci ha spiato'',
+``il governo di Dalai Lama'', ``il numero dei funzionari della società'') che il
+riconoscimento vocale genera sul silenzio o sul rumore di fondo: il capitolo le ignora.
+Sono incomprensibili anche le prime battute tra Ruggero e Daniele, che parlano di un video
+che Ruggero passa a Daniele su Telegram, ``mezza curiosità morbosa e mezza curiosità di
+lavoro'', e di una lezione tenuta da Ruggero la mattina (``la prima di agency
+stamattina'', ``hanno fatto tantissime domande, quindi è un buon segnale'').}. Daniele
+saluta con un ``spero di non dovervi abbandonare a metà, ma cerchiamo di reggere''; Ruggero
+è ``stanco morto'' anche lui dopo tre giorni di lavoro. Arrivano Nicola, Lorenzo L., Rita.
+
+\paragraph{Winnie Pooh investigatore.} Per riempire l'attesa, Ruggero mostra a Daniele ``un
+gioco da tavolo su un'IP famosa che non ho idea di come abbiano ottenuto'': un
+\textbf{investigativo con Winnie Pooh}\footnote{Il titolo nella trascrizione è ``Winnie
+Pooh, Sirius Detective'' (poi ``Un Nipu Sirius Detective''); più avanti si sente anche
+``non può essere Piuma oppure Ferro''. Non è stato possibile verificare di che prodotto si
+tratti.}, ``con un comparto grafico completamente senza senso, e anche a livello di
+coesione narrativa''. Sulla copertina c'è scritto ``progetto per adulti, ma anche forse per
+bambini un po' svegli''; tra i ``celebri casi'' dell'orsetto ci sono \emph{Il mistero della
+corte di Re Artù} (``hanno rubato Excalibur, classico \emph{plot} di Winnie Pooh'') e un
+caso con Alice. ``Non ho idea di chi abbia approvato questa roba, però è troppo
+\emph{meme}.'' Il gioco tornerà, come chiusura, alla fine della lezione.
+
+\paragraph{La scadenza: il 3 o il 4?} Lorenzo L. racconta che lui e Angelo hanno fatto un
+playtest il giorno prima, ognuno con il proprio gruppo, e che un altro è previsto per
+mercoledì sera: ``sono uscite delle cose che speriamo di riuscire a modificare entro la
+consegna''. E chiede: la consegna era il 3, a mezzanotte? La mezzanotte, ammette Ruggero,
+confonde sempre (``è del giorno prima o del giorno dopo?''): la scadenza esatta è
+\textbf{venerdì 4 dicembre alle 23:59}, ``così il 4 hanno lezione'' e possono ancora fare
+domande. ``Ma ripeto, consegnatele prima.'' Le date sono tutte sul calendario, nella parte
+del tutoraggio.
+
+\paragraph{L'ansia.} Rita confessa ``un attimo di ansia e nevrosi in questa fase della
+progettazione''. ``Ansia se avete playtestato, ansia se non avete playtestato: ci sta
+comunque un po' di ansia.'' Non c'è un ordine di priorità per i gruppi: ``chi vuole andare
+va''. Ruggero, che ``non è bravo coi silenzi'', riempie i minuti di attesa finché non ci sono
+i rappresentanti di tutti e tre i gruppi; un gruppo chiede di presentare per ultimo, perché
+il loro compagno arriverà solo dopo le 18:30.
+
+% ---------------------------------------------------------------------
+\section{Le comunicazioni di Daniele}
+\label{a17:sec:comunicazioni}
+
+Daniele si scusa per la telecamera spenta (``a breve mi vedrete scomparire'') e, prima del
+\emph{premortem}, ricorda le scadenze del corso.
+
+\begin{itemize}
+  \item \textbf{Consegna dei progetti}: venerdì \textbf{4 dicembre, alle 23:59}. Il 4, al
+        contrario di quanto detto in precedenza, \textbf{ci sarà lezione}: viene
+        \textbf{Flavio Mortarino} a parlare di produzione, e Ruggero gestirà ``il botta e
+        risposta'' tra Flavio e gli studenti. Si potranno fare domande anche a Ruggero, ma
+        il consiglio è di \textbf{chiudere il progetto entro il pomeriggio}, ``in modo tale da
+        non arrivare a mezzanotte''.
+  \item I docenti avranno \textbf{una settimana} per analizzare tutto il materiale.
+  \item \textbf{11 dicembre}: panoramica, feedback dei docenti e ``le vostre
+        disquisizioni''.
+  \item \textbf{14 dicembre}: la giornata finale, con \textbf{l'incontro con gli editori};
+        anche Flavio ha detto che cercherà di esserci.
+  \item La \textbf{lezione sull'RNG} dovrebbe essere già caricata nell'area privata; se non
+        lo fosse, Daniele lo verificherà nei prossimi giorni. Diego si è reso disponibile
+        per \textbf{un'ora di domande e risposte}, a dicembre o a gennaio, se servisse.
+\end{itemize}
+
+Poi Daniele lascia ``la palla'' a Ruggero e Bea. Per domande specifiche a lui, come al
+solito, c'è l'email.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 3mm,
+  ev/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+             text width=2.35cm, minimum height=1.25cm, fill=blue!6},
+  hi/.style={ev, fill=orange!18, very thick},
+  >={Stealth[length=2mm]}]
+  \node[ev] (a) {\textbf{30 nov}\\\emph{premortem}\\(questa lezione)};
+  \node[ev, right=of a] (b) {\textbf{2 dic}\\secondo playtest\\di \emph{Murder Memory}};
+  \node[hi, right=of b] (c) {\textbf{4 dic, 23:59}\\consegna\\(lezione di Flavio)};
+  \node[ev, right=of c] (d) {\textbf{11 dic}\\feedback\\dei docenti};
+  \node[ev, right=of d] (e) {\textbf{14 dic}\\giornata finale,\\editori};
+  \draw[->, thick] (a) -- (b);
+  \draw[->, thick] (b) -- (c);
+  \draw[->, thick] (c) -- (d);
+  \draw[->, thick] (d) -- (e);
+  \node[below=3mm of c, font=\scriptsize, align=center, text width=7cm]
+    {``Chiudete il progetto entro il pomeriggio'': la scadenza è una mezzanotte,
+     ma non va presa alla lettera.};
+\end{tikzpicture}
+\caption{Le date ricordate da Daniele e dai gruppi all'inizio della lezione (la data della
+lezione è ricostruita; il 2 dicembre è il ``mercoledì sera'' del secondo playtest di
+Lorenzo L.).}
+\label{a17:fig:date}
+\end{figure}
+
+\paragraph{Che cosa si fa oggi.} Uno studente chiede di capire bene. Ruggero lo spiega
+riprendendo la presentazione dei \emph{pitch}: la struttura è ``più o meno quella'', ma
+``non è più un \emph{pitch}''. I gruppi presentano \textbf{lo stato attuale a livello di
+materiali}: che materiali hanno, che cosa manca al prototipo per essere ultimato, se lo
+hanno testato, come sono andati i playtest, ``cosa è andato fuori'', che cosa hanno
+iterato. ``Come al solito, l'importante è il processo in questa fase qua.'' E un
+incoraggiamento: \textbf{non fatevi scoraggiare dai risultati dei primi playtest}, ``sono
+sempre tragici. I miei, perlomeno, sono tragici''. ``Non fatevi prendere dall'ansia o dal
+panico, è una roba tranquilla.''
+
+I gruppi \textbf{condividono lo schermo} da soli, ``perché avete voi il controllo della
+presentazione'' e potete passare da un documento all'altro come vi è più utile per far
+capire il gioco a chi ascolta. Nel frattempo, i docenti aprono gli stessi file dal Drive
+del \emph{project work}.
+
+% ---------------------------------------------------------------------
+\section{Primo gruppo: \emph{Automa}, burattini e attori}
+\label{a17:sec:automa}
+
+Va per primo \textbf{Tancredi}, da solo: Gianmarco non c'è e Lorenzo, in quel momento, sta
+facendo un playtest con dei suoi amici. Tancredi ha già fatto un playtest e ne ha scritto a
+Ruggero, ``perché era andato un po' così'', ma poi ``è andato bene''. Tutto dovrebbe essere
+sul Drive: ``abbiamo cercato di tenere tutto abbastanza nella cartella''. Avverte subito che
+le carte viste da Ruggero nell'ultimo tutoraggio sono cambiate, e che lui ha testato ``con
+la versione vecchia''.
+
+\subsection{La nuova ambientazione}
+
+L'ambientazione è cambiata di nuovo\footnote{Al \emph{pitch} del 12 ottobre il gioco si
+chiamava \emph{La Peste} ed era ambientato nella \emph{Maschera della Morte Rossa} di Poe;
+nella lezione sul prototipo era diventato \emph{Automa}, con automi e umani nel castello di
+Geppetto. Nella cartella del progetto, il regolamento v3 di \emph{Automa} descrive ancora
+quella versione: automi e umani, un ``codice di comportamento'' (CDC) comune agli automi e
+un sub-CDC personale, carte domanda, cinque round, la dichiarazione.}. Il gruppo aveva
+pensato anche a qualcosa ``un po' più futurista'', ma alla fine ha scelto
+\textbf{Pinocchio}, perché è ``un po' più facile da sapere'': un immaginario che tutti
+conoscono. I ruoli sono i \textbf{burattini} e gli \textbf{attori}, che corrispondono a
+quelli che prima erano gli automi e gli umani. È ``più proprio un contesto narrativo'':
+l'impianto del gioco resta quello\footnote{Tancredi dice che ``adesso non c'è
+Mangiafuoco'', ma poco dopo parla della ``lettera di Mangiafuoco'' che apre la partita. Con
+ogni probabilità Mangiafuoco non è più un personaggio in gioco, ma resta come voce
+narrante della lettera; la trascrizione non permette di dirlo con certezza.}.
+
+\subsection{I materiali}
+
+\paragraph{Le carte vizio.} Dal test in poi il gruppo ha lavorato molto ``sulla parte più
+interpretativa''. Il cuore del gioco sono le \textbf{carte vizio}: i burattini hanno un
+\textbf{vizio in comune}, che devono interpretare, e lo scopo degli attori è
+\textbf{indovinare l'unico vizio che tutti i burattini hanno in comune}. ``È un po' il
+\emph{core} del gioco.'' I vizi sono una ventina (``18--19, forse sono tanti''), divisi
+anche per tipologia, e ogni vizio è stampato \textbf{in sei copie}: per tutti i burattini
+il vizio deve essere uguale, ``anche con i nomi''; ma anche gli attori devono poter pescare
+quel vizio, e avere così ``un aiuto in più nel gioco''.
+
+Il gruppo aveva un'idea più bella: un \textbf{libricino}. Tancredi ha trovato dei giochi
+(probabilmente su itch.io\footnote{Nella trascrizione ``dei giochini su ICHA''.}) che si
+stampano su un foglio e, piegati, diventano un piccolo libretto; l'idea era di avere
+libricini già fatti apposta, con i vizi disposti in un modo preciso, e anche
+``diegetici'', un oggetto della fiction\footnote{``Doveva essere anche un po' di egetico, nel
+senso che fa un po' a mo' di carovaccio'': ``diegetico'' è una ricostruzione probabile;
+``carovaccio'' non è ricostruibile (forse ``copione'', visto il tema teatrale).}. ``Però mi
+sa che non ce la facciamo con i tempi'': stamperanno sei copie di ogni carta e si
+accontenteranno di quello.
+
+\paragraph{Le carte personaggio.} Sono state aggiunte per ``aggiungere un po' di più la
+parte di \emph{roleplay}'': ogni personaggio ha \textbf{una frasetta per presentarsi}. Il
+gruppo pensa di cambiarla: una versione ``preconfezionata'' per chi è meno esperto, e per
+chi è più interessato all'interpretazione la possibilità di scegliere la propria frase.
+I personaggi sono sei, come il massimo dei giocatori: il gioco resta \textbf{da 3 a 6},
+anche se il gruppo sta valutando di farlo da 4 a 6 (``secondo me da 3 dovrebbe comunque
+tenere, ma più per il \emph{setup}'').
+
+\begin{quote}
+\textbf{Più personaggi che giocatori.} Ruggero fa notare che molti giochi, anche con un
+\emph{player range} definito, hanno \textbf{più personaggi che giocatori}, per dare
+\textbf{rigiocabilità} a ogni partita. Qui la frase è ``più o meno \emph{flavor}'', ma
+è un'idea a cui il gruppo, ammette Tancredi, non aveva pensato.
+\end{quote}
+
+\paragraph{Le carte domanda.} Sono divise in quattro categorie: \textbf{Vanto},
+\textbf{Accusa}, \textbf{Compagno}, \textbf{Intruso}. Settano ``un po' i turni'', e non
+sono più uguali per tutti: non si gira una carta domanda a cui tutti devono rispondere. Il
+primo giocatore (o l'ultimo che ha ricevuto una domanda) sceglie una domanda e la fa a un
+altro giocatore a sua scelta, così che \textbf{ognuno risponda a una domanda diversa}. Il
+gruppo pensava anche di aggiungere una specie di risposta (``io faccio la domanda e poi
+l'altro mi dà una risposta''), ma rischia di allungare troppo il gioco: nel test ``ci
+avevamo messo parecchio'' ed era durato un solo turno, perché ``l'hanno beccato al primo
+turno''. Probabilmente non la terranno.
+
+\paragraph{La lettera di Mangiafuoco.} È ``la cosa più importante'' tra i materiali
+narrativi: \textbf{spiega il contesto}, perché i giocatori sono burattini o attori, e aiuta
+a spostare l'attenzione dalle carte all'interpretazione. Nel test, infatti, ``si parlava
+tanto delle carte'' (forse anche perché Tancredi aveva chiesto di dare dei feedback: il
+gruppo pensa di raccoglierli alla fine, non durante il gioco). La lettera è \textbf{l'ultima
+cosa che si fa} nel \emph{setup}: si prepara, si danno le carte, si fa il momento degli
+occhi chiusi (``che adesso dura di meno'', grazie alle sei copie delle carte: ``più costoso
+a livello di sviluppo, ma ci vuole molto meno tempo''), si legge la lettera, e si parte.
+
+\paragraph{I turni.} I turni sono cinque, ma il primo è solo di \textbf{presentazione}: ogni
+giocatore legge la frase del suo personaggio, ``che si è anche un po' accorciata''. Poi
+iniziano le domande. Nei fatti, i turni di gioco sono quattro. La durata obiettivo è di
+circa \textbf{30 minuti}, e il rischio è che troppe domande la allunghino.
+
+\subsection{Il regolamento e la meccanica nuova}
+
+Bea interviene: ``stai facendo una bellissima presentazione'', ma ha senso guardare insieme
+il regolamento, che lei stava ``sbirciando''. Ruggero stava per chiederlo. Ce ne sono
+``un sacco di versioni aperte''; Tancredi preferisce mostrare quella che ha scritto lui, la
+più recente, anche se ``qua dentro potrebbero esserci delle cose ancora non prontissime''.
+Va benissimo: ``è sicuramente più recente di quella che ho visto io l'altra volta''.
+
+Il regolamento si apre con un ``mega riassunto'' della lettera, poi i \textbf{componenti}:
+le carte vizio, le carte domanda (il cui retro con i feedback, dice Tancredi, va tolto), una
+plancia, un segnalino contaturni e dei gettoni\footnote{``Gettoneviste'' nella trascrizione:
+forse ``gettoni vista'' o ``gettoni visti''. Non è chiaro a che cosa servano.} per una
+\textbf{meccanica extra}, che rende il gioco ``un po' più lungo e più complicato'': i
+burattini sono obbligati a interpretare \textbf{due vizi}.
+
+\paragraph{Che cosa è cambiato dopo il test.} È ``la cosa più importante''. Nel test, un
+giocatore, ``un po' di quelli più bravi in questi giochi'', ha \textbf{beccato tutti gli
+umani al turno 1}. Risalire al problema non è stato facile, ma il gruppo vuole testare
+questa soluzione: \textbf{i burattini non sanno qual è il vizio in comune}, lo devono
+capire. Ognuno ha due vizi e sa che uno solo è condiviso con gli altri burattini. Questo,
+secondo Tancredi, ricrea la sensazione cercata fin dall'inizio, di \textbf{insicurezza} e
+\textbf{incertezza}: ``non sai bene di chi fidarti anche quando ci sono dei collegamenti
+con altre persone''.
+
+\subsection{Il \emph{setup} ``barocco''}
+\label{a17:sec:setup}
+
+Ruggero chiede di andare al punto del regolamento in cui si assegnano le carte vizio.
+Tancredi legge la \textbf{preparazione delle buste}: carte divise in mazzetti ordinati, con
+le sei copie di ogni vizio; scegliere a caso sei mazzetti; selezionarne uno e mettere una
+carta nella busta di ciascun burattino; prendere le carte degli altri mazzetti, mescolarle
+facendo attenzione a non inserire quelle già usate; mettere nelle buste dei burattini una
+seconda carta a caso; per le buste degli attori, aggiungere al mazzo le carte vizio rimaste
+e mescolare di nuovo\footnote{La lettura è molto rovinata nella trascrizione, e la
+procedura che ne risulta è approssimativa. Il punto, per la discussione, è il numero di
+passaggi, non il loro ordine esatto.}.
+
+\paragraph{Che cosa volete davvero?} ``Allora, il punto è: tecnicamente, questa parte qua
+ve la state complicando in termini di processo.'' La domanda di Ruggero è secca: volete che
+un attore possa ricevere la carta vizio dei burattini? ``Potenzialmente sì.''
+``Potenzialmente non è una risposta.'' Tancredi spiega che è un caso raro (due carte su una
+trentina, ``è molto basso che esca, ma può succedere''), e che l'idea è che possa
+capitare. ``Ok, ma è una cosa che volete? Per permettere questa cosa, state complicando
+questa meccanica.''
+
+\paragraph{La versione con una riga di regola.} Ruggero riformula. Supponiamo di giocare in
+sei: \textbf{quattro burattini e due attori}. Si prendono \textbf{quattro carte vizio} uguali
+e \textbf{due carte attore} con \textbf{lo stesso retro}; si mescolano queste sei carte e
+si distribuiscono. Non servono più le buste. ``Voi state separando in \emph{multi layer} il
+mescolare mazzetti diversi di vizi per averli uguali: tendenzialmente è una meccanica molto
+barocca.'' Il \emph{setup} complicato ha senso solo in un caso preciso: se si vuole che
+tutti al tavolo abbiano la stessa carta \textbf{tranne una persona}, e che nessuno sappia
+chi. ``Ma nel tuo caso, in cui stai dividendo attori e burattini, se impedisci agli attori
+di sapere qual è il vizio, te la risolvi con una riga di regola anziché con dieci.'' E a
+livello di produzione: ``paradossalmente non devi stampare più sei copie''. Centosei
+carte\footnote{Così nella trascrizione; con 18 vizi in sei copie sarebbero 108.} ``per un
+\emph{social deduction} sono tante''.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  card/.style={draw, rounded corners=2pt, minimum width=7mm, minimum height=10mm,
+               font=\scriptsize, align=center, inner sep=1pt},
+  vz/.style={card, fill=red!15},
+  att/.style={card, fill=green!18},
+  box/.style={draw, rounded corners=3pt, align=center, font=\footnotesize,
+              text width=3.1cm, fill=gray!8},
+  >={Stealth[length=2mm]}]
+  % --- versione a buste
+  \node[font=\small\bfseries] at (-3.6,3.1) {Prima: buste e mazzetti};
+  \foreach \i [evaluate=\i as \n using int(\i+1)] in {0,...,5} {
+    \node[vz] at (-5.6+\i*0.8, 2.2) {V\n\\$\times6$};
+  }
+  \node[box] (s1) at (-3.6,0.9) {1.\ scegli 6 mazzetti a caso\\2.\ uno va ai burattini};
+  \node[box, below=2mm of s1] (s2) {3.\ mescola gli altri,\\senza le carte già usate};
+  \node[box, below=2mm of s2] (s3) {4.\ seconda carta\\nelle buste burattino};
+  \node[box, below=2mm of s3] (s4) {5.\ carte rimaste nelle\\buste attore, rimescola};
+  \draw[->] (-3.6,1.65) -- (s1.north);
+  \draw[->] (s1) -- (s2); \draw[->] (s2) -- (s3); \draw[->] (s3) -- (s4);
+  % --- versione semplificata
+  \node[font=\small\bfseries] at (3.6,3.1) {Dopo: sei carte, un mescolamento};
+  \foreach \i in {0,...,3} { \node[vz] at (1.9+\i*0.8, 2.2) {V}; }
+  \foreach \i in {4,5} { \node[att] at (1.9+\i*0.8, 2.2) {A}; }
+  \node[box, text width=4.2cm] (t1) at (3.6,0.9)
+     {4 carte con lo stesso vizio (burattini)\\+ 2 carte attore, \textbf{stesso retro}};
+  \node[box, text width=4.2cm, below=2mm of t1] (t2) {mescola le 6 carte\\e distribuiscine una a testa};
+  \node[box, text width=4.2cm, below=2mm of t2, fill=orange!15] (t3)
+     {gli attori non conoscono il vizio:\\lo devono riconoscere giocando};
+  \draw[->] (3.6,1.65) -- (t1.north);
+  \draw[->] (t1) -- (t2); \draw[->] (t2) -- (t3);
+\end{tikzpicture}
+\caption{Il \emph{setup} delle carte vizio di \emph{Automa} in una partita a sei, prima e
+dopo il suggerimento di Ruggero (ricostruzione). A sinistra la procedura del regolamento,
+pensata perché anche gli attori possano pescare il vizio comune; a destra la stessa
+funzione ``con una riga di regola anziché con dieci''.}
+\label{a17:fig:setup}
+\end{figure}
+
+\paragraph{\emph{The Clueless Club}: lo stesso problema, risolto con le bustine.} Ruggero
+ha giocato di recente un gioco che ha \textbf{esattamente questo problema meccanico}, e lo
+mostra in camera\footnote{La trascrizione lo chiama due volte ``The Cruelest Club'' e una
+volta ``The Clueless Club''; il titolo esatto non è verificabile.}. È un deduttivo,
+``diciamo \emph{mystery}'', con un assassino e una squadra di polizia, ma \textbf{l'assassino
+non sa di essere l'assassino}: c'è un ``\emph{memory wipe}''. Tutte le persone tranne una
+condividono lo stesso numero di \emph{location} (le \emph{location} sono numerate da 1 a
+6), e una sola ha una carta di un'altra \emph{location}; nessuno sa quali sono. La scatola
+contiene \textbf{una bustina per ogni numero}, ciascuna con sei copie di quel numero. Si
+mescolano le bustine senza guardarle, se ne prende una e si tirano fuori \textbf{tante carte
+quanti sono i giocatori meno uno}; poi si mescolano le bustine rimaste, se ne prende
+un'altra e si tira fuori \textbf{una sola carta}. ``A quel punto hai una sola persona che ha
+una carta diversa e le altre che hanno una carta uguale.'' ``Nel vostro caso è ancora più
+semplice'': non serve mescolare vizi diversi, basta aggiungere due carte attore con lo
+stesso retro.
+
+\paragraph{In piccolo.} Tancredi non è sicuro di aver capito ``a livello pratico'', e
+Ruggero rispiega ``in piccolo''. Supponi di avere \textbf{tre vizi}: hai tre bustine, una per
+vizio, e ``ti servono al massimo quattro copie'' di ciascuno, perché i burattini sono al
+massimo quattro. Le sei copie servono solo se anche gli attori devono poter pescare il
+vizio. ``Ma il punto è: gli umani perché dovrebbero poterla pescare? Da dove la pescano?''
+Tancredi spiega che gli attori pescano due vizi a caso tra quelli rimasti, e possono non
+sapere di averne uno in comune con i burattini. Ruggero si ferma (``scusa, vado sempre in
+\emph{brainstorming}'') e allarga la domanda: servono davvero carte per gli attori?
+
+\paragraph{Come si riconoscono gli attori?} Gli attori si conoscono tra loro, ma non sono
+pubblici. All'inizio le carte erano sul tavolo in copia singola, e tutti chiudevano gli
+occhi; ora la fase a occhi chiusi serve solo perché \textbf{gli attori si riconoscano},
+``un po' come in \emph{Lupus}''. ``Però io qui non la vedo scritta.'' È nella parte sugli
+attori; ma \textbf{è una fase di \emph{setup}, e va messa nel \emph{setup}}. E un'indicazione
+di forma: se è tutta preparazione, usate \textbf{un elenco numerato}, come fanno di solito i
+regolamenti dei giochi da tavolo. (``Sì, il \emph{layout} fa schifo'', ammette Tancredi.)
+``Questa mi sembra la fase più farraginosa: c'è tanta roba per ottenere molto poco.''
+
+\subsection{Due livelli su una sola carta}
+
+Ruggero chiede se i casi studio comprendevano \emph{Inhuman Conditions}: ``sono sicuro,
+perché vedo delle cose di \emph{Inhuman Conditions} qua''. È il gioco dell'inquietudine di
+capire se l'altra persona è un umano o un robot. Sì, il gruppo l'ha visto.
+
+\paragraph{Bea: come vanno i playtest?} Bea ha finito di leggere il regolamento: ``intanto
+avete fatto un buon lavoro: c'è un flusso di gioco, c'è tutto quello che serve''. Gli
+interventi di Ruggero sono ``molto sensati'', e lei stessa rivede nel gioco le dinamiche di
+quello citato da Ruggero. Ma prima di ogni riflessione vuole sapere \textbf{come stanno
+andando i playtest}: come reagiscono le persone ai vizi? Hanno già ``stanato'' attori e
+burattini? Tancredi ha fatto un solo test, giovedì; Lorenzo sta testando ora. ``Abbiamo
+fatto fatica a farne tanti.'' Nel test di Tancredi mancava la meccanica nuova, e il gioco
+``era praticamente rotto''.
+
+\paragraph{Perché era rotto.} Ragionandoci, spiega Tancredi, se sono un burattino con due
+vizi e so che uno solo è quello comune, ``è come se avessi la \emph{checklist} davanti'':
+ogni volta che qualcuno parla, verifico se sta facendo questa cosa, sì, no, ``è cattivo, so
+che uno l'ho beccato''. E qui Ruggero individua il problema strutturale: il gioco ha
+\textbf{una duplice condizione}. I burattini devono capire chi sono gli umani; gli umani
+devono capire qual è il vizio comune dei burattini. ``Sono due \emph{layer} paralleli, che
+però state mischiando \textbf{con la stessa meccanica della carta vizio}.''
+
+\paragraph{Il pattern si riconosce giocando.} Se i burattini hanno lo stesso vizio,
+\textbf{per gli umani è un \emph{pattern} che riconosceranno durante la partita}: non serve
+dargli delle carte. ``Secondo me gira anche se non gliele date.'' Ruggero si mette nei panni
+di un umano in una partita a sei: c'è un altro umano, e quattro persone che non lo sono.
+``Tra le altre cinque persone che ho davanti, quattro sono burattini, una no. Parte del
+gioco, dal mio punto di vista, è anche capire \textbf{che cosa accomuna quattro persone}.''
+E nello stesso tempo, se devo dissimulare di essere un burattino, ``dovrò essere ricettivo,
+e quasi a specchio di quello che vedo''. Le carte agli umani non servono; e semplifica
+buona parte del processo: ``semplicemente mischi due carte umano che abbiano lo stesso
+retro''. Tancredi è d'accordo: è un ragionamento che il gruppo faceva ``anche per lo
+sviluppo'', perché riduce i componenti, ma non è ancora riuscito a testarlo. ``Ma poi,
+comunque, il gioco è vostro.''
+
+\subsection{Il test di Tancredi}
+
+Ruggero chiede di raccontare il test precedente, di cui ha visto il \emph{report} su
+Telegram ma non l'organizzazione: \emph{blind}? Spiegato e giocato? Spiegato e non giocato?
+
+\paragraph{Come è stato organizzato.} Hanno giocato \textbf{in sei}; Tancredi ha spiegato e
+\textbf{non ha giocato}. Aveva scritto sul gruppo dell'associazione che frequenta che
+avrebbe portato ``un giochino'', con un mini \emph{recap} molto semplice, ``più che altro
+come protezione più per me che per altro'': l'associazione è ``molto da \emph{German}'', e
+quei giochi lì, i giochi sociali, ``non li giocano, non gli piacciono''. Qualcuno ha
+sfogliato il regolamento, ma ``tendenzialmente l'ho detto io''. I materiali erano le carte
+viste da Ruggero all'ultimo tutoraggio.
+
+\paragraph{Che cosa è successo.} Alla prima partita, con le carte sul tavolo e gli occhi
+chiusi, \textbf{un giocatore ha guardato la carta sbagliata}, e si è dovuto ricominciare da
+capo. ``Questa è già un'informazione su come cambiare'', nota Ruggero: e infatti il gruppo
+ha tolto le carte sul tavolo, che riducevano le copie da stampare ma rendevano tutto
+complicato. Nella seconda partita gli umani sono stati scoperti \textbf{alla fine del primo
+turno}, ``che comunque è stato parecchio lungo''. Tancredi sta spingendo per accorciare il
+gioco, ``perché il rischio è che sia troppo lungo per un \emph{party}''.
+
+\paragraph{Le iterazioni.} Che cosa avete fatto per accorciarlo? Più che altro ragionamenti a
+posteriori: Gianmarco aveva fatto delle proposte; Tancredi ha cercato di tagliare, e di
+tenerne alcune come meccanica extra. Un esempio è proprio il primo turno di presentazione:
+``un conto è dire mi chiamo, un conto è fare tutto il giro delle domande''. Il test che
+Lorenzo sta facendo ora usa questo regolamento, con piccole modifiche di impaginazione, ed
+è con amici suoi che il gioco ``lo conoscono'' un po', soprattutto dal punto di vista
+grafico, ma non dalle regole. Forse sono in quattro, e forse Lorenzo non gioca.
+
+\paragraph{Bea: siete sulla buona strada.} ``La direzione c'è. C'è da playtestare adesso,
+però siete sulla buona strada.'' Ruggero chiede se la classe ha domande per il gruppo:
+``senza domande è difficile migliorare in generale con le interazioni''.
+
+\subsection{Il canone del \emph{party game}}
+
+Il consiglio di Ruggero ``da qui alla consegna'' è uno: \textbf{pulite tutte le cose che vi
+sembrano farraginose}. ``Se una cosa vi sembra complicata, è perché probabilmente lo è.''
+
+\paragraph{Confrontatevi con il genere.} State facendo un \emph{party game}: prendete un
+regolamento da \emph{party game} e guardate \textbf{quante pagine ha, in media}; poi
+confrontatelo con il vostro, con le vostre procedure. E non solo in pagine: \textbf{quanto
+dura il \emph{setup}}, ``in quanto tempo io posso prendere questo gioco dallo scaffale e
+organizzarlo''. I \emph{party game} tendono a essere molto rapidi su questo: aprire
+\emph{Lupus in Tabula} o \emph{The Resistance} è molto diverso\footnote{La trascrizione
+cita prima anche un ``stappare un lacera'', non ricostruibile.}. ``Cercate di rientrare in
+quel tipo di canone come materiali'': anche stampare quattro copie di diciotto carte ``è un
+po' il limite''.
+
+\paragraph{Il caso di \emph{Deception}.} Ci sono eccezioni. \emph{Deception: Murder in Hong
+Kong} è un \emph{party game} deduttivo, e di carte ``ne ha dentro trecento''. Ma
+\textbf{controbilancia}: le carte sono estremamente semplici (``solo un'immagine e un nome,
+sono di fatto indizi''), e in ogni partita se ne vede una dozzina, non cento. E il
+\emph{setup} è ``mescoli il mazzo tutto a caso e ne distribuisci dodici'', che è diverso
+da ``prendi le carte uguali, togline X, mescola le altre, imbustale, fai due buste
+diverse''.
+
+\paragraph{Un problema \emph{cursed}.} Il resto del flusso di gioco è chiaro: Ruggero si è
+fermato sul \emph{setup} perché ``è la parte che mi stona di più''. Ma riconosce che è
+``un problema un po' \emph{cursed}'', che hanno incontrato anche altri: \emph{The Clueless
+Club}, e in parte \emph{Deception}, che l'ha risolto con \textbf{un ruolo di mezzo}, lo
+\textbf{scienziato forense}, che vede tutto e gestisce le informazioni, ma \textbf{non può
+parlare}: ha solo delle opzioni meccaniche per dare indizi. ``Magari non è il vostro gioco,
+anzi, sicuramente non è il vostro gioco. Quindi dovete trovare una soluzione diversa.''
+
+\subsection{Tagliare componenti o tagliare una condizione di vittoria?}
+\label{a17:sec:vittoria}
+
+Tancredi chiede della \textbf{giocabilità}: nel playtest sono arrivati feedback anche su
+questo, ``anche se, non avendo giocato tante partite, è difficile avere dei feedback
+puliti''. Ha senso rinunciare a un po' di giocabilità per avvicinarsi a un numero di carte
+ragionevole? Cioè passare da 6$\times$18 a 6$\times$12, o a 4$\times$12, e togliere anche
+qualche domanda?
+
+\paragraph{La via più breve non è la migliore.} ``Tagliare componenti sembra quasi sempre la
+via più breve, ma non è necessariamente la via migliore.'' E Ruggero rilancia con un'altra
+domanda: \textbf{avete considerato di tagliare una delle condizioni di vittoria?} Oggi ce ne
+sono due, separate e \textbf{entrambe attive}: gli umani capiscono qual è il vizio, o i
+burattini capiscono chi sono gli umani. Tutti e due i ruoli devono sforzarsi attivamente.
+``Immagina una situazione in cui i burattini devono trovare gli umani, e \textbf{gli umani
+vincono se non si fanno trovare}.'' In quel caso non serve neanche distribuire carte vizio
+agli umani: si rende \textbf{una condizione attiva e una passiva}.
+
+\paragraph{O il contrario.} Tancredi obietta che nel playtest i giocatori chiedevano proprio
+di avere qualche indizio, invece di andare ``completamente \emph{blind}''. Si può fare anche
+all'opposto, dice Ruggero: non sono i burattini a dover trovare gli umani, ma \textbf{gli
+umani a dover trovare il vizio}. A quel punto si possono togliere del tutto le carte: i
+burattini si riconoscono separatamente, sanno già chi sono, \textbf{decidono un vizio}, e
+gli umani devono decifrarlo entro un certo numero di turni. ``È un esempio.''
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.3cm}p{4.6cm}p{5.2cm}@{}}
+\toprule
+\textbf{Struttura} & \textbf{Che cosa fanno i ruoli} & \textbf{Che cosa cambia nei materiali} \\
+\midrule
+Attuale: due condizioni attive &
+burattini cercano gli umani; umani cercano il vizio &
+carte vizio per tutti, anche per gli umani; \emph{setup} a buste \\
+\addlinespace
+Burattini attivi, umani passivi &
+burattini cercano gli umani; umani vincono se non vengono trovati &
+nessuna carta vizio agli umani \\
+\addlinespace
+Umani attivi, burattini passivi &
+burattini scelgono un vizio insieme; umani devono decifrarlo entro tot turni &
+nessuna carta vizio: si possono togliere del tutto \\
+\bottomrule
+\end{tabular}
+\caption{Le condizioni di vittoria di \emph{Automa} e le due alternative proposte da
+Ruggero come esempio (ricostruzione). Rendere passiva una delle due condizioni elimina il
+problema del \emph{setup} alla radice.}
+\label{a17:tab:vittoria}
+\end{table}
+
+\paragraph{Guardate il gioco da fuori.} ``Il gioco è vostro, siete voi che dovete decidere
+cosa fare. Il mio punto è: guardate il gioco da fuori.'' Immaginate questo gioco giocato e
+preparato \textbf{non come il nostro gioco}: ``se mi proponessero questo gioco e dovessi
+organizzarlo in autonomia, cosa vivrei?'' E nel dettaglio pratico, logistico: la lettura del
+regolamento, il \emph{setup}, la preparazione, quanto spazio prende, che fatica comporta.
+Alcune di queste risposte il gruppo le ha già nel playtest.
+
+\paragraph{I \emph{party game} sono i più facili da testare.} Non di tutti i giochi è facile
+organizzare un playtest, e le ragioni possono essere tante: uno strategico da quattro ore,
+o un economico ferroviario, richiedono un impegno, e non sempre ci sono gruppi ``che
+saltano sul tavolo per dire voglio giocarlo io''. Un \emph{party game} da venti minuti, in
+teoria, è molto più approcciabile. (Tancredi: ``per me è stato troppo difficile, per
+esempio''. ``Lo capisco.'')
+
+\subsection{I consigli di Bea: scelte motivate}
+\label{a17:sec:automaconsigli}
+
+Bea tiene a dire che le osservazioni dei docenti sono \textbf{spunti di riflessione} per
+pulire il gioco; ma più dei suggerimenti, sono \textbf{il test e il playtest} a portare a
+pulire sempre di più, ``perché più vedete come si muovono le persone giocanti, più vi
+accorgete di alcune dinamiche''.
+
+\paragraph{Non arriverete con un gioco pulitissimo.} ``Preparatevi già emotivamente'': con i
+tempi del corso, i docenti lo sanno e lo dicono, ``non arriverete con un gioco
+pulitissimo''. Se l'idea vi piace, continuate a playtestare dopo il corso, perché
+serviranno altri test. Sulle carte si sente che c'è ancora lavoro da fare, e vengono già
+dei pensieri per pulire, ``però vanno validati con dei test''.
+
+\paragraph{Motivare le scelte.} Quello che Bea gradirebbe, per il corso, è che \textbf{le
+scelte siano motivate}. Per esempio: ``non abbiamo trovato una soluzione alternativa a fare
+diverse copie delle carte, perché abbiamo visto che le persone chiedono di avere il vizio
+davanti, e non abbiamo avuto tempo di sviluppo e di playtest per trovarne un'altra: quindi
+abbiamo lasciato quattro copie, non perché a noi andava così, ma perché dal playtest ci
+viene richiesto di avere una copia scritta''. Oppure: ``abbiamo fatto un test con una sola
+carta del vizio, che girano solo i burattini quando aprono gli occhi''. Le soluzioni
+possono essere tante; l'importante è che \textbf{abbiano una giustificazione}.
+
+\paragraph{Stravolgere il gioco a quattro giorni dalla consegna?} Tancredi chiede quanto
+senso abbia, con queste tempistiche, ragionare sul togliere una delle due condizioni di
+vittoria. Ruggero distingue \textbf{l'ottica del corso} e \textbf{l'ottica del vostro
+percorso}. Per il \emph{task}, ai docenti interessa vedere i materiali pensati per un
+\textbf{\emph{print and play}}, perché preparare il gioco per essere provato da qualcun
+altro ``vi mette in un \emph{mindset} specifico''.
+
+\paragraph{Il segnale: una cartella da linkare.} ``Se io adesso ti chiedessi: hai una
+cartella che contiene solo e unicamente i materiali del \emph{print and play}, e puoi
+linkarla adesso a un gruppo di \emph{playtester blind}?'' Quello è \textbf{un segnale dello
+stato del prototipo}. Se il prototipo ha, in una cartella, tutto quello che serve per
+essere giocato da un gruppo \emph{blind}, organizzato da qualcuno che non sei tu né un tuo
+compagno, allora ``è già arrivato oltre alcuni primi test interni''. ``E io non credo che
+siate lontani da qui.''
+
+\paragraph{Anche i prototipi ``chiusi'' si riaprono.} Non va vissuto come un gioco
+definitivo: anche i prototipi linkabili \emph{blind} sono migliorabili. Ruggero lo dice per
+esperienza: un progetto che pensava chiuso il mese prima ``adesso dobbiamo riaprire i
+playtest, perché è arrivato un cambio meccanico significativo che dobbiamo
+implementare''. A volte bisogna spostare la consegna e rilavorare le cose. ``Nel nostro
+caso specifico, però, il mio consiglio è: non impazzite.'' La cosa importante ``non è il
+vostro prototipo, è che abbiate preso confidenza con gli strumenti che vi portano a fare il
+prototipo, che abbiate imparato come si fa un playtest, che abbiate capito come iterare un
+gioco dopo un playtest. Quella parte lì è la parte importante, non la consegna.''
+
+\paragraph{Fate parlare i test.} Bea è più netta: in questo momento non cambierebbe la
+condizione di vittoria, \textbf{a meno che non la sentiate come un'esigenza molto forte}; e
+in quel caso dev'esserci un motivo (``perché l'ha detto Ruggero'' non lo è). ``Imparate di
+più mantenendo le condizioni di vittoria che avete deciso e vedendo dove portano.'' Magari
+portano alla soluzione di Ruggero, magari no; ma il gruppo sta facendo un lavoro di sviluppo
+in cui ha già valutato alcune condizioni e le sta testando. ``Fate parlare i test, per
+quelli che riuscite a fare.'' E lo dice apertamente: i tempi sono davvero stretti.
+
+% ---------------------------------------------------------------------
+\section{Secondo gruppo: \emph{Murder Memory}}
+\label{a17:sec:murder}
+
+Il secondo gruppo è quello di \textbf{Lorenzo L.} e \textbf{Angelo}. Lorenzo L. ha messo i
+materiali in una cartella \textbf{Playtest} sul Drive e, dopo qualche problema con la
+condivisione dello schermo da Mac, guida la presentazione; Ruggero lo segue (``io seguo
+te, quindi dimmi cosa aprire'').
+
+\subsection{I materiali}
+
+\paragraph{Il documento generale.} Si parte dal file \emph{Murder Memory}, il documento
+``dove c'è la maggior parte delle cose'', messo tutto insieme per stamparlo. In apertura
+c'è un'immagine fatta con Canva, da mettere sulla \textbf{scatola} come copertina; poi il
+testo del \textbf{retro della scatola}: la trama in poche parole, la panoramica (che tipo di
+gioco è), il numero di giocatori e la durata, \textbf{60 minuti}, ``che in genere una
+\emph{escape room} dura 60 minuti''. La durata va verificata nei playtest: quello del
+giorno prima è andato ``molto oltre'', ma anche perché ci sono stati momenti di feedback e
+di commenti. Il gruppo aveva comunque previsto che il tempo potesse scadere, e ha creato
+\textbf{più finali} secondo ciò che fanno i giocatori, \textbf{incluso un finale per chi
+finisce il tempo}; nel playtest, però, Lorenzo L. aveva deciso di continuare anche a tempo
+scaduto.
+
+Subito dopo vengono le pagine delle \textbf{carte stanza}, con la descrizione delle stanze.
+
+\paragraph{Che cos'è questo?} Ruggero si ferma qui, e fa il gioco che farà per tutta la
+lezione: \textbf{l'ipotesi fittizia}. ``Vado alla fiera X, vedo un prototipo di questo, lo
+voglio provare. Prendo la scatola, apro, c'è la premessa del gioco, e immediatamente dopo
+la premessa mi trovo davanti questa pagina che inizia a descrivermi una stanza. Questo
+cos'è? È il \emph{setup}? È la preparazione del gioco? Non lo so ancora, in questa fase.''
+E aggiunge: ``avere un titolo su ogni stanza'' aiuterebbe a capire.
+
+Lorenzo L. spiega che il documento serviva per stampare tutto insieme, e che il
+\textbf{libretto delle istruzioni} è in un altro file della cartella. Il nome delle stanze,
+per ora, l'ha \textbf{scritto a mano sul dorso} delle carte stampate, sia delle carte stanza
+sia delle carte numerate.
+
+\paragraph{Il libretto.} Questo ``è proprio il regolamento''. I componenti\footnote{La
+lettura del libretto è molto rovinata nella trascrizione (``30 carte soluzione: martedì
+1-30'', ``mandi se la persona che contiene un singolo ricordo'', ``monete di penne o
+matite''): il capitolo ne riporta solo il senso ricostruibile.}:
+\begin{itemize}
+  \item \textbf{6 carte stanza}, con il nome sul dorso e la descrizione sotto;
+  \item \textbf{30 carte soluzione}, numerate da 1 a 30;
+  \item \textbf{un foglio ``gran finale''};
+  \item \textbf{una busta ``conclusione''};
+  \item le \textbf{buste personaggio}, una per giocatore.
+\end{itemize}
+Come si gioca: le soluzioni degli enigmi sono \textbf{numeri}, e a ogni numero corrisponde
+una carta soluzione. Ogni personaggio conserva \textbf{un singolo ricordo della sera prima},
+un \emph{flashback} che può aiutare a procedere. Se il tempo scade, si apre la busta
+conclusione e si legge il finale del \emph{game over}. Nella preparazione servono penne o
+matite; le carte soluzione vanno a faccia in giù, con il numero verso l'alto; ognuno sceglie
+una busta personaggio e, prima di aprirla, legge l'avvertenza: il contenuto (la scheda del
+personaggio) non va mostrato agli altri, e il nome del personaggio si può inventare. Alla
+fine, con le proprie ipotesi, si compila il foglio del gran finale, si confronta con la
+busta conclusione, e si scopre uno dei finali possibili.
+
+\paragraph{Le carte soluzione.} Sono immagini numerate (il retro, per ora, è scritto a mano).
+Tra le trenta ci sono \textbf{quelle giuste}, con la descrizione di che cosa succede e
+l'indicazione della stanza successiva, e \textbf{quelle sbagliate}, che dicono ``hai
+sbagliato, ritenta''.
+
+\subsection{Dove sono le carte stanza?}
+
+``Aspetta, perché qua ci tengo.'' Gli altri componenti sono chiari: i personaggi, le carte
+soluzione, il gran finale, la conclusione. ``Ma le carte stanza dove sono messe? Cosa faccio
+a livello pragmatico con le carte stanza quando preparo il gioco?'' Lorenzo L. ammette che
+nel \emph{setup} non l'ha scritto. ``Dimmelo pure a voce; poi, chiaramente, da qui alla
+consegna va implementata questa cosa.''
+
+Ruggero ricostruisce ad alta voce, passo per passo, che cosa ha davanti chi gioca: le carte
+soluzione sono a faccia in giù, immagina su un tavolo, da 1 a 30, e non si possono aprire
+``a meno che qualcosa non mi faccia prima la soluzione''; le carte stanza non si possono
+guardare finché il gioco non lo dice; poi c'è la busta personaggio. ``Ok, la busta
+personaggio, leggerla mi fa guardare cose?''
+
+\paragraph{La busta personaggio.} Lorenzo L. prende come esempio il \textbf{sommelier} (e
+cita il critico d'arte). Ogni personaggio ha un \textbf{retroscena}, un \textbf{collegamento
+con il personaggio chiave della storia} e un \textbf{\emph{flashback}}: è l'idea del
+\emph{pitch}. I personaggi sono invitati a una cena da un ricco imprenditore, si risvegliano
+il giorno dopo e \textbf{non ricordano nulla della sera prima, tranne una sola cosa}, che
+può aiutarli durante il gioco. I \emph{flashback} sono \emph{world building}, trama, ma
+servono anche ``a livello meccanico'' per andare avanti con gli enigmi. ``Non mi sono
+spiegato: non c'è niente qua che mi dica: rivela la carta 20?'' No.
+
+\paragraph{La carta ufficio.} Che cosa dice di guardare una carta stanza? È \textbf{l'ultima
+pagina del libretto}, la quarta: ``prendi la carta \textbf{ufficio} e avviate il timer''.
+L'ufficio è la prima stanza. ``Adesso è chiarissimo. Colpa mia.'' Sulla carta stanza c'è la
+descrizione della stanza con tutti gli elementi visibili: alcuni sono indizi per risolvere
+un enigma, ci sono porte chiuse, oggetti utilizzabili. La soluzione di un enigma è una cifra;
+i giocatori prendono la carta soluzione con quel numero e vedono se è giusta o sbagliata. Se
+è giusta, la carta dice che cosa succede e quale carta stanza prendere dopo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=3pt, align=center, font=\footnotesize,
+             text width=2.3cm, minimum height=1.05cm, fill=blue!6},
+  ok/.style={st, fill=green!15},
+  ko/.style={st, fill=red!12},
+  q/.style={st, fill=orange!20, text width=3.4cm},
+  >={Stealth[length=2mm]}]
+  \node[st] (room) {carta stanza\\(testo + indizi)};
+  \node[st, right=8mm of room] (enigma) {enigma\\nascosto nel testo};
+  \node[st, right=8mm of enigma] (num) {un numero\\da 1 a 30};
+  \node[st, right=8mm of num] (card) {carta soluzione\\con quel numero};
+  \node[ok, below=9mm of card] (yes) {giusta: effetto +\\``prendete la carta\\\emph{bagno}''};
+  \node[ko, below=9mm of num] (no) {sbagliata:\\``ritenta''};
+  \draw[->, thick] (room) -- (enigma);
+  \draw[->, thick] (enigma) -- (num);
+  \draw[->, thick] (num) -- (card);
+  \draw[->, thick] (card) -- (yes);
+  \draw[->, thick] (card.south west) -- (no.north east);
+  \draw[->, thick] (yes.south) to[out=-90, in=-90, looseness=0.55] node[pos=0.5, fill=white, inner sep=1pt, font=\scriptsize]
+     {nuova stanza} (room.south);
+  \draw[->, dashed] (no.west) to[out=180, in=-90] (enigma.south);
+  \node[q, right=5mm of yes, text width=2.6cm] (prob) {\textbf{Il problema}: e se il numero è
+     giusto, ma per un'altra stanza?};
+  \draw[->, red!60!black] (prob.west) -- (yes.east);
+\end{tikzpicture}
+\caption{Il ciclo di gioco di \emph{Murder Memory} come lo descrive Ruggero (``in astratto,
+la struttura del gioco è: ho una stanza, da questa stanza c'è un enigma, tiro fuori un
+numero, il numero mi fa aprire una carta, che mi fa aprire un'altra stanza''), con il punto
+critico emerso nel playtest (ricostruzione).}
+\label{a17:fig:murderloop}
+\end{figure}
+
+\paragraph{Il problema.} ``Supponiamo che io prenda una carta che è giusta per un altro
+enigma. Come faccio a saperlo che non è quella giusta per questo?'' È, ammette Lorenzo L.,
+``uno dei problemi che abbiamo subito riscontrato con il playtest di ieri''. Come lo
+risolvete? ``Ci stiamo pensando.'' Angelo farà un playtest quella sera stessa, e poi il
+gruppo deciderà ``dove possiamo mettere le mani entro la consegna''.
+
+\paragraph{Le illustrazioni non sono la struttura.} Lorenzo L. spiega che le carte numerate
+sono una scelta momentanea: per un gioco del genere il gruppo avrebbe preferito delle
+\textbf{illustrazioni}, gli oggetti disegnati invece che descritti (``hai un vaso, hai questa
+cosa''). Ruggero è d'accordo che la parte visuale aiuti, anche per superare le barriere di
+lingua; ma \textbf{la struttura del gioco non dipende da quello}: ``quello è una struttura di
+\emph{paragame}''. Se l'enigma è ``fai una somma e prendi la carta'' o ``trova la cifra in
+comune tra questi dodici quadri'', la struttura non cambia, cambia come trovi la cifra. ``Non
+è un corso di illustrazione per \emph{escape room}.'' Qui interessano la progettazione
+dell'esperienza passo per passo, \textbf{l'arco dall'inizio alla fine della partita}, come
+chi gioca interagisce con i componenti, e \textbf{se il gioco è organizzabile da qualcun
+altro} che non sia chi l'ha creato.
+
+\subsection{Gli enigmi}
+
+Bea, nel frattempo, ha aperto il file \textbf{Enigmi}, con le soluzioni. Prima di tutto un
+complimento: ``avete fatto un buonissimo lavoro di sfoltitura rispetto all'ultima versione
+che avevo sentito'', una cosa non facile da fare; il flusso di gioco, in generale, va
+``molto bene''. I numeri sono ``sicuramente qualcosa da sistemare'', ma prima vuole capire
+come è andato il test.
+
+\paragraph{Il test di Lorenzo L.} L'ha fatto con il suo gruppo, quattro giocatori, senza
+giocare lui. È partito con l'idea di \textbf{osservare senza intervenire}: ``se il gioco era
+fatto abbastanza bene, doveva permettere di farlo giocare al mio gruppo senza fare domande''.
+Ci sono stati momenti in cui ha dovuto guidarli, ``e ovviamente questo è un campanello''.
+Oltre alla numerazione delle carte, alcuni enigmi, che il gruppo temeva troppo difficili,
+lo sono stati davvero.
+
+\paragraph{Conoscenze esterne.} Non perché gli enigmi debbano essere facili: il gruppo aveva
+pensato a una difficoltà crescente, che ``ci sta''. Il problema, dice Ruggero, è che
+richiedono \textbf{conoscenze che non è detto che una persona abbia}. Molte \emph{escape
+room} e molti giochi di enigmi da tavolo cercano indizi \textbf{che non dipendono dalle
+euristiche precedenti di chi gioca}: ``puoi anche non sapere niente di uno specifico animale
+per risolvere un problema'', perché il gioco ti dà \textbf{al suo interno} le conoscenze che
+servono e ti chiede di unire i puntini.
+
+\paragraph{Gli \emph{spoiler}.} Bea chiede se può fare domande sugli enigmi a rischio di
+\emph{spoiler}. Per Ruggero va bene: ``alla fine lo scopo è imparare il processo''. Lorenzo
+L. si preoccupava per i docenti, se volevano provarlo; Bea lo proverà sicuramente ``post
+corso'', ma ora si mette in un'altra ottica: il gioco ha \textbf{una grossa componente di
+enigmi}, non è un gioco di ruolo che inizia con un enigma e poi è solo gioco di ruolo, e quindi
+ha senso guardarli con le conoscenze che i docenti hanno.
+
+\paragraph{Due mazzi o uno?} Bea vede gli enigmi delle varie stanze della villa (``una cosa
+che trovo molto bella''), e capisce che ogni enigma risolto dà il numero di una carta da
+girare. Non capisce il passaggio tra il mazzetto di carte numerate e il mazzetto delle
+stanze: è lo stesso mazzo? Sono due tipi di carte diversi, spiega Lorenzo L.: le carte
+stanza sono più grandi, con il nome sul dorso (ufficio, bagno\ldots) e la descrizione
+dentro; le carte soluzione sono le trenta numerate, e la maggioranza dice ``hai sbagliato,
+ritenta''.
+
+\subsection{Le carte numerate: un elemento vestigiale}
+\label{a17:sec:numerate}
+
+\paragraph{Bea: toglierle?} ``Mi chiedo che senso abbiano tutte le altre carte.'' Se c'è già
+il problema di carte girate senza la certezza che siano la risposta giusta, forse ha senso
+\textbf{togliere le carte numeriche} e avere solo \textbf{la mappa fatta con le carte},
+``la mappa della nostra villa'': la carta bagno con sul retro la scritta bagno.
+
+\paragraph{Ruggero: l'approccio di \emph{Unlock!}} Ruggero spiega da dove viene la scelta:
+è l'approccio di \textbf{\emph{Unlock!}}, in cui la soluzione dell'enigma e la stanza sono
+separate. Ma \emph{Unlock!} mescola varie cose: le carte \textbf{interagiscono tra loro}
+(``la carta 18 è una chiave, la carta 15 è un portachiavi; unite brillano al buio''), e
+risolve il problema delle carte giuste per un'altra stanza con \textbf{un ampio numero di
+carte} e con soluzioni che ``ti spingono a eliminare molte delle carte giuste alternative''.
+Qui no: ``qua sono soluzioni giuste o errore''. Bea insiste: \textbf{semplificare è sempre
+positivo}, all'inizio; poi si può rinfoltire.
+
+\paragraph{Una soluzione a \emph{Unlock!}, non al vostro gioco.} Ruggero riformula:
+``messe così, sembrano un \textbf{elemento vestigiale} di \emph{Unlock!}''. Sembra che il
+gruppo abbia fatto ricerca e sviluppo, visto che \emph{Unlock!} fa una cosa simile, e
+deciso di fare quello che fa \emph{Unlock!}. ``Ma fare quello che fa \emph{Unlock!}
+applicato così \textbf{non è una soluzione al vostro gioco, è una soluzione a
+\emph{Unlock!}}.'' Se vi chiedessi perché avete scelto le carte numerate, che risposta
+dareste come gruppo? Perché in questo gioco l'approccio non funziona: \textbf{non c'è un
+\emph{check} della risposta}. ``Se apro una carta che è giusta per un'altra stanza, il gioco
+non me lo dice, e io penso: non ho una carta errore, quindi è giusta.''
+
+\paragraph{L'app: una soluzione pigra.} \emph{Unlock!} ha anche un'applicazione. ``È una
+soluzione che, prendila con le pinze, è \textbf{pigra}.'' Non in termini di lavoro: c'è
+``un sacco di lavoro'' di programmazione e tecnico sull'app. È pigra perché \textbf{delega il
+problema a un'altra cosa}.
+
+\paragraph{Perché giocare questo e non \emph{Unlock!}?} La domanda di fondo è che cosa
+volete dalla vostra esperienza. Quando ve la fate, paragonate il gioco agli altri dello
+stesso genere: ``perché devo giocare questo e non \emph{Unlock!}, o \emph{Exit}, o un'altra
+\emph{escape room}?'' Non questo prototipo, ma ``l'\textbf{ideale platonico} di questo
+gioco, una volta sviluppato e finito: perché qualcuno dovrebbe preferirlo agli altri?''
+``A questa domanda, una risposta dovreste averla.''
+
+Lorenzo L. è d'accordo: il playtest gli ha già mostrato i problemi delle carte numerate.
+``Detto questo, non è nulla di non \emph{fixabile}'': il gruppo ha già \textbf{un'idea
+\emph{core}}: stanze testuali, enigmi nascosti nel testo, enigmi che sbloccano altre stanze
+fino alla conclusione.
+
+\paragraph{Il nome anche sul fronte.} I testi del file Enigmi sono quelli giocati nel
+playtest. Ruggero prova a giocare ad alta voce (``lo so che non devo farlo io, ma per
+semplicità di lettura''): la carta stanza ufficio, girata, ha la descrizione; da lì dovrebbe
+poter girare una delle carte da 1 a 30. E nota: \textbf{il nome della stanza va scritto
+anche sul fronte}, in alto, oltre che sul dorso. ``Dovete dirmi che stanza è questa anche sul
+fronte.''
+
+\subsection{Il codice e l'assassino}
+
+Bea ha un'altra domanda: alla fine c'è un \textbf{codice}. Come si trova? Arrivati all'ultima
+stanza, dice Lorenzo L., si prende il foglio su cui scrivere le ipotesi sul \textbf{codice
+finale} e sull'\textbf{assassino}, e lo si confronta con la busta conclusione; in base alle
+risposte ci sono \textbf{finali differenti}. Il codice non è collegato alle carte da 1 a 30:
+gli elementi per trovarlo sono \textbf{sparsi nei testi delle stanze}. ``Bravissimo.
+Meccanicamente, nel gioco, dove lo recuperiamo?'' L'input per capire che c'è un codice è la
+scheda da compilare, che chiede codice e assassino, e la descrizione dell'ultima stanza, con
+un tastierino dove inserirlo.
+
+\paragraph{Perché due informazioni?} ``Non che non vada bene, ma per capire le riflessioni
+che avete fatto.'' Il codice è l'enigma finale per fuggire dalla villa. L'assassino, perché
+i personaggi si risvegliano in una situazione in cui \textbf{ognuno può essere l'assassino,
+e addirittura non ricordarlo}: il gruppo voleva instillare questo dubbio nei giocatori. E
+nel playtest ha funzionato: al finale, i quattro giocatori ``si stavano praticamente
+incolpando a vicenda'', discutendo in base a ciò che sapeva ognuno e a ciò che avevano
+trovato esplorando le stanze; poi hanno votato uno di loro e hanno visto se era lui. Anche
+questa possibilità era prevista, con i suoi finali.
+
+\paragraph{Bea: la struttura c'è.} ``Secondo me la struttura c'è, va pulita parecchio. Ho il
+sospetto che vada pulita proprio parecchio.'' La direzione è buona, ma serve ``un lavoro di
+sviluppo ancora grossettino'' su una serie di cose; questo progetto richiede più sviluppo del
+precedente. Come per l'altro gruppo, non ci si aspetta la versione pronta per la fine del
+corso: se il gruppo giustifica le scelte e racconta i playtest, ``ci siamo'', e poi potrà
+decidere se svilupparlo dopo il corso. Lorenzo L. ringrazia: le carte erano proprio ciò che
+gli era ``saltato all'occhio'' nel playtest.
+
+\subsection{Il colino: iterare tra un playtest e l'altro}
+\label{a17:sec:colino}
+
+Ruggero chiede: il playtest di Angelo di stasera usa gli stessi materiali di ieri? Sì.
+
+\paragraph{Il consiglio.} \textbf{Dopo un playtest, iterate prima di organizzarne un
+altro.} Altrimenti il test di Angelo rischia di dare risultati identici o molto simili a
+quelli di Lorenzo L. Se invece Angelo testa con materiali già sistemati, che risolvono
+alcuni problemi, ``saltano fuori altri problemi, ma più specifici''.
+
+\paragraph{La metafora del colino.} ``È come se prendessimo un \textbf{colino}. Adesso il
+gioco è ancora molto grezzo, quindi il colino toglie i sassi grossi. Se dai lo stesso
+colino ad Angelo, non tirerà fuori sassi nuovi: quei sassi li hai già tirati fuori. Devi
+dargli \textbf{un colino più fine}.'' (``Le metafore non sono un granché, però spero che sia
+chiaro.'')
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  test/.style={draw, rounded corners=3pt, align=center, font=\footnotesize,
+               text width=2.2cm, minimum height=1cm, fill=blue!6},
+  it/.style={draw, circle, align=center, font=\scriptsize, fill=orange!20,
+             minimum size=1.1cm, inner sep=0pt},
+  >={Stealth[length=2mm]}]
+  \node[test] (t1) {playtest 1\\colino grosso};
+  \node[it, right=6mm of t1] (i1) {itera};
+  \node[test, right=6mm of i1] (t2) {playtest 2\\colino più fine};
+  \node[it, right=6mm of t2] (i2) {itera};
+  \node[test, right=6mm of i2] (t3) {playtest 3\\colino fine};
+  \draw[->, thick] (t1) -- (i1); \draw[->, thick] (i1) -- (t2);
+  \draw[->, thick] (t2) -- (i2); \draw[->, thick] (i2) -- (t3);
+  \node[below=2mm of t1, font=\scriptsize, align=center] {sassi grossi};
+  \node[below=2mm of t2, font=\scriptsize, align=center] {problemi più specifici};
+  \node[below=2mm of t3, font=\scriptsize, align=center] {dettagli};
+  \node[test, fill=red!10, below=14mm of t2, text width=8cm] (bad)
+    {Senza iterare: playtest 1 $\to$ playtest 2 con lo stesso materiale\\
+     $\Rightarrow$ gli stessi sassi, risultati ``identici o molto simili''};
+\end{tikzpicture}
+\caption{La metafora del colino di Ruggero (ricostruzione): ogni playtest filtra i problemi
+del gioco, e iterare tra un test e l'altro rende il colino più fine.}
+\label{a17:fig:colino}
+\end{figure}
+
+\paragraph{Ragionare in scala.} Il gruppo pensava di vedere prima come andava il test di
+Angelo ``con quello che abbiamo''. Ma ``se salta fuori un problema in un test, quel problema
+salta fuori''. Supponiamo di fare tre test, e che in uno solo emerga un problema che negli
+altri due non c'è: ``se vendo tremila copie di quel gioco, in mille c'è quel problema,
+statisticamente''. È comunque un problema da eliminare. ``Non state facendo \textbf{test
+quantitativi} in questo momento, state facendo \textbf{test qualitativi}: ragionate nel
+raffinare quel colino.''
+
+\paragraph{Ripetere un test identico ha mai senso?} Tancredi chiede: e se dopo un test ci
+sono cose da cambiare, ma si vuole rifare lo stesso test, per esempio con un altro
+\emph{target}, per vedere altre cose? ``Può avere senso, ma \textbf{in una fase più
+avanzata del gioco}.'' Ai primi test di un gioco nuovo ``è impossibile'' non trovare sassi
+grossi, e non è colpa di nessuno: ``non conosco una singola persona che ai primi test non
+itera qualcosa''. I primi test sono difficili anche per chi fa questo lavoro da anni,
+perché c'è un distacco tra ciò che immaginiamo che il gioco sia, ciò che immaginiamo che la
+gente faccia, e \textbf{l'impatto con la realtà di persone diverse da noi}. Anche cose
+piccolissime: il nome delle stanze sul fronte, il formato delle carte. ``Se la gente non sa
+come interagire con un componente, anche una riga nel regolamento vi dà una mano.''
+
+\paragraph{Bea: buone pratiche e buon senso.} Bea aggiunge la sua esperienza: tutto ciò che
+si può modificare tra un test e l'altro va modificato, ``poi dipende tantissimo dalla nostra
+vita''. A lei è capitato di fare test con lo stesso materiale, perché aveva bisogno di
+raccogliere molte informazioni di tipo diverso e non aveva il tempo di togliere uno o due
+sassi grandi. La \textbf{buona pratica} è quella di Ruggero (test, annotare ciò che non ha
+funzionato, modificare, ritestare), ma non sempre è possibile; e si testa per motivi
+diversi, anche con persone di tipo diverso, che danno feedback diversi. Quale ascoltare? Se
+ne è parlato nella lezione sul playtest. ``L'intersezione è sempre \textbf{buone pratiche e
+buon senso}.'' Quindi Lorenzo L. non si preoccupi per il test di stasera.
+
+\paragraph{Non togliete le carte: trovate il loro motivo.} Bea torna sulle carte: non voleva
+dire ``togliete le carte''. ``Credo mi sia uscito proprio così, ma non era lo scopo.'' Il
+punto è che, al momento, non vede il motivo per cui ci siano: ``o me lo trovate, questo
+motivo, o queste carte sono uno sporcume che è rimasto lì''. Che non vuol dire buttarle via,
+ma capire come utilizzarle. Il suo primo suggerimento era toglierle perché i nomi delle
+stanze sono ``molto fighi'' (``danno proprio l'idea di entrare in questa villa e aprire una
+stanza alla volta''), ma potrebbe essere altrettanto bello \textbf{riempire le trenta carte
+di altre cose}: simboli invece di numeri, nomi dei personaggi incontrati, pensieri delle
+persone che giocano.
+
+\paragraph{Ruggero: che cosa volete che le persone facciano?} ``La domanda dovrebbe essere:
+a cosa serve il vostro gioco? Cosa volete che le persone facciano?'' A meno che il gruppo
+non voglia che le persone abbiano trenta numeri davanti, ne scelgano uno e guardino se è
+giusto, la soluzione va pensata per ciò che il gruppo vuole che la gente
+\textbf{esperisca}. ``Io vedo un lavoro gigante qui di \emph{world building}, di trama, di
+colpi di scena, di \emph{twist}. Ma il gioco è ancora molto grezzo: mi sembra che tutta la
+vostra cura di design sia andata alle storie, ai personaggi.'' Lorenzo L. spezza una lancia:
+le meccaniche ci sono state, e il gioco è partito da tutt'altro. Ruggero precisa che parla
+dello stato attuale del prototipo: la cura spesa sui testi è molta più di quella spesa sulle
+meccaniche; ``non siete scevri da meccaniche'', anzi il salto si vede: ``la struttura c'è,
+manca la definizione di questa struttura''.
+
+\subsection{``Ci dai qualche idea?''}
+
+Lorenzo L. chiede apertamente: qualche idea per sostituire le carte? ``Se no, come facciamo
+a dire ai giocatori che hanno azzeccato l'enigma?''
+
+\paragraph{Questo è il succo del game design.} ``Le idee non ve le devo dare: devono essere
+vostre.'' È la fase di ricerca e sviluppo, e il gruppo ha esplicitato il suo
+\textbf{problema di design}: \emph{come fanno le persone a sapere che la soluzione è
+giusta?} Ci sono altri giochi con lo stesso problema: \emph{Unlock!}, \emph{Exit},
+\emph{Sherlock Holmes Consulting Detective}, ognuno con un approccio diverso. Ma la
+soluzione non deve essere ``prendo quello che hanno fatto e lo applico al mio'': deve
+essere \textbf{una soluzione al vostro problema, nel vostro gioco}. E il vostro gioco
+non è \emph{Unlock!}: rispetto a \emph{Unlock!} ha una trama molto più intrecciata e
+personaggi molto meglio definiti, mentre \emph{Unlock!} ``è molto astratto in chi siamo''.
+
+\paragraph{I mezzi a disposizione.} Lorenzo L. spiega che le carte erano anche una
+costrizione dei mezzi: nessuno dei due sa progettare un disco come quello di \emph{Exit}.
+``Ma questo già vi dà un indizio: vi dice che la soluzione di \emph{Exit} non è per voi.''
+Così come quella di \emph{Sherlock Holmes Consulting Detective}, con ``praticamente un
+\emph{open world} di personaggi con cui parlare'': ``ne uscireste pazzi''.
+
+\paragraph{Bea: il feedback può arrivare alla fine.} C'è già un elemento nel gioco: il
+\textbf{codice finale}. Le persone potrebbero non avere bisogno di un feedback immediato
+sulla risposta giusta: stanno esplorando le stanze e raccogliendo informazioni, e
+\textbf{il \emph{check} sarà il codice finale}. ``Sapranno di aver fatto tutto giusto quando
+ci sarà il codice alla fine.'' E ripete il consiglio di Ruggero, ``davvero importante'': è
+\textbf{la doppia faccia della ricerca e sviluppo}. Non si prende quello che hanno fatto
+gli altri per adattarlo al proprio gioco: si risponde, con gli strumenti che si hanno, alle
+domande a cui si vuole rispondere. Per dare un feedback sulla risposta giusta si possono
+fare ``trecento cose'': \textbf{buste sigillate} con la risposta scritta dentro, \textbf{un
+link con una password} (``se la password funziona, la risposta è giusta''), ``e altre
+trentamila cose'' inventate da voi.
+
+\paragraph{O forse la domanda è un'altra.} Bea non è nemmeno sicura che la domanda giusta
+sia ``come dico alla persona che ha risposto correttamente''. In certe parti il gioco le
+ricorda \textbf{un librogame}, che non dà risposte giuste ma \textbf{direzioni}: ``ho
+aperto la porta del bagno, ma potevo aprire anche quella del salotto, e la differenza non è
+che una è giusta e una è sbagliata: cambia l'ordine in cui vedo le cose''. Ci sono molti
+modi per strutturarlo.
+
+\paragraph{Perché i docenti non danno la soluzione.} ``Non abbiamo una risposta pronta, e non
+vogliamo darvela, perché è proprio la parte del vostro lavoro di game design. Se vi diciamo
+quello che faremmo noi, il gioco poi non è vostro.'' Ruggero sa che, vissuto come un
+\emph{task}, ``questo stronzo di Ruggero non mi dà la soluzione anche se ce l'ha'' sembra
+infame. ``Ma ve l'ho già detto: del \emph{task}, in termini di valutazione, a me non
+interessa; non vi darò un voto. A me interessa che capiate come si fa game design sui
+giochi analogici.'' E la frustrazione che Angelo sta probabilmente provando (``ho un
+problema da risolvere ed è difficile risolverlo'') \textbf{è la parte di game design}: ``e
+purtroppo non migliora, anche quando lavori. Nessuno ti dà la soluzione.'' Playtestare e
+vedere come il gruppo reagisce è spesso il processo che serve: vedere il gruppo che gioca
+dice già che cosa vuoi che il gioco sia. ``Il problema è che è un serpente che si morde la
+coda'': serve almeno un gioco scheletrico perché qualcuno lo giochi e ti dia dei feedback.
+
+\paragraph{Chiedetelo ai playtester.} Bea suggerisce di \textbf{fare domande ai
+playtester}: che effetto vi hanno fatto queste trenta carte? Le usereste di nuovo? Come?
+Che cosa vi piacerebbe vedere, avere, che dinamiche? ``A volte la soluzione esce da loro.''
+
+\paragraph{Un \emph{blind test} vero, \emph{setup} compreso.} Ruggero aggiunge: la cosa più
+utile, ora, è provare \textbf{una serie di \emph{blind test}}. Angelo voleva già sedersi,
+dare il regolamento e far fare tutto ai giocatori; Ruggero intende \textbf{anche la
+preparazione}: dove mettere le carte, che cosa farne. ``Non fargliela tu. Falla fare a loro
+e prendi nota di cosa fanno e cosa non fanno, e di come puoi scrivere \textbf{in modo non
+ambiguo} cosa dovrebbero fare.'' E se il processo scritto non funziona, pensa a come
+riscriverlo perché facciano quello che dovrebbero, invece di quello che hanno fatto di
+sbagliato.
+
+\paragraph{Un buon playtest.} Lorenzo L. è molto soddisfatto del suo playtest: ``molto,
+molto esaustivo''; i giocatori hanno espresso benissimo che cosa è piaciuto, che cosa no e
+che cosa non andava. Bea lo sottolinea: è proprio questo che interessa ai docenti. Non un
+gioco ben fatto (``non ci sono i tempi tecnici''), ma \textbf{feedback che risuonano}: ``ci
+raccontate che sono andati nella direzione che volevamo, sappiamo perché, abbiamo visto che
+cosa ha funzionato e che cosa no, e quello che non ha funzionato sappiamo cos'è e stiamo
+lavorando per aggiustarlo''. ``Non pretendiamo che arriviate dicendo: abbiamo aggiustato
+tutto.'' Il lavoro di pulizia è ancora da rifinire, ma è stato fatto ``anche molto bene per i
+tempi che avete avuto'', e i playtest sono fatti in modo sensato.
+
+% ---------------------------------------------------------------------
+\section{Terzo gruppo: il gioco di narrazione con i tarocchi}
+\label{a17:sec:tarocchi}
+
+L'ultimo gruppo è quello di \textbf{Rita} e \textbf{Nicola}. Il progetto è un unico PDF nella
+cartella del \emph{project work}\footnote{Il nome del PDF nella trascrizione è ``Gruppo 1
+Targi'': forse ``Gruppo 1 Tarocchi'', ma non è ricostruibile con certezza. Anche il nome del
+progetto precedente è incerto: ``Random MD'' e ``Random Meat''.}; Rita lo condivide e
+Nicola lo presenta.
+
+\subsection{Dalle statistiche ai tarocchi}
+
+\paragraph{La storia delle iterazioni.} Rispetto alla versione precedente, che si chiamava
+``Random MD'', il gruppo ha dato al gioco ``una reinterpretazione e un nuovo \emph{flavor}
+totale'', perché ``aveva un gusto un po' sciapo''. Nicola ammette che \textbf{non hanno
+segnato le iterazioni del regolamento}. All'inizio, con un tentativo che ``aveva un po'
+mancato il bersaglio'' (\emph{missed the mark}), avevano puntato molto, come aveva visto
+anche Ruggero, sulle \textbf{caratteristiche} e sulle \textbf{statistiche}. Poi le hanno
+tolte, restando con dei numeri; alla fine hanno scartato \textbf{tutta la numerazione},
+perché creava ``un peso un po' eccessivo'' su chi gioca: la maggior parte del lavoro la
+mente deve già farla per interpretare e capire come leggere quello che appare.
+
+\paragraph{Perché i tarocchi.} Si sono basati su un sistema molto semplice, concentrandosi
+sullo \textbf{spunto per la lettura} e sul \emph{flavor} dei \textbf{tarocchi}, ``perché i
+tarocchi sono per antonomasia l'\emph{io lo interpreto}''. In tutto il testo c'è sempre
+uno spiraglio che dice, più o meno: noi lo interpretiamo così, ``fai un po' come ti pare''.
+
+\subsection{Come si gioca}
+
+\paragraph{I componenti.} Un mazzo di tarocchi con i \textbf{22 arcani maggiori} e i
+\textbf{56 arcani minori}: 78 carte, ``una buona quantità di combinazioni''. Si può giocare
+con \textbf{qualsiasi mazzo di tarocchi}, con una sola condizione: se si scrive sulla carta,
+devono restare leggibili sia il tarocco sia il testo (``se il tuo tarocco è nero e scrivi
+col pennarello nero\ldots''). Il gruppo ha comunque fatto un esempio di come immagina il
+proprio tarocco, nel file \emph{Prova tarocchi}: il tarocco generico, e \textbf{quattro
+bollini bianchi} dove inserire i simboli (le dimensioni sono da rivalutare).
+
+\paragraph{La memoria delle carte.} Il gruppo si è ispirato a un gioco che Nicola chiama
+\emph{Cult Poker}\footnote{Così nella trascrizione; non è stato possibile verificare il
+titolo.}, in cui \textbf{ogni evento intacca per sempre le carte}. A differenza di un mazzo
+``per forza rovinato'', qui la carta, nei prossimi eventi e fino a un limite,
+\textbf{ricompare con tutti i segni degli eventi che l'hanno toccata}, per dare sempre più
+ispirazione narrativa. Ogni carta può ricevere \textbf{quattro simboli}, cioè può essere
+rigiocata fino a quattro volte; poi viene scartata tra le \textbf{reliquie}.
+
+\paragraph{Il cammino in sei tappe.} Il \emph{pattern} di gioco è ``semplicissimo'': la
+struttura classica del \textbf{viaggio dell'eroe}, con la chiamata all'avventura,
+semplificata da dodici tappe (``sembravano eccessive'') a \textbf{sei}. Si parte da una
+ricostruzione generica del personaggio, che può essere un eroe o un protagonista
+qualunque: ``non per forza l'eroe \emph{fantasy} che va a distruggere il drago, può anche
+essere Johnny Pipino che deve superare il tradimento della moglie''. A ogni tappa:
+\begin{enumerate}
+  \item si \textbf{pesca un tarocco};
+  \item lo si \textbf{interpreta}, con la sezione di interpretazione (dritto o inverso,
+        arcano maggiore o minore), dei consigli di interpretazione alla fine del
+        regolamento e un \emph{pattern} di scrittura;
+  \item c'è una \textbf{risoluzione}, ``semplicissima'', dettata da un'altra pescata: esito
+        positivo, negativo, estremamente positivo o estremamente negativo;
+  \item si \textbf{segna l'esito sulla carta}: per esempio un più per un successo (un arcano
+        minore dritto), ma il regolamento consiglia di usare qualunque segno, purché si
+        distingua un segno positivo da uno negativo; e accanto, \textbf{una piccola frase o
+        una parola} che ricordi l'evento quando la carta riapparirà in una prossima
+        mescolata.
+\end{enumerate}
+Si ripete per sei volte, finché l'avventura finisce. La parte più interessante, quella che
+Nicola accosta (``forse un po' tirata'') ai \emph{roguelite}, è proprio questa
+\textbf{meccanica della memoria}. Ci sono anche delle \textbf{influenze}: un dono, una
+grazia, una perdita possono influenzare in positivo o in negativo, invertire o modificare la
+lettura della carta, aiutare a superare un esito. Quando i quattro bollini di una carta sono
+pieni, ``la carta ha fatto il suo lavoro'' e va in un mazzo a parte che non si gioca più.
+Le storie che si possono narrare sono quindi \textbf{in numero limitato}, non prestabilito:
+dipende da come e quanto si gioca, finché il mazzo non finisce davvero.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=3pt, align=center, font=\footnotesize,
+             text width=2.25cm, minimum height=1.05cm, fill=blue!6},
+  rel/.style={st, fill=gray!20},
+  >={Stealth[length=2mm]}]
+  \node[st] (pesca) {pesca\\un tarocco};
+  \node[st, right=7mm of pesca] (interp) {interpreta\\(dritto/inverso,\\maggiore/minore)};
+  \node[st, right=7mm of interp] (ris) {risoluzione:\\$++$, $+$, $-$, $--$};
+  \node[st, right=7mm of ris, fill=orange!18] (segna) {segna sulla carta\\simbolo + parola};
+  \draw[->, thick] (pesca) -- (interp);
+  \draw[->, thick] (interp) -- (ris);
+  \draw[->, thick] (ris) -- (segna);
+  \draw[->, thick] (segna.north) to[out=150, in=30] node[above, font=\scriptsize]
+     {tappa successiva (6 tappe del viaggio dell'eroe)} (pesca.north);
+  \node[st, below=10mm of segna, fill=green!12] (mazzo) {la carta torna nel mazzo,\\con i suoi segni};
+  \node[rel, left=16mm of mazzo] (reliquie) {4 bollini pieni:\\\textbf{reliquie}};
+  \draw[->, thick] (segna) -- (mazzo);
+  \draw[->, thick] (mazzo) -- node[below, font=\scriptsize] {al 4\textsuperscript{o} segno} (reliquie);
+  \draw[->, dashed] (mazzo.south) to[out=-90, in=-90, looseness=0.6] node[pos=0.5, fill=white, inner sep=1pt, font=\scriptsize]
+     {partite successive: la carta ``ricorda''} (pesca.south);
+\end{tikzpicture}
+\caption{Il ciclo di una tappa nel gioco con i tarocchi di Rita e Nicola, e la memoria delle
+carte tra una partita e l'altra (ricostruzione da quanto detto a voce).}
+\label{a17:fig:tarocchi}
+\end{figure}
+
+\subsection{Il playtest e la paralisi}
+
+\paragraph{Che cosa ha detto il playtest?} Il gruppo aveva testato le versioni precedenti, e
+l'errore erano proprio i numeri: ``accalcavano'', le meccaniche erano troppo complicate. In
+questa versione l'unica criticità è stata \textbf{l'interpretazione degli eventi}: secondo
+Nicola e secondo chi ha giocato, le interpretazioni \textbf{devono essere più guidate},
+``perché altrimenti il troppo crea una \emph{decision paralysis}''. Nicola l'ha fatto
+provare a un amico e alla sua fidanzata, e la criticità è stata la stessa: ``l'unico
+problema è come lo devi interpretare. Dubito che una persona abbia problemi a tirare fuori
+una carta da un mazzo.''
+
+\paragraph{Un \emph{blind test} prima della consegna?} Più che una domanda, è ``una
+curiosità e un consiglio'': il gruppo riesce a organizzare, da qui alla consegna, un
+\textbf{\emph{blind test}}, cioè a far leggere e giocare il regolamento in autonomia a
+qualcuno che non sono loro? ``Io ci posso provare'', dice Nicola.
+
+\paragraph{La schiettezza di Rita.} Rita chiede di intervenire: ``sono una persona troppo
+sincera e schietta''. Il gruppo ha avuto \textbf{serie difficoltà a incontrarsi} e anche
+solo a comunicare, con ``svariate fasi di invisibilità di ognuno di noi''; nell'ultimo
+periodo lei e Nicola si sono messi ``molto più sotto'' per concludere qualcosa che
+soddisfacesse loro e le aspettative dei docenti. E chiede: l'idea dei tarocchi, al posto dei
+numeri, poteva essere risolutiva? Le \textbf{carte francesi} non erano abbastanza stimolanti
+per le emozioni che il gioco doveva trasmettere. ``Sono una persona coerente'': anche se nel
+percorso si cambiano molte cose, alcune devono restare, ``altrimenti c'è troppa dispersione''.
+È la sua prima esperienza, e chiede consigli.
+
+\paragraph{Disegnare un mazzo?} L'interpretazione degli eventi è legata anche al
+\textbf{mazzo personalizzato} che si potrebbe fare. Rita sarebbe in grado di disegnare i
+tarocchi, dedicandoci tutto il tempo fino al 3, ma ``è un lavoro eccessivo'', e non
+arriverebbe a una qualità presentabile. Meglio usare tarocchi esistenti e concentrarsi sugli
+\textbf{spunti narrativi} legati agli \textbf{archetipi} della tradizione di lettura,
+facendo del gioco anche uno strumento di \textbf{scrittura creativa} e di creazione di
+personaggi, che era l'obiettivo iniziale. Rita ha condiviso anche il documento della
+versione precedente, ``molto confusionario'', perché nella cartella del \emph{project work}
+non c'era nulla, e aveva avuto difficoltà a spostare documenti da altri Drive.
+
+\subsection{Il più vicino a un \emph{blind test}}
+
+\paragraph{Un ottimo lavoro di distillazione.} Ruggero ricorda lo scorso incontro: i passi
+avanti sono ``non discutibili''. Il gruppo ha fatto ``un lavorone di unione'' di regolamenti
+molto spezzati. ``Non è solo quello che ci aspettavamo, è di più: è un ottimo lavoro di
+distillazione.'' Dei tre progetti visti oggi, è \textbf{quello più vicino a essere pronto per
+un \emph{blind test}}: gli altri hanno bisogno di qualche modifica specifica al regolamento
+per adattarsi a un \emph{blind} puro. ``Testare \emph{blind} un gioco che non è pensato per
+esserlo è frustrantissimo: do tutto il mio bene alle persone che lo testeranno.'' Qui, in
+termini di procedure, Ruggero non ha particolari dubbi.
+
+\paragraph{Non ridisegnate i tarocchi: usate le bustine.} Il consiglio pratico: ``non stare
+lì a ridisegnare i tarocchi, per carità''. Per testare senza distruggere un mazzo esistono
+le \textbf{bustine} (\emph{sleeve}) \textbf{in formato tarocco}: per esempio quelle
+trasparenti di \textbf{Dragon Shield}. Si infila il tarocco nella bustina e si scrive con il
+pennarello sulla plastica; con i \textbf{pennarelli cancellabili} da lavagnetta, o con un po'
+d'alcol sui pennarelli indelebili, si cancella e si riusa. ``Ti costa sicuramente meno di un
+mazzo di tarocchi nuovo.'' Ruggero ne ha ``tonnellate'' apposta per queste cose. E in questa
+fase, anche senza scrivere sui tarocchi, il test serve soprattutto a capire se il regolamento
+è chiaro per qualcuno che non è il gruppo.
+
+\subsection{Test di implementazione, non di ruolo}
+\label{a17:sec:implementazione}
+
+Ruggero richiama il \textbf{triangolo dei prototipi} della lezione sul playtest. La parte
+emotiva che deve emergere è quella importante, ``ma è più facile che arrivi \textbf{se non
+hai dubbi di come funziona il gioco}''. Per questo gioco il test principale è un
+\textbf{test di implementazione}: il regolamento fa quello che deve fare? È chiaro? Le
+meccaniche sono spiegate in modo non ambiguo? Per \emph{Murder Memory}, invece, il test
+dev'essere \textbf{di ruolo}: come gli enigmi sono connessi, come la gente interagisce con
+gli enigmi.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{2.9cm}p{3.4cm}p{6.9cm}@{}}
+\toprule
+\textbf{Progetto} & \textbf{Test più utile ora} & \textbf{Che cosa deve rivelare} \\
+\midrule
+\emph{Automa} & implementazione (\emph{setup}) e \emph{blind} &
+se un gruppo esterno riesce a preparare il gioco; quanto dura il \emph{setup} rispetto al
+canone dei \emph{party game}; se il vizio comune si riconosce giocando \\
+\addlinespace
+\emph{Murder Memory} & ruolo, con \emph{blind test} della preparazione &
+come gli enigmi sono connessi e come la gente interagisce con stanze, carte e codice
+finale; che effetto fanno le trenta carte numerate \\
+\addlinespace
+Tarocchi & implementazione &
+se il regolamento spiega in modo non ambiguo come leggere un tarocco e segnare gli esiti,
+anche a chi non ne ha mai visto uno \\
+\bottomrule
+\end{tabular}
+\caption{Che cosa testare, progetto per progetto, secondo le indicazioni della serata
+(ricostruzione). Il vocabolario è quello del triangolo dei prototipi: ruolo, \emph{look
+and feel}, implementazione.}
+\label{a17:tab:test}
+\end{table}
+
+\paragraph{La pagina dei principi di gioco.} ``Vi ricordate quando, nella lezione sul
+playtest, nella parte sul regolamento, parlavo della \textbf{pagina dei principi di
+gioco}?'' Quello che Nicola dice sul \textbf{come approcciarsi alla lettura di un tarocco
+in questo gioco} può rientrare benissimo in quel tipo di contenuto.
+
+\paragraph{Scritto per chi sa già farlo.} Nel regolamento c'è il \textbf{punto 8}, su
+\textbf{come interpretare gli eventi}. ``Sembra scritto per una persona che già sa farlo.''
+Mettetevi nell'ottica di qualcuno che \textbf{non ha mai visto un tarocco}, non lo ha mai
+usato, non sa come è fatto: quella parte gli basta?
+
+\subsection{Il regolamento: farraginoso, e non vostro}
+\label{a17:sec:regolamento}
+
+\paragraph{Bea: il tono.} Bea apprezza ``molto la schiettezza'' di Rita, ed è curiosa di
+vedere i suoi tarocchi, ma ribadisce che non ha senso farli adesso: il gioco è ancora in
+fase di test dell'esperienza, ``sarebbe tempo mal investito''. Sul regolamento, invece, ha
+dei problemi. La cosa che le salta subito all'occhio è che ``è settato come setta di solito
+ChatGPT''. ``Io non credo che voi lo abbiate scritto con ChatGPT'', e ci sono aggiunte
+chiaramente fatte \emph{ad hoc}; ``ma si sente che è \textbf{farraginoso}, va lavorato
+diversamente''\footnote{Nelle slide introduttive del corso l'uso dell'intelligenza
+artificiale per \emph{task} e \emph{project work} è ``severamente vietato'', e ogni compito
+che la preveda è ``automaticamente fallito''. Bea, qui, non accusa il gruppo: parla del tono
+e della struttura del testo.}. Bea, ``molto meno avvezza di Ruggero ai giochi di ruolo'', si
+sente ``molto affaticata'' da un regolamento di questo tipo, perché alcuni passaggi non le
+sono chiari. ``A me piacerebbe molto avere un regolamento anche molto sporco, però
+\textbf{scritto da voi}, perché sono sicura al cento per cento che è più sintetico e più
+chiaro.''
+
+\paragraph{Il \emph{mea culpa} di Nicola.} Nicola si prende la responsabilità: viene dai
+giochi di ruolo da tavolo e si è ispirato ``a due grossi'' del genere. Uno è
+\textbf{D\&D}, dove ci sono ``blocchi di testo con sottotesti e altri testi'': ``il mio vizio
+è scrivere tonnellate di roba, perché voglio aiutare il più possibile l'interpretazione''.
+L'altro è un gioco di \emph{journaling}\footnote{Nella trascrizione ``Apotecaria'' e ``il
+giornal in game'': con ogni probabilità \emph{Apothecaria}, un gioco di ruolo in solitario
+di \emph{journaling}.}, di cui ammette: ``lì non ci ho capito un cacchio, però ho detto: se
+alla gente piace quello, può darsi che se lo metto così può piacere''. Bea chiarisce che il
+suo è un feedback ``da persona'', non ``matematico'', e da chi non è ``skillata'' come
+Ruggero in questi giochi. Ma per un pubblico che immagina generalista (``magari anche no, non
+lo so'') serve \textbf{uno scolpimento}: non una critica, un suggerimento per renderlo più
+accessibile.
+
+\paragraph{Più aiuti o più libertà?} Nicola chiede: quindi è sbagliata l'idea che, scrivendo
+per ogni carta un aiuto all'interpretazione, si tolga la paralisi? Rita la pensa
+diversamente, e lo dice: prima della lezione ne avevano parlato. Lei ragiona ``molto più come
+Beatrice'', e aveva lasciato campo libero a Nicola sulle parti più meccaniche. Stava cercando
+spunti da chi ha studiato o reinterpretato i tarocchi, o da chi ha inserito la narrazione
+nel gioco: con \textbf{spunti} invece che istruzioni si dà più libertà e più voglia di
+creare, mentre così ``ti senti legato a dover scrivere per forza quello che c'è nel
+libricino'', e se non l'hai capito bene pensi di non stare giocando bene. Nicola è
+``di un'altra scuola'': se non dà abbastanza consiglio, si ritrova nel problema delle
+\textbf{esperienze di \emph{Daggerheart}}: ``scrivi un'esperienza. Che devo fare?'' Bea:
+``serve la giusta direzione per il vostro gioco''; e di nuovo, ``queste cose si vedono col
+test''.
+
+\subsection{Il peso di un feedback e il pubblico}
+\label{a17:sec:pubblico}
+
+\paragraph{Chi dice che cosa.} Ruggero collega la discussione al test di implementazione:
+``non abbiamo dubbi sulla meccanica, abbiamo dubbi su come il regolamento spiega come
+interagire con la meccanica''. Qui i \emph{blind test} sono importantissimi, ma vanno fatti
+\textbf{considerando chi gioca}. L'esempio, già fatto nella lezione sul playtest, filtrato
+su questo regolamento: se una persona dice ``mi blocco con i tarocchi e non so cosa fare'',
+\textbf{da chi arriva il commento?} Da una persona che gioca a D\&D da vent'anni? Da una
+persona che usa i tarocchi ogni giorno? ``La stessa frase ha pesi diversi in base a chi me
+la dice.''
+
+\paragraph{Il gioco per tutti non esiste.} ``Bisogna decidere per chi è questo gioco.''
+Esistono giochi di ruolo che non sono meccanico-centrici o simulazionisti: c'è D\&D e c'è
+\emph{GURPS}, ma ci sono anche cose più narrative, come \emph{Fiasco} e \emph{The Quiet
+Year}, che Ruggero aveva dato al gruppo come \emph{reference}. ``Il regolamento di \emph{The
+Quiet Year} non è il regolamento di \emph{Dungeons \& Dragons}.'' E il regolamento di D\&D
+non si può fare in un gioco con dieci pagine di regole: ``sarebbe sbagliato''. Quello è un
+regolamento da trecento pagine: ``a voi qua danneggia e basta''.
+
+\paragraph{Il problema dei motori narrativi.} Il problema che Nicola solleva è noto in molti
+giochi di ruolo narrativi: è il \textbf{problema dei motori narrativi}. Ruggero ha ``nel
+cassetto'' una lezione apposta, che fa quando c'è tempo e se la maggioranza dei gruppi crea
+giochi di ruolo; quest'anno c'erano altre priorità. È il problema della \textbf{pagina
+bianca}: in un gioco narrativo, davanti a un \emph{prompt}, ``non so cosa fare adesso: come mi
+aiuta il gioco?'' ``È un vaso di Pandora gigantesco'', e in questa fase Ruggero non lo
+aprirebbe: è una fase più avanzata del prototipo. Ora si tratta di \textbf{come comunicare
+l'interazione con i tarocchi} a chi non ha mai interagito con quel componente.
+
+\paragraph{Generico è accessibile.} L'approccio di Ruggero sarebbe renderlo \textbf{il più
+generico possibile}. E che Rita non sia del genere ``paradossalmente è un vantaggio, non uno
+svantaggio'': \textbf{se un regolamento riesce a essere chiaro anche per chi non gioca di
+ruolo, diventa più accessibile}. La domanda è come esserlo senza alienare chi gioca di ruolo:
+``esistono queste vie di mezzo''.
+
+\subsection{Gli esempi e le stese}
+\label{a17:sec:esempi}
+
+\paragraph{L'esempio di gioco.} Nicola chiede: nel regolamento c'è già un esempio di
+giocata; conviene togliere l'interpretazione carta per carta e ampliare l'esempio? Ruggero
+ricorda la lezione sul \emph{paragame}: i \textbf{blocchi con gli esempi} hanno un'utilità
+precisa, non solo dare un esempio generale, ma \textbf{chiarire}. Il punto 8 è ``molto
+scheletrico'': \textbf{espanderlo con esempi concreti per ognuno dei suoi punti} potrebbe
+risolvere il problema senza l'``effetto tabellona gigante''.
+
+\paragraph{Una modalità ibrida.} Niente vieta di avere un regolamento che spiega bene come
+interpretare e, \textbf{come materiale aggiuntivo}, una tabella di spunti ``se non sapete
+cosa fare, se vi sentite in dubbio'', magari alla fine, come opzione. ``Un conto è averla
+come materiale extra, un conto è come punto di regolamento.''
+
+\paragraph{Le stese dei tarocchi.} Rita ha letto vari tipi di \textbf{stese}: per esempio,
+si decide prima che si pescano tre carte, e che significano tre momenti diversi, dando loro
+in anticipo un'accezione. È un consiglio utile o dispersivo? ``Utile, ma in parte ce
+l'avete già.'' Il gioco ha già \textbf{il cammino in sei tappe} (il punto 2 del
+regolamento): si può fare una cosa ibrida, \textbf{un \emph{framing} per ogni tappa}
+(``la carta che peschi per questa tappa riguarda questa cosa''), lasciando libero il
+\emph{come} interpretare la carta. ``Ma devono dirlo loro'', interviene Bea: ``il gioco è
+vostro, non è il nostro''.
+
+\paragraph{Due \emph{background}.} Bea fa un'osservazione sul gruppo: Rita e Nicola hanno
+\textbf{due \emph{background} diversi}, il che può essere frustrante in fase di progettazione
+``ma una grande figata in fase di \emph{output}''. Non è la situazione migliore con tempi
+così stretti, e se la vivono come frustrante ``ci sta, è normale'': possono scegliere una
+delle due direzioni (quella di chi è allenato a certi giochi di ruolo o quella di chi li sta
+esplorando) oppure cercare un \emph{mash up}. A Rita in particolare: il suo punto di vista è
+molto utile, ed è importante che dica che cosa per lei funziona e che cosa no. Bea è
+allineata con lei: in un gioco come quello che cita\footnote{Nella trascrizione ``Detailed
+Journey'': il titolo non è ricostruibile.} preferirebbe meno esempi e più \textbf{domande
+aperte}, cose che le lascino creare.
+
+\paragraph{Il pubblico decide, poi i playtest.} Rita ammette che, con visioni opposte, non
+trovano una quadra. Bea: il playtest farà tantissimo, ma a monte c'è da capire \textbf{a chi
+volete parlare}. Il giocatore che da vent'anni gioca a D\&D reagirà in un modo; ``le
+insegnanti di Caramagna che vogliono un'attività per i ragazzi'' in un altro; chi non ha mai
+giocato a niente in un altro ancora. Ha senso pensare il gioco anche per chi non gioca
+assiduamente di ruolo? ``Ha senso'', e Rita può far valere il suo pensiero. Il gruppo deve
+parlarne, anche se sarà un po' frustrante: \textbf{prima il \emph{target} orienta le
+decisioni, poi i playtest le confermano o le smentiscono}.
+
+\paragraph{\emph{For the Queen}.} Ruggero rimette in chat un riferimento già dato:
+\textbf{\emph{For the Queen}}, un gioco di ruolo \textbf{basato su carte}, ``proprio come
+carte da tarocco'', un caso anomalo di gioco di ruolo molto corto, ``quasi un \emph{filler
+game}'', che si gioca in venti minuti, con un regolamento estremamente leggero. ``Aprire
+un'altra fase di ricerca in questo momento è una mezza maledizione'', ma può rispondere ad
+alcuni bisogni del gruppo.
+
+\paragraph{Leggere ad alta voce.} Bea chiude: ``il gioco, come l'avete scritto, sta in
+piedi''; non serve stravolgere niente, e il consiglio migliore è quello di Ruggero, il
+\emph{blind test}. E dà un metodo: chiedere a chi farà il test di \textbf{leggere il
+regolamento ad alta voce}, esternando \textbf{tutte le domande che gli vengono}, frase per
+frase. ``Vi sarà utile per capire che cosa capisce, che cosa no, che cosa può essere scritto
+più breve o più lungo.'' ``Consigli preziosissimi, come sempre'', ringrazia il gruppo.
+
+% ---------------------------------------------------------------------
+\section{Le domande: il \emph{print and play}}
+\label{a17:sec:printplay}
+
+Finiti i progetti, si apre la parte ``a tavola rotonda'': le domande degli studenti ai
+docenti. È l'ultima lezione con loro prima del 4 (quel giorno parlerà Flavio di produzione,
+e Ruggero sarà lì ``a supporto tecnico logistico''), quindi l'ultima occasione per
+domande a voce prima della consegna.
+
+\paragraph{Anche i retri?} Tancredi chiede che cosa consegnare a livello pratico: una
+versione \emph{print and play} del gioco; e per le carte, che vanno stampate in più copie,
+servono anche i retri, per ogni carta? Ruggero: \textbf{pensate al \emph{print and play}}.
+I \emph{print and play} veri hanno anche i retri, hanno fogli pensati per essere stampati
+fronte e retro, e l'idea è proprio che si stampino con la stampante di casa e siano
+giocabili.
+
+\paragraph{Che cosa ci va dentro.} Ai docenti serve \textbf{una cartella che contenga solo i
+file \emph{print and play}}. Se il gioco è solo un regolamento, la cartella contiene il
+regolamento. Se il gioco richiede materiali che si trovano in casa, non vanno inclusi: il
+gruppo di Rita e Nicola non deve mettere un \emph{print and play} dei tarocchi, perché il
+regolamento dice già ``prendete un mazzo di tarocchi''. Il gruppo di Tancredi, invece, ha
+carte che non sono reperibili in casa di chiunque, e \textbf{quelle vanno messe in formato
+\emph{print and play}}. Come organizzarle sta al gruppo: un file per ogni tipo di carta, un
+file per i personaggi e uno per il regolamento, oppure un file unico; ma \textbf{ogni carta
+deve avere fronte e retro}.
+
+\paragraph{Perché i retri contano.} Bisogna pensarlo come se lo ricevesse \textbf{un
+editore}: quando gli editori chiedono un prototipo e ricevono un \emph{print and play}, se
+lo stampano e lo provano. Se le carte non hanno un retro, di solito si dà per scontato che
+\textbf{il retro sia la pagina successiva}: ed è un problema se le carte sono di mazzi
+diversi. Fanno eccezione le carte che hanno tutte lo stesso retro: allora si può dire
+``stampate solo i fronti, i retri come volete''.
+
+\paragraph{Le indicazioni di stampa.} Spesso il file \emph{print and play} contiene
+\textbf{indicazioni di stampa}, anche solo nella prima pagina: stampate queste pagine in
+copia singola, queste fronte e retro, fatene una copia per giocatore. Si può anche mettere
+\textbf{una sola copia} di una carta, dicendo di stamparla sei, quattro, cinque volte.
+``Quindi anche i retri possiamo metterli in una facciata, e dire quante copie stamparne?''
+``Sì, esatto, può essere un approccio. Ma dovete dirlo nella prima pagina.''
+
+\paragraph{Due esempi.} Mentre arrivano altre domande, Ruggero cerca tra i \emph{print and
+play} che ha sul computer e ne mostra due.
+\begin{itemize}
+  \item Il primo (``non ricordo neanche che gioco è, per farvi capire quanto tempo è
+        passato'') ha \textbf{fogli A4 con un'intestazione in alto} che dice che cosa sono e
+        come stamparli: ``queste sono le carte \emph{task}, dovete stamparne 5 copie, sono
+        opzionali''; poi ``fronte, pagina 1'', ``fronte, pagina 2'' e così via; carte
+        \emph{double-sided}; \emph{sheet}. ``Mettete delle indicazioni \emph{meta} in alto su
+        che cosa dovete stampare.'' Altri \emph{print and play} hanno invece una sola pagina
+        iniziale che elenca le pagine del documento.
+  \item Il secondo è \textbf{\emph{The Daily Weather}}: il regolamento sta su
+        \textbf{una sola pagina}, con \textbf{linee tratteggiate} che dicono come piegarla; le
+        carte sono \textbf{tre per pagina}, alternate fronte e retro, con i \textbf{segni di
+        taglio} sul bordo in alto. ``Se avete mai fatto \emph{print and play} in casa, questa
+        roba qua è oro colato.'' Non tutti arrivano così: alcuni ``vi schiaffano le carte, non
+        vi danno griglie sul bordo, e poi è il momento di insultare gli dei dell'Olimpo''.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  page/.style={draw, minimum width=3.2cm, minimum height=4.3cm, fill=white},
+  hdr/.style={draw, fill=orange!20, minimum width=3.2cm, minimum height=0.55cm,
+              font=\scriptsize, align=center},
+  crd/.style={draw, rounded corners=1pt, minimum width=0.85cm, minimum height=1.2cm,
+              font=\tiny, align=center},
+  note/.style={font=\scriptsize, align=left, text width=4.6cm},
+  >={Stealth[length=2mm]}]
+  \node[page] (p1) at (0,0) {};
+  \node[hdr, anchor=north] at (p1.north) {Carte vizio -- FRONTE\\stampare 1 copia};
+  \foreach \x in {-1,0,1} \foreach \y in {0.15,-1.25}
+     \node[crd, fill=red!12] at (\x*1.0, \y) {fronte};
+  \node[page] (p2) at (4,0) {};
+  \node[hdr, anchor=north] at (p2.north) {Carte vizio -- RETRO\\stampare sul retro di p.~1};
+  \foreach \x in {-1,0,1} \foreach \y in {0.15,-1.25}
+     \node[crd, fill=gray!20] at (4+\x*1.0, \y) {retro};
+  \foreach \x in {-1.5,-0.5,0.5,1.5} {
+     \draw[gray, thin] (\x,2.2) -- (\x,2.45); \draw[gray, thin] (4+\x,2.2) -- (4+\x,2.45); }
+  \node[note, right=5mm of p2] {%
+    \textbf{Prima pagina del file}: elenco dei file e delle pagine; che cosa stampare in
+    copia singola, che cosa fronte e retro, quante copie (``questa carta va stampata sei
+    volte'').\\[2mm]
+    \textbf{Su ogni foglio}: intestazione con mazzo, fronte o retro, copie; segni di taglio
+    sul bordo.\\[2mm]
+    \textbf{Niente componenti di casa}: un mazzo di tarocchi o dei dadi si citano nel
+    regolamento, non si stampano.};
+\end{tikzpicture}
+\caption{Uno schema di \emph{print and play} con le indicazioni chieste da Ruggero
+(ricostruzione d'esempio, non un file dei gruppi): fronte e retro su fogli consecutivi,
+intestazioni di stampa e segni di taglio.}
+\label{a17:fig:printplay}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Bustine, libri e la piantina della villa}
+\label{a17:sec:domande}
+
+\paragraph{Le bustine per i tarocchi.} Una studentessa\footnote{La trascrizione non dice chi
+fa la domanda; dal contesto, con ogni probabilità Rita.} chiede dove trovare, ``in
+Calabria'', le bustine per i tarocchi. ``Su Amazon, su internet.'' Il consiglio di Ruggero:
+se avete dei tarocchi in casa, \textbf{misurateli col righello} e cercate bustine di quella
+misura, ``millimetro per millimetro'', aggiungendo la parola \emph{sleeves}. I formati
+grossi sono quelli tipo \emph{Dixit} (circa 80$\times$120\,mm), ``un po' il formato più
+grosso''; i tarocchi sono più spesso intorno ai 70$\times$120\,mm, ma ci sono anche altri
+formati\footnote{Le misure nella trascrizione sono confuse (``120x80 o 110x80'', ``100x80'',
+``il 65'', ``il 70 10''). Il capitolo riporta solo il consiglio, che è quello che conta:
+misurare le carte e cercare la misura esatta.}. Ruggero fa una ricerca al volo: su Amazon
+ci sono anche i formati più particolari. Arrivano di solito in pacchetti da
+\textbf{cento}, che coprono un mazzo intero con qualche bustina di scorta se se ne rovina
+qualcuna, e costano ``dai 3 ai 6 euro, non di più'' (e c'è il \emph{Black Friday}). Sono
+riusabili, e si cancellano con l'alcol.
+
+\paragraph{Il libro di Daniel Solis.} Una persona chiede il titolo di un libro di
+\textbf{\emph{graphic design}} per la progettazione di giochi che Ruggero aveva consigliato
+la lezione precedente\footnote{La frase nella trascrizione è tronca: ``un libro Graphic
+Design per la progettazione dei\ldots''. Il titolo esatto non viene detto a voce; Ruggero
+mostra il libro in camera.}. Ruggero lo mostra in camera: ``una bomba''. L'autore è
+\textbf{Daniel Solis}. Ma avverte: è un libro di \textbf{CRC Press}, un \textbf{editore
+accademico}, e ``costano uno sproposito''. Si può chiedere in prestito in biblioteca (la
+persona che ha chiesto può usare il padre, che è docente). Gli editori accademici sono
+costosi ``non per qualità della stampa'': questo libro, anzi, ha più refusi del novanta per
+cento dei libri che Ruggero legge. Il contenuto è interessante, Solis ``sa fare il suo
+lavoro'', ma avrebbe beneficiato di un \emph{editor}, ``e quella è responsabilità
+dell'editore''. ``Ma questo è un vaso di Pandora sul mondo dell'accademia che non apriremo
+adesso.''
+
+\paragraph{Una piantina della villa?} Angelo ha un'idea per il problema delle carte di
+\emph{Murder Memory} (``poi prometto che le togliamo, quelle carte''; ``io non ho nemmeno
+un problema con le carte'', ribatte Ruggero, ``è che nel vostro caso si vede molto che
+quella soluzione vi dà più problemi che vantaggi''): dare ai giocatori \textbf{una
+piantina della casa}. Se sono nell'ufficio e la carta dice ``andate in sala da pranzo'', ma
+la sala da pranzo non è collegata all'ufficio, sanno di aver trovato la soluzione sbagliata.
+Avrebbe senso?
+
+\paragraph{``Te lo possono dire solo i playtester.''} ``Ti darò una risposta che non ti
+piacerà, Angelo.'' Si potrebbe, ma non può dirlo Ruggero: ``te lo possono dire solo i
+playtester''. Sulla carta può essere una buona idea da provare, ``ma sulla carta e nella
+realtà i giochi sono due cose diverse''. E non perché è un prototipo o il primo gioco del
+gruppo: anche Ruggero, e colleghi che lavorano nel settore ``da decadi, non da anni'', hanno
+questo problema. ``È un problema intrinseco. Non conosco una singola persona che dal
+regolamento, senza averlo giocato, sa esattamente le dinamiche che il gioco genera.''
+
+\paragraph{I giochi sono ecosistemi.} ``Se fossimo biologi, guarderemmo un albero e avremmo
+già capito come funziona l'ecosistema? Non funziona così.'' \textbf{I giochi sono
+ecosistemi di meccaniche}: guardare una meccanica isolata può far dire ``questa ha dei
+problemi'', ``questa può essere migliorata così''; ``ma poi, nella realtà dei fatti, magari
+quella meccanica ti fa uccidere diciotto cicogne perché non hanno più un posto in cui
+bere''. (``Devo smettere con le metafore.'')
+
+\paragraph{Il playtest di stasera.} Per Bea, visti i tempi, Angelo non deve toccare nulla
+prima del playtest della sera: lo faccia con i materiali che ha, senza usare il tempo per
+modificare, ``che rischi solo di bruciarti''. \textbf{Osservi tutto quello che c'è da
+osservare}, e alla fine chieda bene delle carte: non delle carte in sé, ma di tutta la
+dinamica. Che effetto vi hanno fatto i numeri? Che effetto vi ha fatto esplorare la casa? Vi
+ha dato una sensazione di esplorazione? Le carte non è detto che vadano tolte: al momento non
+hanno un motivo per stare lì, ``e non perché non ci sia, ma forse perché non è emerso''.
+
+\paragraph{Iterare il minimo, anche a biro.} Ruggero aggiunge un'eccezione: \textbf{le cose
+già osservate nella versione precedente non vanno lasciate sfuggire}. Il nome delle stanze
+sulle carte, per esempio, si può aggiungere \textbf{a biro}. Per il resto, non stravolgete il
+playtest. Bea completa: non prendete il suo commento come ``togliete le carte''. ``Mi è venuto
+istintivo'': il nodo è che il motivo non è esplicitato, e magari il gruppo ce l'ha in mente
+ma non riesce ancora a esplicitarlo. ``Non è da cambiare quella cosa lì, è da \textbf{dare
+un senso alle cose che state facendo}, e lo fate col test.''
+
+% ---------------------------------------------------------------------
+\section{Le energie sono una risorsa}
+\label{a17:sec:energie}
+
+\paragraph{Non fate playtest in fretta.} Bea parla della sua esperienza: c'è anche un tema
+di \textbf{energie personali}. Se rischi di fare una cosa di cui non sei sicuro, perché la
+devi fare in un'ora, magari scrivi ``cantina'' dove doveva esserci ``bagno'', perché sei
+troppo stanco. ``Playtesta con quello che hai, in serenità, e ricordati che ai prossimi
+playtest c'è da implementare tutto. Ma fallo con calma'': altrimenti si fanno test in
+fretta ``dove fai più casini che soluzioni''. ``Questa è la mia esperienza personale; poi
+c'è chi è molto più organizzato.''
+
+\paragraph{Non serve ristampare tutto.} Ruggero precisa il suo punto: Angelo ha ancora un'ora
+e mezza prima del test (``non credo che inizierai alle 11 di sera''); il punto è che
+\textbf{per iterare non sempre si devono ristampare tutti i componenti}: alcune soluzioni,
+come quella dei nomi delle stanze, si fanno a biro sui fogli stampati. ``Non andate in
+\emph{burnout} rifacendo tutto.'' Vale per le iterazioni e vale per la vita. Lo stesso per i
+tarocchi: non disegnarli tutti, quando per il test basta un mazzo base con le bustine.
+
+\paragraph{I giochi non si creano nel vuoto.} ``Le vostre energie sono una risorsa
+importante'': tempo, energia, spazio mentale per fare le cose. ``Noi siamo esseri umani. I
+giochi non si creano nel vuoto: siete voi che li fate, e se state male, siete in
+\emph{burnout}, siete stanchi, poi escono prototipi che hanno già implicitamente dei
+problemi, ma non per colpa vostra.''
+
+% ---------------------------------------------------------------------
+\section{I piani fino alla consegna}
+\label{a17:sec:piani}
+
+Bea fa la domanda inversa: \textbf{voi sapete che cosa fare da qui alla consegna?}
+Raccontatelo, così i docenti capiscono se possono aiutare a lavorare in modo più tranquillo.
+
+\paragraph{\emph{Murder Memory}.} Lorenzo L.: stasera Angelo fa il playtest, poi si
+confrontano come hanno fatto ieri; vedono se escono altre problematiche e sistemano il
+sistemabile prima del secondo playtest di Lorenzo L., mercoledì sera. Dopo quello resterà
+``un giorno, un giorno e mezzo''. ``Mi sembra ottimo.''
+
+\paragraph{Un file delle cose non implementate.} Ruggero chiede di esplicitare, in un piccolo
+file, \textbf{le cose che avete notato ma non siete riusciti a implementare}. Il prototipo in
+sé non è ciò che interessa: le cartelle del \emph{project work} vanno usate anche per i
+\textbf{documenti di iterazione}, perché i docenti li leggono, ed è molto utile capire che
+cosa i gruppi hanno notato e che cosa no, visto che non ci sarà il tempo per uno sviluppo
+completo.
+
+\paragraph{La tabella dei playtest di Ruggero.} E ne mostra uno suo: la \textbf{tabella di
+playtest} di uno dei prototipi su cui sta lavorando. \textbf{Ogni riga è un gruppo di test}:
+data del test, durata della partita, punteggi, \emph{focus} del test, osservazioni, risultati.
+Serve anche a discutere il gioco più avanti, a capire per iscritto che cosa può servire, che
+cosa si può iterare e modificare. (Poi la chiude, perché ci sono anche note ``con degli
+insulti verso di me'', del tipo ``sta roba devi sistemarla''.) Ognuno ha il suo modo:
+``non sto dicendo di fare un Excel come faccio io''; c'è chi usa un documento, chi Miro.
+\textbf{Il documento di iterazione serve a voi}, come buona pratica; in questo caso serve
+anche ai docenti.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{1.5cm}p{1.6cm}p{1.6cm}p{1.6cm}p{2.4cm}p{3.6cm}@{}}
+\toprule
+\textbf{Data} & \textbf{Gruppo} & \textbf{Durata} & \textbf{Punteggi} & \textbf{Focus} &
+\textbf{Osservazioni e risultati} \\
+\midrule
+\ldots & \ldots & \ldots & \ldots & che cosa si voleva testare &
+che cosa è successo; che cosa iterare \\
+\ldots & \ldots & \ldots & \ldots & \ldots & \ldots \\
+\bottomrule
+\end{tabular}
+\caption{La struttura della tabella di playtest mostrata da Ruggero: una riga per ogni
+gruppo di test (ricostruzione delle colonne citate a voce; le colonne esatte del suo file
+non sono nella trascrizione).}
+\label{a17:tab:playtest}
+\end{table}
+
+\paragraph{\emph{Automa}.} Tancredi: il gruppo aspetta il test di Lorenzo, poi valuterà di
+prendere i feedback della serata, semplificare alcune parti, e probabilmente
+\textbf{ridurre le copie da sei a quattro} (``ci tornava in mente, a questo punto magari la
+facciamo e basta''). Modifiche grosse, come tagliare una meccanica, solo se le sentiranno
+necessarie, come diceva Bea; altrimenti cambiamenti più piccoli, per non fare ``un
+casino''. Ruggero conferma: anche il loro, per motivi diversi da quello di Rita e Nicola, è
+\textbf{un lavoro di implementazione e non di regole}: le meccaniche ci sono per la maggior
+parte, resta la parte di \emph{setup} ``un po' farraginosa''. E non spenderebbe energie per
+rendere belle le carte o impaginare meglio il regolamento: ``se lo fate, top; ma se avete
+poche energie, concentratevi su come pulire quella parte lì''.
+
+\paragraph{Contenuto o forma?} Bea è d'accordo con Ruggero, meglio il contenuto della
+forma, ``però secondo me un po' vorranno anche la forma''. E chiarisce la prospettiva dei
+docenti, che sono in tre, con specializzazioni e priorità diverse: lei non sa quanto Daniele
+guarderà la parte grafica, ``ma un occhietto gliela darà''. Tutti e tre i gruppi hanno già
+fatto qualcosa su quel lato; si può aggiungere un po' di grafica al regolamento di Rita e
+Nicola, ma ``andate su grafiche \textbf{funzionali} più che belle''. I box di esempi, per
+esempio, sono grafica che funziona.
+
+\paragraph{Il gioco di tra cinque anni.} Bea è stata sempre trasparente: lo scopo importante
+non è il prototipo in sé, ma che gli studenti abbiano imparato a fare giochi, o a farli
+meglio. Avere \textbf{strumenti in mano} per fare poi, da soli, con gli amici, con altri
+designer o in collaborazioni \emph{cross-mediali}, progetti di gioco significativi, con
+\textbf{tutta la \emph{pipeline}}: emozione, design, playtest, iterazione, sviluppo. ``Se il
+prototipo di questo corso è migliorabile, ma avete imparato le cose, io sono la più felice
+del mondo.'' ``Io voglio vedere i vostri giochi belli di dopodomani, nel senso metaforico di
+tra due anni, cinque anni, non il 4.'' Per motivi burocratici, da insegnante, deve vedere
+anche la consegna del 4; ma ``a livello personale, a me interessa il vostro gioco di tra
+cinque anni''.
+
+\paragraph{Il tarocco: chi testa.} Nicola: prima di tutto \textbf{un \emph{blind test}}, per
+vedere le criticità. L'ideale sarebbero almeno \textbf{tre persone con tre
+\emph{background} diversi}: una che gioca di ruolo, una che gioca da tavolo, e una che non
+gioca affatto. ``La \emph{golden rule}.'' La parte più difficile sarà trovare qualcuno che
+abbia voglia di leggersi un regolamento di dieci pagine. Poi una decisione: andare sul
+sintetico, con un po' di consiglio interpretativo di base, o nella direzione opposta, ``alla
+D\&D, con dodicimila opzioni, dodicimila \emph{script}''; ma la faccia di Ruggero gli ha
+fatto capire che non è una buona opzione.
+
+\paragraph{Chi legge davvero il manuale di D\&D.} Ruggero lo rassicura: ``poche persone che
+giocano a D\&D leggono il manuale''. È un gioco ``ancora a tradizione quasi orale'': di
+solito chi gioca a D\&D gioca perché qualcuno che fa da \emph{master} lo fa giocare, e spesso
+chi gioca non ha letto i manuali, perché in mezzo c'è una figura di intermediazione, il GM.
+I manuali dei giochi di ruolo tradizionali come D\&D \textbf{non sono scritti per chi gioca
+come \emph{player}, ma per chi facilita il gioco}: anche il manuale del giocatore è pensato
+per essere letto dal \emph{master} prima che dal resto del gruppo. ``Ma questo è un vaso di
+Pandora che non apriremo adesso.'' (``Si accumulano, questi vasi di Pandora.'')
+
+\paragraph{Una persona estranea.} Rita è d'accordo con Nicola, e propone di coinvolgere suo
+cognato: interessato all'ambiente dei giochi, ma non ne pratica nessuno, ``quindi potrebbe
+essere una persona esterna utile''. E aggiungeranno degli esempi nel regolamento, ``perché
+deve essere fruibile, altrimenti nessuno può testarlo''.
+
+\paragraph{Gli esempi, per tutti.} ``Gli esempi vi semplificano la vita in modo incredibile'',
+e Ruggero lo dice a tutti i gruppi. Anche in un regolamento da gioco da tavolo, gli esempi
+fatti bene aiutano a capire che cosa la regola sta dicendo: ``non sono quasi mai messi a
+caso''. Di solito danno un contesto di che cosa le persone fanno al tavolo e di come
+interagiscono con i componenti, con il \emph{world building} o tra loro; e \textbf{spezzano
+il ritmo del muro di testo}.
+
+\paragraph{\emph{For the Queen}, mostrato.} Ha senso leggere il regolamento di \emph{For the
+Queen}? ``Secondo me sì, e non solo: anche i componenti.'' Ruggero prende la sua copia, la
+\textbf{vecchia edizione}: ``una roba compattissima'', una scatoletta. \textbf{Il regolamento
+stesso è scritto sulle carte}, e guida passo per passo, una cosa alla volta: non si legge un
+manuale; si apre il gioco senza conoscere le regole, si gira la carta 1, si legge, si fa
+quello che dice, si passa alla 2, e si inizia a giocare ``senza aver mai giocato il gioco
+prima''. È pensato per essere estremamente accessibile. Ruggero preferisce la nuova
+edizione, e se fosse ``più fuori di testa'' di quanto è la comprerebbe, ma ha già comprato
+altre volte giochi che aveva: ``va bene, non la comprerò, risparmierò questi soldi. Le ultime
+parole famose''.
+
+\paragraph{Siete nella direzione giusta.} Bea, ``come \emph{check} di feedback'': tutte le
+cose dette dai gruppi sono \textbf{le direzioni giuste per la consegna}. In tutti e tre i
+gruppi, anche nelle volte precedenti, l'iterazione si è vista.
+
+% ---------------------------------------------------------------------
+\section{La consegna: una cartella ``delivery''}
+\label{a17:sec:delivery}
+
+Lorenzo L. chiede come far provare il gioco ai docenti: basta mettere tutto il materiale sul
+Drive e se lo stampano? Il consiglio è creare, \textbf{dentro la cartella del gruppo nel
+\emph{project work}}, \textbf{una cartella apposta}, per esempio ``delivery 4 dicembre'',
+con \textbf{solo i materiali della consegna}, separati dal resto, ``perché sia chiaro che
+quelli sono i materiali della \emph{delivery}''. Ruggero ricorda una slide di Daniele (forse
+nelle lezioni sulle esperienze ludiche) con che cosa si aspettano i docenti e l'accademia
+come consegna, e la cerca senza trovarla; se Lorenzo L. non la trova, può chiedere su
+\textbf{Discord}, così i docenti confermano con certezza ``e non rischiamo di dirvi cose con
+una virgola diversa''. Ne parleranno anche con Daniele, e faranno sapere su Discord.
+
+% ---------------------------------------------------------------------
+\section{Chiusura: la casa-negozio di Ruggero}
+\label{a17:sec:chiusura}
+
+Restano cinque minuti. ``Se c'è una domanda; se no, siete persone libere e autonome.'' La
+domanda arriva da Nicola, ``randomica'': ma Ruggero dov'è? ``Sei tipo in un garage pieno di
+giochi di ruolo?''
+
+\paragraph{La parete di giochi.} ``Questa è casa, in realtà.'' Quelli in camera non sono
+tutti: c'è un altro strato sotto, che la telecamera non inquadra, altri accanto, e un'altra
+parete uguale dall'altra parte della scrivania; su una sedia c'è un'altra pila di giochi,
+``perché non ci stanno fisicamente''. Alcuni li mette in vendita (con ogni probabilità su
+Vinted\footnote{``Ho vinte in cui li metto e li vendo'', nella trascrizione.}). ``Il
+cinquanta per cento dello stipendio va in mobili per metterci i giochi dentro, ma forse
+anche di più.'' Gli scaffali sono alti tre metri, presi da un'azienda spagnola che faceva
+scaffali per magazzini, e ``hanno molto il gusto magazzino'', che a Ruggero, per amore della
+funzionalità, piace.
+
+\paragraph{Da quanto tempo?} Nicola chiede da che età colleziona. ``Non so come chiamarlo
+altrimenti'': è come chiedere quanti fili di paglia ha un pagliaio. Alcuni giochi sono lì da
+dieci anni, alcuni da più di venti: ``alcuni di quei giochi hanno più della mia età''. Ruggero
+ne cerca uno e lo mostra: \textbf{un economico azionario del 1983}, ``sette anni prima che io
+nascessi'', con la grafica ``fatta su Excel, praticamente''. ``Che belli i giochi.''
+
+\paragraph{Un negozio convertito.} Nicola chiede ancora se sia un negozio di giochi. ``Hai
+fatto bene a chiederlo'': la casa è di fatto \textbf{un negozio convertito in abitazione},
+perché costava meno, con le vetrine sulla strada. ``Ma vivi in un negozio?'' ``A quanto pare
+sì.''
+
+\paragraph{Fine.} Si chiude, come si era aperta, con Winnie Pooh investigatore. ``Siete sulla
+buona strada, tutti. Ottimo lavoro. Ci fidiamo di voi.'' E l'ultimo consiglio, per chi ha un
+playtest quella sera: \textbf{segnatevi tutto e prendete appunti}, ``che vi sarà utile''.
+
+% ---------------------------------------------------------------------
+\section{I principi della serata}
+\label{a17:sec:principi}
+
+Le critiche ai tre progetti sono molto specifiche, ma quasi tutte discendono da pochi
+principi generali, che valgono per qualunque prototipo analogico.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{4.3cm}p{4.2cm}p{4.6cm}@{}}
+\toprule
+\textbf{Principio} & \textbf{Dove è emerso} & \textbf{In pratica} \\
+\midrule
+Se una cosa sembra complicata, probabilmente lo è &
+il \emph{setup} a buste di \emph{Automa} &
+cercare la stessa funzione ``con una riga di regola anziché con dieci'' \\
+\addlinespace
+Confrontarsi con il canone del genere &
+\emph{Automa} e i \emph{party game} &
+pagine di regolamento e minuti di \emph{setup} come i giochi dello stesso tipo \\
+\addlinespace
+Tagliare componenti non è sempre la via migliore &
+le copie delle carte vizio &
+chiedersi prima se c'è una regola, o una condizione di vittoria, da semplificare \\
+\addlinespace
+Una soluzione presa da un altro gioco risolve l'altro gioco &
+le carte numerate di \emph{Murder Memory} &
+partire dal proprio problema di design e da ciò che si vuole far vivere \\
+\addlinespace
+Ogni componente ha un motivo, o è ``sporcume'' &
+le trenta carte soluzione &
+esplicitare il motivo, o cambiare la funzione del componente \\
+\addlinespace
+Iterare tra un playtest e l'altro &
+il colino &
+non dare due volte lo stesso colino; i primi test sono qualitativi \\
+\addlinespace
+Il \emph{blind test} comprende il \emph{setup} &
+\emph{Murder Memory} &
+far preparare il gioco a chi lo prova, e riscrivere ciò che fa sbagliare \\
+\addlinespace
+Il peso di un feedback dipende da chi lo dà &
+i tarocchi &
+decidere il \emph{target} prima, poi testare con persone diverse \\
+\addlinespace
+Scrivere per chi non sa già &
+il punto 8 del regolamento con i tarocchi &
+principi di gioco, esempi concreti, lettura ad alta voce \\
+\addlinespace
+Solo i playtester sanno come si comporta un gioco &
+la piantina della villa &
+i giochi sono ecosistemi: si provano, non si prevedono \\
+\addlinespace
+Le energie sono una risorsa &
+il test di stasera &
+iterare il minimo, anche a biro; niente \emph{burnout} \\
+\addlinespace
+Motivare le scelte e documentare i test &
+tutti i gruppi &
+tabella di playtest, file delle cose non implementate, cartella di consegna \\
+\bottomrule
+\end{tabular}
+\caption{I principi ricorrenti nel \emph{premortem} dei tre progetti.}
+\label{a17:tab:principi}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item Il \textbf{\emph{premortem}} non è un \emph{pitch}: i gruppi mostrano i
+        \textbf{materiali}, raccontano i \textbf{playtest} e che cosa hanno iterato. Conta il
+        \textbf{processo}; i primi playtest ``sono sempre tragici''. Consegna: venerdì 4
+        dicembre alle 23:59, ma il progetto va chiuso entro il pomeriggio; poi 11 e 14
+        dicembre.
+  \item \emph{Automa} (burattini e attori, carte vizio, carte domanda, lettera di
+        Mangiafuoco): il \emph{setup} a buste ``ha tanta roba per ottenere molto poco''. Se gli
+        attori non devono conoscere il vizio, bastano quattro carte uguali e due carte attore
+        con lo stesso retro; le bustine di \emph{The Clueless Club} servono solo quando tutti
+        tranne uno devono avere la stessa carta.
+  \item Due condizioni di vittoria \textbf{attive} sulla stessa carta mescolano due livelli;
+        renderne una \textbf{passiva} può eliminare un problema alla radice. Ma non si
+        stravolge un gioco a quattro giorni dalla consegna: si \textbf{motivano le scelte} e
+        si fanno parlare i test.
+  \item Il canone del \emph{party game}: poche pagine, \emph{setup} rapido (\emph{Lupus},
+        \emph{The Resistance}); \emph{Deception} ha trecento carte, ma semplici e mescolate
+        a caso.
+  \item Un prototipo è maturo quando ha \textbf{una cartella \emph{print and play} linkabile
+        a un gruppo \emph{blind}}. Anche i prototipi ``chiusi'' si riaprono.
+  \item \emph{Murder Memory} (carte stanza, trenta carte soluzione, buste personaggio,
+        codice e assassino): le carte numerate senza \emph{check} sono ``un elemento
+        vestigiale di \emph{Unlock!}''. Una soluzione presa da un altro gioco risolve
+        l'altro gioco; l'app di \emph{Unlock!} è una soluzione ``pigra'' perché delega il
+        problema. La domanda è: perché giocare questo e non \emph{Unlock!} o \emph{Exit}?
+  \item Il feedback sulla risposta può essere \textbf{differito} (il codice finale), affidato
+        a buste o password, o sostituito da \textbf{direzioni} come in un librogame. Gli
+        enigmi non devono richiedere conoscenze esterne.
+  \item \textbf{Il colino}: iterare tra un playtest e l'altro, perché lo stesso materiale
+        trova gli stessi sassi; i primi test sono \textbf{qualitativi}, e un problema emerso
+        in un test su tre è un problema in mille copie su tremila.
+  \item Il gioco con i tarocchi (sei tappe del viaggio dell'eroe, carte che ricordano gli
+        eventi con quattro segni) è il più pronto per un \emph{blind test}. Serve un
+        \textbf{test di implementazione}: il regolamento spiega come leggere un tarocco a chi
+        non ne ha mai visto uno? Pagina dei \textbf{principi di gioco}, \textbf{esempi}
+        concreti, \emph{framing} per tappa, tabella di spunti come materiale extra.
+  \item Un regolamento ``farraginoso'' va scolpito, e scritto dal gruppo; un regolamento chiaro
+        anche per chi non gioca di ruolo è \textbf{più accessibile}. Il gioco per tutti non
+        esiste: il \textbf{\emph{target}} orienta, i playtest verificano; un feedback pesa
+        secondo chi lo dà. Il problema dei \textbf{motori narrativi} (la pagina bianca) è per
+        una fase più avanzata.
+  \item Leggere il regolamento \textbf{ad alta voce}, dicendo ogni dubbio, è un \emph{blind
+        test} del testo. \emph{For the Queen} insegna le regole sulle carte, una alla volta.
+  \item \textbf{\emph{Print and play}}: solo i file da stampare, fronte e retro per ogni carta,
+        indicazioni di stampa nella prima pagina o in testa a ogni foglio, segni di taglio
+        (\emph{The Daily Weather}); i componenti di casa non si stampano.
+  \item \textbf{I giochi sono ecosistemi}: le dinamiche si scoprono giocando, non leggendo
+        (``te lo possono dire solo i playtester''). Iterare il minimo anche a biro; le energie
+        sono una risorsa; i giochi non si creano nel vuoto.
+  \item Documentare: \textbf{tabella dei playtest}, un file con le cose notate ma non
+        implementate, una cartella \textbf{``delivery''} separata nel \emph{project work}.
+        ``Mi interessa il vostro gioco di tra cinque anni.''
+\end{itemize}
