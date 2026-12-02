@@ -1,0 +1,2308 @@
+% =====================================================================
+%  Capitolo 20 — L'interior design per il level designer:
+%  l'arricchimento (approcciabilità, complessità e leggibilità,
+%  coerenza, mistero, manipolazione dello spazio e delle superfici,
+%  novità, tensione) (Game Design, primo anno)
+%  Fonte: trascrizione della lezione GD20 (il file caricato si chiama
+%  GD19.txt, ma è la ventesima lezione), quinta lezione del corso di
+%  Level Design del primo anno (docente: Stefano Zocchi, lo stesso dei
+%  capitoli 8, 11, 14 e 17), di cui è la diretta prosecuzione: i task
+%  rivisti in apertura sono le stanze "con l'ordine dentro" assegnate
+%  nel capitolo 17, e la lezione stessa si annuncia come il passaggio
+%  "dall'ordine all'arricchimento". Lezione in aula; uno studente
+%  (Lorenzo) è collegato a distanza solo per la revisione del suo
+%  lavoro.
+%  Contenuti, nell'ordine della lezione: l'attesa e le presenze; la
+%  revisione delle stanze (Lorenzo: le regole interne, prodotto contro
+%  arte, il plugin per i blockout, più prop e meno geometrie, le
+%  impostazioni di scalabilità che spengono le luci; Valerio:
+%  l'ospedale alla Silent Hill 2, i divisori fra esplicito e implicito,
+%  il pavimento piatto; Alberto: la prigione fantasy, le luci piatte,
+%  il vuoto al centro; Francesco: i tappeti e l'appartamento già
+%  pronto; Federica: il motel verde e bianco; Antonino: il bunker, il
+%  pavimento uguale alle pareti, la disposizione di intento e quella
+%  geometrica; Francesca: il vicolo con i graffiti, la luce blu sul blu,
+%  la scala dei wild style, Saturnalia); la realtà ridotta e tradotta
+%  in Assassin's Creed (tre confronti); la definizione di arricchimento;
+%  l'approcciabilità (informazione e rumore, il grafico leggibilità-
+%  complessità, la libreria con l'uscita nascosta, la stazione
+%  liminale, il barocco, la camera di Howl, Bloodborne, il cimitero);
+%  la leggibilità (il castello, le case bianche, l'avamposto fra le
+%  rocce); la coerenza (l'avamposto, il monolocale con le tende, il
+%  millennial minimal, la sala bianca, scura e oro); la pausa e la
+%  domanda sul contrasto delle luci; il mistero (Cube, le scale nella
+%  roccia, le rovine, il corridoio del museo, il ponte di Demon's
+%  Souls); la manipolazione dello spazio (la grotta, i soffitti in
+%  Italia e in Inghilterra, l'alternanza degli spazi, le mappe di GTA,
+%  la camera con le finestre oblique, l'acquario, i musei di Milano,
+%  la spa fra angoli e curve); la manipolazione delle superfici (la
+%  parete gialla dell'aula, il corridoio universitario, la camera con
+%  le piastrelle e il cemento a vista, il mosaico romano, Victor Hugo);
+%  la novità (la piscina fra casa e balcone, l'asterisco, l'appartamento
+%  dietro l'orologio, il camino sospeso, la stazione con i tiranti
+%  arancioni); la tensione (l'alternanza di spazi stretti e larghi, il
+%  prologo di Tomb Raider, Skyrim e Oblivion); il task e la chiusura.
+%  Integrazioni dai libri "An Architectural Approach to Level Design"
+%  (Christopher W. Totten) e "The Art of Game Design: A Book of Lenses"
+%  (Jesse Schell, terza edizione), più alcuni riferimenti teorici
+%  esterni (la matrice delle preferenze di Rachel e Stephen Kaplan, la
+%  curva di Berlyne), segnalati come approfondimenti e tenuti distinti
+%  dalla lezione.
+%
+%  Pacchetti richiesti nel preambolo del libro (già presenti nel
+%  main.tex): \usepackage{booktabs}, \usepackage{amsmath},
+%  \usepackage{enumitem}, \usepackage{tikz} con
+%    \usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,
+%      arrows.meta,positioning,calc,fit}
+%  (le librerie vanno caricate nel preambolo, non nel capitolo).
+%  Tutte le etichette di questo capitolo hanno il prefisso "gd20:"
+%  (gd20:sec:..., gd20:fig:..., gd20:tab:...) e tutti gli stili TikZ
+%  il prefisso "gd20", per non collidere con gli altri capitoli.
+%
+%  Nota sulla fonte: la trascrizione automatica è buona nelle parti
+%  spiegate a tutta la classe e nei dialoghi sulle immagini, ma è
+%  rovinata in tre punti: i primi minuti (l'attesa), la pausa a metà
+%  lezione e qualche secondo prima della ripresa. Lì il riconoscimento
+%  vocale ha riempito i silenzi con frasi in loop o captate da una
+%  fonte esterna ("tu, tu, tu", "Avete capito?", "la vita è inutile",
+%  "La situazione è questa, la migliore dal 2005", "Il numero di
+%  persone è molto più basso dopo il raggio di persone", "C'è un
+%  fascicolo che si può fornire", "la dottrina sul mercato del
+%  lavoro", "il governo di Dubai", "la Corte Suprema di Internet", "la
+%  signora Nicolai", "Isabella Santander", "la struttura del giardino",
+%  "tutti i miei amici sono allumi", "la stessa, la stessa", alcuni
+%  versi in un francese maccheronico): sono artefatti, omessi. In due
+%  punti si sente anche il parlato di un video o di una partita a The
+%  Binding of Isaac ("la blue map", le "secret room", le bombe, la
+%  "monettina"), estraneo alla lezione e omesso. Le slide della lezione
+%  non sono fra i materiali disponibili (il file delle slide di Level
+%  Design nella cartella del progetto si ferma all'ordine): le immagini
+%  commentate sono descritte solo attraverso ciò che ne dicono il
+%  docente e gli studenti, e le figure di questo capitolo sono
+%  ricostruzioni schematiche dei concetti, non le slide originali.
+%  Molti nomi sono storpiati ("Rocchi" per Ronchi, "Moratore" per
+%  Muratore, "Aul" e "Costell'Errrante di Aula" per Il castello errante
+%  di Howl, "Ayao" per Hayao, "Dungeon the Caliphate" per i Chalice
+%  Dungeons, "Yarnham" per Yharnam, "Dimon Souls" per Demon's Souls,
+%  "l'Ara" per Lara, "hack and flash" per hack and slash, "hangar di
+%  Cocca" per HangarBicocca, "Yulm" per IULM, "Corbusie" per Le
+%  Corbusier, "SmorgGaming" per il canale del playthrough): dove il
+%  riferimento è ricostruibile con buona sicurezza lo si riporta nella
+%  forma corretta, segnalandolo in nota; dove non lo è ("Blood in
+%  Italia", "Monster Hospital Asset", "UDAUS", "Hospital Overflow",
+%  "Foxia e Scarra", "Uvica", "Mutogarì", "Ingiunzione 99 tesi"), lo si
+%  segnala in nota invece di indovinare. Le risposte individuali degli
+%  studenti sono ricostruite solo dove il senso è certo.
+% =====================================================================
+
+\chapter[Interior design: l'arricchimento]{L'interior design per il level
+designer: l'arricchimento, il mistero, la novità e la tensione}
+\label{gd20:cap:arricchimento}
+
+Il capitolo~\ref{gd17:cap:ordine} aveva aperto il ciclo di lezioni di Level Design
+dedicate all'\textbf{interior design} con il primo dei tre macro fattori del
+\textbf{room design}: l'\textbf{ordine} (pattern, orientamento, definizione degli
+spazi). Si era chiuso con un task: una stanza interna, di qualunque genere e con
+qualunque pacchetto, in cui mostrare e saper spiegare a voce i concetti della
+lezione. Questa lezione, dello stesso docente (Stefano Zocchi), comincia come sempre
+dal giro delle consegne e poi fa il passo successivo, annunciato in una frase:
+``oggi passiamo dall'ordine all'arricchimento''.
+
+L'\textbf{arricchimento} (\emph{enrichment}) è il secondo macro fattore. Non ha nulla
+a che fare con il far sembrare un ambiente ``ricco'' in senso economico: riguarda la
+\textbf{qualità} di uno spazio, la capacità di renderlo bello da osservare (nel senso
+ampio di ``adatto allo scopo'', che in un horror vuol dire tutt'altro che
+accogliente). Come l'ordine, il docente lo scompone in elementi da studiare uno alla
+volta: l'\textbf{approcciabilità}, giocata fra \textbf{complessità} e
+\textbf{leggibilità}; la \textbf{coerenza}; il \textbf{mistero}; la
+\textbf{manipolazione dello spazio} e quella \textbf{delle superfici}; la
+\textbf{novità}; la \textbf{tensione}. Il formato è lo stesso della lezione
+sull'ordine: una fotografia alla volta, uno studente chiamato a ``leggerla'', il
+docente che corregge e completa. Ma questa volta, accanto agli interni reali,
+compaiono più spesso i videogiochi (\emph{Assassin's Creed}, \emph{Bloodborne},
+\emph{Tomb Raider}) e il cinema (lo Studio Ghibli, \emph{Cube}), perché diversi
+elementi dell'arricchimento, il mistero e la tensione su tutti, sono già concetti di
+level design vero e proprio.
+
+La struttura della lezione, e quindi del capitolo, è questa:
+\begin{enumerate}
+  \item l'attesa e le presenze (sezione~\ref{gd20:sec:attesa});
+  \item la \textbf{revisione delle stanze} del task sull'ordine, con le regole sul
+        pavimento, sulle luci, sul partire da zero e sulle proporzioni
+        (sezione~\ref{gd20:sec:revisione});
+  \item la realtà \textbf{ridotta e tradotta}: tre confronti fra luoghi reali e
+        \emph{Assassin's Creed} (sezione~\ref{gd20:sec:realta});
+  \item che cos'è l'\textbf{arricchimento} e quali sono i suoi elementi
+        (sezione~\ref{gd20:sec:arricchimento});
+  \item l'\textbf{approcciabilità}: informazione e rumore, il bilanciamento fra
+        \textbf{complessità} e \textbf{leggibilità}, gli esempi ai due estremi
+        (sezioni~\ref{gd20:sec:approcciabilita}--\ref{gd20:sec:leggibilita});
+  \item la \textbf{coerenza} (sezione~\ref{gd20:sec:coerenza});
+  \item la pausa e la domanda sul contrasto delle luci
+        (sezione~\ref{gd20:sec:pausa});
+  \item il \textbf{mistero} (sezione~\ref{gd20:sec:mistero});
+  \item la \textbf{manipolazione dello spazio} (sezione~\ref{gd20:sec:spazio});
+  \item la \textbf{manipolazione delle superfici} (sezione~\ref{gd20:sec:superfici});
+  \item la \textbf{novità} (sezione~\ref{gd20:sec:novita});
+  \item la \textbf{tensione}, con il prologo di \emph{Tomb Raider}
+        (sezione~\ref{gd20:sec:tensione});
+  \item il \textbf{task} e la chiusura (sezione~\ref{gd20:sec:task}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Prima della lezione: l'attesa e le presenze}
+\label{gd20:sec:attesa}
+
+I primi minuti della registrazione sono l'attesa prima dell'inizio, e del parlato in
+aula resta poco.\footnote{In questi minuti il riconoscimento vocale ha prodotto
+soprattutto frasi in loop e brani estranei alla lezione (si veda il commento in
+testa al file): sono omessi.} Il docente segna le presenze ``nel caso ci sia qualcuno
+che arriva dopo'' e apre la lezione con ``la classica correzione dei compiti a
+casa'': la cartella dei task di Level Design, quello dell'ultima volta ``era di
+interior design''.
+
+% ---------------------------------------------------------------------
+\section{La revisione delle stanze ordinate}
+\label{gd20:sec:revisione}
+
+Il task del capitolo~\ref{gd17:sec:task} chiedeva una stanza interna, di qualunque
+genere e con qualunque pacchetto (con il link al pacchetto nella consegna), in cui
+includere e saper indicare a voce i concetti della lezione sull'ordine:
+\textbf{pattern} di colori e forme, \textbf{ricorrenza e contrasto},
+\textbf{orientamento}, spazi \textbf{espliciti} e \textbf{impliciti}. Il giro è
+rapido, e serve al docente anche a capire i gusti della classe: ``sto iniziando a
+farmi un'idea del tipo di cosa che vi piace fare''. Le osservazioni che fa, però,
+sono quasi tutte regole generali, valide ben oltre la singola stanza, e il capitolo le
+mette in evidenza.
+
+\subsection{Lorenzo: le regole interne, e prodotto contro arte}
+
+\paragraph{Le regole.} Lorenzo è collegato a distanza (``purtroppo sono a distanza e
+dovrò andare via a breve''), e il docente comincia da lui. Nella consegna, accanto
+agli screenshot, ci sono le \textbf{regole} che si è dato per costruire la stanza,
+proprio come suggeriva la ``regola delle regole interne'' del
+capitolo~\ref{gd17:sec:ricorrenza}: ``ciascuna trave deve essere in armonia con
+ciascuna arcata''; ``predominano i rettangoli''; ``fondo acromatico, due colori
+cardine, un solo colore d'accento''.\footnote{Nella trascrizione ``due colori
+cardi'': quasi certamente ``cardine'' (o ``cardinali''), cioè i colori principali
+dello schema. Poco prima il docente dice di aprire la consegna con un'espressione
+non ricostruibile (``Adesso apriamo il Blood in Italia'').} Il giudizio è
+lusinghiero: ``molto carino, molto ben realizzato''; Lorenzo si è preso come
+riferimento le immagini viste a lezione.
+
+\paragraph{Per chi si progetta?} Lorenzo approfitta per fare una domanda di metodo:
+quando si affronta un task, o un lavoro commissionato, bisogna creare un prodotto
+guidato dal proprio stato d'animo, oppure raccordarsi a ciò che potrebbe piacere a chi
+commissiona il lavoro? Il docente risponde che le risposte sono due.
+\begin{quote}
+La risposta diretta e pratica è: dovete fare qualcosa che mi fa vedere che avete
+\textbf{capito la lezione precedente}. Quella filosofica è cercare di risolvere la
+\textbf{tensione fra prodotto e arte}, fra l'intenzione di chi vuole vendere e
+l'intenzione di chi vuole creare. Se trovi una risposta a questa domanda,
+condividila con il resto dell'umanità.
+\end{quote}
+``Per ora possiamo valutare solo i risultati, e direi che sono molto, molto buoni.''
+
+\paragraph{Il plugin per i blockout.} Il docente nota molto lavoro di geometria, e
+Lorenzo spiega: ha usato un plugin a pagamento consigliato dall'insegnante di game
+design, Mattia, come ``l'unico che valesse la pena comprare'', un \textbf{plugin per
+i blockout} con forme già pronte (ottagonali, per esempio) e
+\textbf{procedurali}.\footnote{Probabilmente il plugin \emph{Blockout Tools} per
+Unreal Engine, ma il nome non è pronunciato per intero nella registrazione.} Il
+vantaggio è che, quando si scala una forma, il plugin non deforma il singolo
+quadrato ma lo ripete: ``quadrato, quadrato, quadrato'', per tassellamento. Il
+docente ricorda però lo scopo dell'esercizio: ``quel tool è per fare i
+\textbf{blockout}, e noi non stiamo facendo blockout: ci stiamo allenando a fare
+l'\textbf{enrichment finale}''. Per la geometria dei livelli lo si può usare (``non è
+troppo un problema''), ma la richiesta per le prossime volte è chiara:
+\begin{quote}
+Usate \textbf{più prop e meno geometrie} per cose come sedie, tavoli, eccetera.
+Pensate nell'ottica: sto facendo un \textbf{ambiente finale}, come se dovesse essere
+messo in un videogioco.
+\end{quote}
+Meno cose create da zero, più oggetti recuperati dallo store, anche fra i pacchetti
+che il docente stesso ha messo a disposizione.
+
+\paragraph{Le impostazioni che spengono le luci.} Lorenzo segnala un comportamento
+strano notato anche nel task precedente: per alleggerire il lavoro su un computer
+lento aveva impostato la qualità della preview su \textbf{Low}, e le luci puntiformi
+che piazzava non producevano ombre. Il motivo è che a qualità bassa l'engine
+disattiva automaticamente buona parte dell'illuminazione; da \textbf{Medium} in su la
+rimette. Il docente conferma: è la \textbf{scalabilità delle impostazioni grafiche}
+dell'engine durante la preview, un argomento che si vedrà più avanti. Per ora la
+consegna resta quella di non preoccuparsi delle prestazioni; ma quell'impostazione
+spegne luci e affini apposta, ``per farti lavorare sprecando meno energia'' quando
+stai facendo cose che le luci non le richiedono.
+
+\subsection{Valerio: l'ospedale, i divisori e il pavimento}
+
+\paragraph{La stanza.} Valerio è ``andato sull'horror'': un \textbf{ospedale}
+costruito con un pacchetto di asset ospedalieri,\footnote{Il nome del pacchetto è
+storpiato in due modi diversi (``Monster Hospital Asset'' e ``Hospital Overflow'') e
+non è ricostruibile con certezza.} lavorando molto sulle geometrie e ricavando
+qualche spazio implicito con i \textbf{divisori} ospedalieri. Lo screenshot proiettato
+è molto buio: dipende in parte dalla calibrazione della gamma dello schermo, ma
+l'ambiente resta ``estremamente buio''.
+
+\paragraph{Esplicito o implicito?} I divisori sono un caso utile per ripassare la
+distinzione del capitolo~\ref{gd17:sec:spazio}. La scrivania va bene; le tende e i
+divisori, per il docente, sono piuttosto uno spazio \textbf{esplicito}, ``perché sono
+proprio una cosa fisica che delimita lo spazio camminabile''.
+\begin{quote}
+Gli spazi espliciti sono quelli che hanno \textbf{cose fisiche} che ti impediscono di
+passare da uno spazio all'altro; quelli impliciti sono sottolineati dalla
+\textbf{disposizione di oggetti d'arredo}, come i tappeti. Questo è un po' a metà:
+si crea una delimitazione, c'è una sezione creata da questo più questo; tuttavia il
+fatto che è una cosa fisica, presente così, è molto esplicito.
+\end{quote}
+``Comunque, l'intenzione c'è.''
+
+\paragraph{Silent Hill 2.} L'ambiente ``fa molto \emph{Silent Hill}'', anzi
+\emph{Silent Hill 2}, precisa Valerio; le texture sono ``quasi identiche''. C'è perfino
+il mostro. Il docente apprezza il caos sulla scrivania, le macchie di sangue (che però
+``di solito è meglio metterle un po' stretchate'') e l'aria ``molto PlayStation 2''
+delle pareti squadrate, disadorne, senza scaffali: ``però funziona''. Apprezza anche un
+effetto non intenzionale: i \textbf{monitor} sono l'unica cosa che si vede nel buio.
+
+\paragraph{Il pavimento.} L'unico vero appunto: il pavimento è ``proprio una sola
+superficie piatta'', e distrae tantissimo. Si possono cercare delle piastrelle (forse
+ce ne sono perfino nello starter pack); se quelle trovate sono troppo chiare per
+l'atmosfera, si possono modificare i valori dentro i \textbf{materiali} per ridurne
+la luminosità. I materiali veri e propri si cominceranno a vedere ``se non sbaglio,
+la prossima lezione''. Chiude il giro di Valerio una battuta (``vedo che a te
+piacciono molto i giochi di Kirby. Era una battuta: potete ridere se volete'').
+
+\subsection{Alberto: la prigione fantasy e le luci piatte}
+
+\paragraph{La stanza.} Alberto si sposta sul \textbf{fantasy}: un dungeon, una
+prigione. La descrive per zone: a sinistra, dietro le colonne, la zona del
+\textbf{guardiano} (le chiavi appese al muro, uno sgabello, le armi); poi una seconda
+parte; e infine le due \textbf{celle}.
+
+\paragraph{Le luci.} ``Nota numero uno: lavoriamo un po' meglio sulle luci.''
+L'ambiente sembra illuminato ``da un faro puntato in fronte''. Il docente non è
+ancora severo sulla luce (ci saranno lezioni sul chiaroscuro e sulle tecniche di
+illuminazione), ma ricorda un principio già dato la volta precedente:
+\begin{quote}
+Vogliamo idealmente avere una \textbf{gamma che va dal bianco al nero}: highlight
+luminosi e scuri, proprio quasi neri. Qui invece è piatto, è tutto sul
+giallo-arancione. Questo vuol dire che hai usato \textbf{troppe luci, troppo
+potenti}: manca una definizione dello spazio, quasi non ci sono ombre.
+\end{quote}
+Bisogna lasciare ``qualche ombra definita, qualche zona in ombra'': fare un gioco di
+ombre e luci.
+
+\paragraph{Il vuoto al centro.} Il secondo appunto riguarda la disposizione. Alberto
+ha lasciato libero il centro della stanza, come si farebbe per far passare un
+giocatore. Ma in questi esercizi ``non stiamo facendo livelli, stiamo facendo ambienti
+per allenarci'':
+\begin{quote}
+Negli ambienti realistici questi spazi vuoti al centro non ci sono praticamente mai,
+a meno che non sia una sala da ballo, perché \textbf{ogni spazio libero viene
+occupato}. Pensa a come potresti occupare quegli spazi, evitando il caos ma creando
+qualcosa di interessante da vedere, \textbf{suddividendo gli spazi}.
+\end{quote}
+
+\subsection{Francesco: i tappeti e l'appartamento già pronto}
+
+\paragraph{La stanza.} Francesco ha usato i \textbf{tappeti} come riferimento
+principale, perché sono ``quelli che mi danno più l'idea di spazio implicito''. Ne è
+uscita una casetta con una cucina, un mezzo salone e un posto per dormire. Il docente
+conferma: gli spazi impliciti ci sono, la zona soggiorno e la zona letto sono
+nettamente divise in due parti; forse la \textbf{porta} si poteva spostare a filo del
+tappeto, per allineare le due delimitazioni.
+
+\paragraph{Si parte da zero.} Il problema è un altro: l'appartamento era un ambiente
+del pacchetto ``già creato'', e Francesco lo ha arredato. È esattamente ciò che il
+task vietava:
+\begin{quote}
+Io non voglio che prendete un ambiente e lo cambiate: dovete \textbf{crearlo da
+zero}, anche tutto quello che c'è intorno. Non voglio rivederla, questa cosa. Per
+questa volta va bene; se lo fai di nuovo, non va bene.
+\end{quote}
+La conseguenza è anche didattica: la \textbf{ripetizione delle finestre} sarebbe un
+bel pattern, ma faceva già parte della struttura dell'appartamento, quindi non
+dimostra di aver capito la lezione. Resta comunque ``una suddivisione degli spazi''
+e ``uno studio''.
+
+\subsection{Federica: il motel verde e bianco}
+
+\paragraph{La stanza.} Federica ha costruito una \textbf{camera di motel}. È partita da
+uno schema di colori \textbf{verde e bianco}, provando diverse combinazioni
+nell'editor (lenzuola, cuscini, tutto il resto) finché non le è piaciuta; poi ha
+aggiunto ``un tocco di \textbf{giallo}'', perché le sembrava ``un po' troppo uguale''.
+Gli spazi impliciti sono la zona vicino alla finestra, con il tavolino, e il
+\textbf{tappeto circolare} al centro. Quando il discorso scivola sul tetto (ci si
+potrà salire o no?), il docente si ferma da solo con lo stesso argomento usato per
+Alberto: ``non pensiamo in termini di giocatore''.
+
+\paragraph{Il giudizio.} ``Molta cura del colore, molta, molta attenzione al colore.
+Sono contento.'' Gli spazi impliciti sono pochi, ma dipende anche dal soggetto: ``le
+camere di motel sono un quadrato, non è che ci puoi ricavare molti spazi impliciti''.
+Il tappeto al centro, almeno, un ruolo lo ricopre. Belle le decorazioni (molte fatte
+con le geometrie) e bella la luce, più calda in un punto per distinguere le zone. Il
+docente chiede se Federica abbia esperienza di interior design: no, ma ``un certo
+studio estetico l'hai fatto''. Chiude con una battuta: sembra ``una grande esperta di
+come sono organizzati i motel'', perché ci ha preso quasi perfettamente; e i motel
+sono organizzati così perché sono pensati per essere ``il più economici possibile''.
+
+\subsection{Antonino: il bunker e il pavimento uguale alle pareti}
+
+\paragraph{La stanza.} Antonino ha costruito un ambiente ``1900'',\footnote{Così nella
+trascrizione; dal seguito si capisce che è un \textbf{bunker}, ma l'ambientazione
+precisa non è ricostruibile.} con una zona con il \textbf{tavolo} dedicata alla
+parete, una zona di \textbf{lavoro} con il banco e una zona laterale. Lui stesso
+ammette che gli spazi impliciti sono ``un po' accademici''.
+
+\paragraph{La luce.} Belle decorazioni; la luce però è ``un po' potente, un po'
+pesante'': soprattutto in ambienti come un bunker, una luce più rilassata e
+\textbf{soffusa} tende a funzionare meglio.
+
+\paragraph{Il pavimento, di nuovo.} Antonino ha usato lo stesso materiale verniciato
+per pareti, soffitto e pavimento. Se l'idea era il cemento, allora il pavimento
+andava fatto ``di cemento grigio''; ma la vernice sui pavimenti non si usa mai,
+``perché dopo trenta secondi è pieno di impronte di scarpe dappertutto''. Ne esce una
+regola generale.
+\begin{quote}
+Cercate di non usare quasi mai \textbf{lo stesso materiale delle pareti anche per i
+pavimenti}, a meno che non sia una caverna o proprio cose naturali. È una di quelle
+cose che sono percepite a livello istintivo: se una stanza ha pavimento e pareti
+dello stesso identico colore, e non è puro cemento in stile industriale, si ha subito
+una sensazione quasi di \textbf{falso}, di \textbf{artificioso}, di videogioco.
+\end{quote}
+
+\paragraph{Intento e geometria.} Come il motel, anche il bunker è una stanza
+``necessariamente squadrata al massimo'', che limita la creazione di spazi impliciti.
+Il tappeto è forse ciò che funziona meglio. Ma il docente individua un limite più
+sottile, e lo formula con una distinzione utile:
+\begin{quote}
+C'è una \textbf{disposizione di intento}, ma non c'è una \textbf{disposizione
+geometrica}. Se facessi lo stesso esercizio di prima, non riesco a tirare delle vere
+righe che mi delimitano qual è questo spazio.
+\end{quote}
+Le zone per mangiare e per lavorare esistono nelle intenzioni di chi ha costruito la
+stanza, ma chi la guarda non riesce a tracciarne i confini. Per il resto, ``bell'occhio
+per le decorazioni, arricchito ma non troppo pesante'': quel ``pizzico di caos'' di cui
+si era parlato.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+  gd20muro/.style={draw, thick},
+  gd20mob/.style={draw, fill=gray!30},
+  gd20zona/.style={draw=blue!70, dashed, thick, rounded corners=2pt}]
+  % --- sinistra: disposizione di intento
+  \begin{scope}
+    \draw[gd20muro] (0,0) rectangle (5,3.6);
+    \node[gd20mob, minimum width=1.1cm, minimum height=0.6cm] at (0.9,2.9) {};
+    \node[gd20mob, minimum width=0.4cm, minimum height=0.4cm] at (2.0,1.4) {};
+    \node[gd20mob, minimum width=1.2cm, minimum height=0.5cm] at (4.2,0.5) {};
+    \node[gd20mob, minimum width=0.5cm, minimum height=0.5cm] at (3.1,2.6) {};
+    \node[gd20mob, minimum width=0.7cm, minimum height=0.35cm] at (0.8,0.6) {};
+    \node[gd20mob, circle, minimum size=0.45cm] at (3.6,1.6) {};
+    \node[font=\scriptsize, align=center] at (2.5,-0.5)
+      {disposizione di \textbf{intento}:\\le zone esistono, ma non si tracciano};
+  \end{scope}
+  % --- destra: disposizione geometrica
+  \begin{scope}[xshift=6.4cm]
+    \draw[gd20muro] (0,0) rectangle (5,3.6);
+    \draw[fill=orange!15, draw=orange!60] (0.3,1.9) rectangle (2.3,3.3);
+    \node[gd20mob, minimum width=1.0cm, minimum height=0.55cm] at (1.3,2.6) {};
+    \draw[fill=green!12, draw=green!50!black] (2.8,0.3) rectangle (4.7,1.7);
+    \node[gd20mob, minimum width=1.2cm, minimum height=0.45cm] at (3.75,1.0) {};
+    \draw[fill=blue!8, draw=blue!40] (2.8,2.0) rectangle (4.7,3.3);
+    \node[gd20mob, minimum width=0.5cm, minimum height=0.5cm] at (3.75,2.65) {};
+    \draw[gd20zona] (0.2,1.8) rectangle (2.4,3.4);
+    \draw[gd20zona] (2.7,0.2) rectangle (4.8,1.8);
+    \draw[gd20zona] (2.7,1.9) rectangle (4.8,3.4);
+    \node[font=\scriptsize, align=center] at (2.5,-0.5)
+      {disposizione \textbf{geometrica}:\\tappeti, allineamenti, confini leggibili};
+  \end{scope}
+\end{tikzpicture}
+\caption{La distinzione fatta commentando la stanza di Antonino. A sinistra gli
+oggetti hanno una funzione (mangiare, lavorare), ma la loro posizione non disegna
+confini; a destra tappeti e allineamenti permettono di ``tirare delle vere righe''
+attorno a ogni zona. Schema ricostruito, non lo screenshot originale.}
+\label{gd20:fig:intento}
+\end{figure}
+
+\subsection{Francesca: il vicolo, i graffiti e la luce blu sul blu}
+
+\paragraph{La stanza.} Francesca ha usato ``un sacco di pack diversi''. Il suo
+ambiente è un \textbf{esterno}, un vicolo, costruito sul gioco fra i colori e sul
+contrasto fra due tinte di luce.\footnote{Nella trascrizione ``il contrasto tra Foxia e
+Scarra'': la prima è probabilmente il \emph{fucsia} (o rosa) delle luci; la seconda
+non è ricostruibile.} L'elemento più importante sono le \textbf{barriere}: sia nelle
+foto di riferimento sia nelle icone, c'è un richiamo costante all'\textbf{arancione con
+le strisce bianche}. I \textbf{graffiti} sono disposti ``in maniera logica'' per
+richiamare le luci: negli spazi illuminati di rosa graffiti rosa, in quelli
+illuminati di blu graffiti azzurri, e sotto, come sfondo, alcuni graffiti bianchi
+``per smezzare un po' il colore''. I modelli sono \textbf{scansioni}, quindi molto
+precisi.
+
+\paragraph{Gli spazi.} Due spazi impliciti: uno davanti alla porta, creato
+\textbf{circondando di spazzatura} un'area lasciata vuota; l'altro creato con il gioco
+di colore della luce e delimitato, per renderlo più palese, da alcuni piccoli
+\textbf{tombini}. Lo spazio esplicito è il quadrato all'inizio, chiuso da quattro
+barriere.
+
+\paragraph{Il giudizio.} Il docente ritrova ``tutte le problematiche di cui abbiamo
+parlato'' e chiede di concentrarsi sulle \textbf{stanze}, evitando esterni di questo
+tipo; ma per questa volta va bene. Apprezza il pizzico di caos (rifiuti, piante) e
+soprattutto la considerazione delle luci. Un suggerimento:
+\begin{quote}
+Se metti una \textbf{luce blu} su qualcosa di \textbf{blu}, potrebbe essere meglio
+fare un \textbf{contrasto}: ragionare magari al contrario, vedere che effetti vengono
+quando metti due colori uno di fianco all'altro, invece di seguire sempre lo stesso
+colore.
+\end{quote}
+
+\paragraph{Il pelo nell'uovo dei graffiti.} Il docente nota un dettaglio (non sa se
+voluto o già presente nell'asset): sopra un graffito qualcuno ha scritto
+``TOY''.\footnote{Nella trascrizione ``TOI'' e ``TUMA''. Nel gergo del
+\emph{writing}, \emph{toy} indica un writer principiante o incapace, e scriverlo sopra
+il pezzo di un altro è un insulto: è la ``questione di cultura'' a cui il docente
+accenna senza spiegarla.} ``Non stiamo a parlare di cosa significa: è una questione di
+cultura del mondo del writing.'' Poi aggiunge una critica ``personale'', da
+appassionato: quei graffiti sono \textbf{wild style}, pensati per pareti molto più
+larghe; le bombolette non permettono linee così sottili. Rimpiccioliti così, sono
+``troppo grossi per essere degli adesivi, ma troppo piccoli per essere dei veri
+graffiti'', e a chi conosce il writing fanno uno strano effetto. È una lezione di
+\textbf{scala}: anche un dettaglio corretto in sé stona se ha le proporzioni
+sbagliate rispetto alla realtà.
+
+\paragraph{Un consiglio.} Per chi ama questo tipo di luci: giocare a
+\emph{Saturnalia}, che ha un'illuminazione molto simile.\footnote{\emph{Saturnalia}
+(Santa Ragione, 2022), horror ambientato in un villaggio della Sardegna, noto per la
+sua illuminazione molto satura e notturna.}
+
+\subsection{Le conclusioni del giro}
+
+``Siete tutti molto, molto carichi. C'è un bel livello di qualità in questa classe:
+siete tutti a un livello già abbastanza alto.'' L'invito è a continuare a
+\textbf{guardare che cosa fanno gli altri}, per alzare il livello medio di tutta la
+classe. Prima di cominciare la lezione vera e propria, Lorenzo si scollega (``io
+purtroppo devo andare: recupero la lezione'').
+
+La tabella~\ref{gd20:tab:regole} raccoglie le regole emerse dal giro, che valgono
+come promemoria per tutti i task successivi.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Tema} & \textbf{Regola} \\
+\midrule
+Oggetti & Più \textbf{prop}, meno geometrie costruite a mano: si sta facendo un
+  ambiente finale, non un blockout \\
+Partenza & Si parte \textbf{da zero}: mai arredare un ambiente già pronto di un
+  pacchetto \\
+Soggetto & \textbf{Stanze}, interni; evitare gli esterni \\
+Giocatore & Non si pensa al giocatore: niente vuoto al centro ``per farlo
+  passare'', perché nella realtà ogni spazio libero viene occupato \\
+Luci & Gamma dal bianco al nero, con zone d'ombra; non troppe luci né troppo
+  potenti; negli ambienti chiusi e cupi, luce soffusa \\
+Colore della luce & Una luce colorata su un oggetto dello stesso colore spreca il
+  contrasto: provare l'accostamento opposto \\
+Pavimento & Mai una superficie piatta e uniforme; mai lo stesso materiale delle
+  pareti (salvo cemento industriale, caverne, ambienti naturali); niente vernice a
+  terra \\
+Spazi impliciti & Non basta l'intento: la disposizione deve essere
+  \textbf{geometrica}, con confini che si possano tracciare \\
+Scala & Ogni oggetto deve avere le proporzioni che avrebbe nella realtà (i
+  graffiti) \\
+Prestazioni & Per ora non sono un problema; le impostazioni di qualità basse
+  spengono le luci nella preview \\
+\bottomrule
+\end{tabular}
+\caption{Le regole emerse dalla revisione delle stanze.}
+\label{gd20:tab:regole}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{La realtà ridotta e tradotta: Assassin's Creed}
+\label{gd20:sec:realta}
+
+``Abbiamo detto la scorsa lezione che studiamo la \textbf{realtà}, non studiamo la
+\textbf{finzione}.'' Per ricollegarsi a quel principio (capitolo~\ref{gd17:sec:metodo}),
+il docente apre la parte teorica con tre confronti fra fotografie di luoghi reali e la
+loro versione in \emph{Assassin's Creed}. La scelta non è casuale: ``i primi Assassin's
+Creed si vantavano di ricreare le città in cui erano ambientati''. Che cosa cambia,
+allora, fra la città vera e quella del gioco?
+
+\subsection{Primo confronto: la strada}
+
+\paragraph{I muri in più.} La prima osservazione di uno studente: nell'immagine del
+gioco ci sono dei \textbf{muri} che nella realtà non ci sono. Perché? ``Per motivi di
+\textbf{gameplay}'': sono stati inseriti elementi dello scenario che nella realtà
+mancano o, se ci sono, sono più piccoli; altri sono stati ingranditi ``per creare un
+ambiente un pochino più interessante''.
+
+\paragraph{La vegetazione in meno.} Un'altra studentessa nota che c'è \textbf{pochissima
+vegetazione}. Il primo motivo è ancora di gameplay: facilitare l'accesso del giocatore a
+certe zone, evitare che gli alberi coprano la visuale. ``Assolutamente sì.'' Ma il
+docente sposta la domanda sull'\textbf{allestimento della scena}: che effetto produce
+questa riduzione? L'impressione è che il paese sia più fitto: c'è una forte
+concentrazione di \textbf{elementi geometrici} e di palazzi, molto più che nella
+fotografia reale. Ne esce un ambiente ``molto più spoglio, molto più
+\textbf{brutale}'', e la brutalità è rinforzata dal \textbf{post-processing}.
+
+\paragraph{I colori.} L'immagine del gioco è molto più \textbf{saturata}, con colori che
+tendono al ``\textbf{giallo pergamena}'', per far passare due idee insieme: ``siamo nel
+passato'' e ``siamo in un mondo di gente che ti cerca, ti bracca, di malvagi, di
+corrotti''.\footnote{Il docente non ricorda di quale città si tratti; uno studente
+propone una città che il docente scarta (``è troppo stretto'').}
+
+\begin{quote}
+Quello che sta succedendo è quello con cui ci alleniamo noi. È stata presa la
+\textbf{realtà} ed è stata \textbf{ridotta e trasformata} in base agli scopi di chi
+stava creando questo livello, questa ambientazione. Questo è un esercizio che dovremo
+fare ripetutamente nel corso della nostra carriera.
+\end{quote}
+
+\subsection{Secondo confronto: l'edificio con la guglia}
+
+\paragraph{Ridimensionato.} Un edificio reale e la sua versione nel gioco. Gli studenti
+notano che la facciata è cambiata e che l'edificio sembra \textbf{ridimensionato}. Il
+docente generalizza:
+\begin{quote}
+C'è una \textbf{riduzione degli spazi}. Questo è molto comune nei videogiochi: c'è un
+\textbf{allargamento degli spazi in cui ti puoi spostare} e una \textbf{riduzione
+degli spazi come dimensioni totali}. Fare un palazzo con le dimensioni reali di un
+palazzo vuol dire passare più tempo a camminare che a fare cose interessanti a livello
+di videogioco. Quindi gli spazi vengono \textbf{compressi}, finché non si riducono a
+qualcosa di meno noioso da attraversare.
+\end{quote}
+È la stessa osservazione fatta nel capitolo~\ref{gd17:cap:ordine}: in un videogioco
+gli spazi percorribili sono più larghi del vero; qui si aggiunge che l'insieme, invece,
+è più piccolo.
+
+\paragraph{Le concessioni al parkour.} Le riduzioni non sono fatte a caso. I
+cornicioni sono più \textbf{larghi}, per il parkour; la guglia, invece di finire a
+punta, ha un punto in cui appoggiare i piedi. ``Sono tutte concessioni che sono state
+fatte per tradurre la realtà nel nostro mondo di gioco.''
+
+\paragraph{Meno ingressi.} Uno studente fa notare un'altra differenza importante: il
+\textbf{numero di ingressi} è fortemente ridotto. Al posto delle arcate e delle
+finestre larghe, le finestre del piano superiore sono state tolte del tutto, e la
+guglia ha perso i finestroni da cui in teoria si potrebbe entrare.
+\begin{quote}
+Essendo un gioco stealth, in cui spesso ti devi infiltrare dentro certi ambienti, lo
+scopo è che lo devi fare \textbf{seguendo le regole di gameplay}, seguendo il piano
+che è stato definito da un level designer.
+\end{quote}
+
+\paragraph{La riduzione è inevitabile.} Il docente torna agli esercizi della classe:
+anche quando si parte da reference reali, non si può copiare esattamente tutto, perché
+si hanno a disposizione solo gli oggetti recuperabili online o forniti dalla scuola.
+``Una riduzione la dobbiamo fare.'' E questo non vale solo per le risorse limitate di
+uno studente: ``qualunque videogioco a cui lavorerete'' richiederà di ragionare su come
+\textbf{prendere spazi, ridurli, tradurli e implementarli}.
+
+\subsection{Terzo confronto: la piazza e la torre}
+
+\paragraph{Che cosa cambia.} Il terzo confronto è ``interessante''. Gli studenti notano
+che la \textbf{piazza} è più stretta, che ci sono \textbf{palme} che nella realtà non
+ci sono, che l'edificio principale è molto più \textbf{piccolo} e la torre più
+\textbf{alta}. Soprattutto, sopra l'ingresso principale c'è una specie di
+\textbf{balconcino} percorribile che nella realtà non esiste. ``Essendo un gioco in cui
+il giocatore si sposta molto sui tetti, i tetti sono spesso stati riadattati per essere
+qualcosa su cui si può camminare più facilmente.''
+
+\paragraph{La torre adattata.} Anche la torre reale, con la sua zona percorribile al
+centro coperta da un tettuccio, è stata replicata ma adattata: è molto più
+\textbf{larga}, e il tettuccio ora è \textbf{camminabile}; c'è perfino una porta
+(in cui poi non si entra), ma intanto ci sono più spazi camminabili, ``più
+interessanti per il giocatore''. Gli sviluppatori giocano anche sul fatto che la
+fotografia è moderna e il gioco è ambientato intorno al
+Trecento:\footnote{Il docente dice ``1300 tipo'', a memoria, e non nomina il capitolo
+della serie. Se si tratta del primo \emph{Assassin's Creed} (Ubisoft, 2007), come
+suggeriscono le palme e l'ambientazione mediorientale, il gioco è ambientato nel 1191,
+durante la Terza Crociata.}
+``fanno finta'' che la città avesse un aspetto diverso, con più torri e più palazzi fra
+cui saltare.
+
+\paragraph{Gli alberi e le palme.} Ma già da questa fotografia si vede che gli
+\textbf{alberi}, presenti qua e là nella città reale, sono stati tolti, e spesso
+sostituiti da \textbf{palme}. In parte per motivi pratici: per il sistema di
+arrampicata di \emph{Assassin's Creed} gli alberi ``sono molto antipatici''. In parte,
+secondo il docente, per motivi ``un po' stereotipizzanti'': ``Medio Oriente, ci
+dobbiamo mettere tutte palme, i giocatori si aspettano palme''. Non gli piace
+(``quando si danno in pasto certe cose agli stereotipi''), ma è l'unica spiegazione
+del perché nel gioco ci siano palme dappertutto mentre nei luoghi reali ci sono alberi
+``normali''.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+  gd20edif/.style={draw, thick, fill=gray!12},
+  gd20perc/.style={draw=red!70!black, very thick},
+  gd20fin/.style={draw, fill=blue!15, minimum width=0.28cm, minimum height=0.42cm,
+    inner sep=0pt}]
+  % realtà
+  \begin{scope}
+    \draw[gd20edif] (0,0) rectangle (4.4,2.6);
+    \draw[gd20edif] (3.2,2.6) -- (3.2,4.0) -- (3.55,4.9) -- (3.9,4.0) -- (3.9,2.6);
+    \foreach \x in {0.4,0.9,...,3.9} \node[gd20fin] at (\x,1.9) {};
+    \foreach \x in {0.4,1.15,1.9,2.65} \draw[fill=blue!15] (\x,0) -- (\x,0.9) arc
+      (180:0:0.28) -- (\x+0.56,0);
+    \node[gd20fin] at (3.55,3.5) {};
+    \draw[gd20perc] (-0.2,-0.05) -- (4.6,-0.05);
+    \node[font=\scriptsize, align=center] at (2.2,-0.6)
+      {realtà: grande, molte aperture,\\cornicioni sottili, guglia a punta};
+  \end{scope}
+  % gioco
+  \begin{scope}[xshift=6.3cm]
+    \draw[gd20edif] (0,0) rectangle (3.4,2.0);
+    \draw[gd20edif] (2.2,2.0) rectangle (3.2,3.7);
+    \draw[gd20perc] (2.05,3.7) -- (3.35,3.7);
+    \draw[gd20perc] (-0.25,2.0) -- (3.6,2.0);
+    \draw[gd20perc] (-0.2,1.05) -- (2.2,1.05);
+    \draw[fill=blue!15] (1.4,0) -- (1.4,0.7) arc (180:0:0.3) -- (2.0,0);
+    \draw[gd20perc] (-0.2,-0.05) -- (3.6,-0.05);
+    \node[font=\scriptsize, align=center] at (1.7,-0.6)
+      {gioco: più piccolo, un solo ingresso,\\sporgenze e tetti percorribili};
+  \end{scope}
+  \draw[-{Stealth[length=3mm]}, thick] (4.85,1.6) -- (5.85,1.6)
+    node[midway, above, font=\scriptsize] {riduzione};
+  \node[font=\scriptsize, text=red!70!black] at (8.2,4.3) {rosso: superfici percorribili};
+\end{tikzpicture}
+\caption{Lo schema delle trasformazioni osservate nei confronti con \emph{Assassin's
+Creed}: l'edificio si rimpicciolisce nel complesso ma le superfici percorribili (in
+rosso) si moltiplicano e si allargano; gli ingressi si riducono, perché il giocatore
+deve entrare dove ha deciso il level designer. Ricostruzione schematica, non le
+immagini della lezione.}
+\label{gd20:fig:ac}
+\end{figure}
+
+\paragraph{Approfondimento: la compressione dello spazio di gioco.} Totten, in \emph{An
+Architectural Approach to Level Design}, dedica molta attenzione alle \textbf{metriche}
+del personaggio (quanto è alto, quanto salta, quanto spazio occupa) come unità di misura
+dello spazio di gioco: le dimensioni di un ambiente si progettano a partire da ciò che
+l'avatar può fare, non dalle misure del mondo reale. È lo stesso ragionamento che
+spiega i cornicioni larghi e le guglie con l'appoggio per i piedi: in un gioco di
+parkour ogni superficie è misurata sulle capacità dell'assassino. Totten nota anche
+che lo spazio di gioco è percorso molto più velocemente dello spazio reale, e che per
+questo il \textbf{ritmo} (\emph{pacing}) di un livello va progettato alternando momenti
+intensi e momenti più calmi, un tema che tornerà alla fine di questo capitolo
+(sezione~\ref{gd20:sec:tensione}).
+
+% ---------------------------------------------------------------------
+\section{Che cos'è l'arricchimento}
+\label{gd20:sec:arricchimento}
+
+``La lezione di oggi è sull'\textbf{arricchimento}, \emph{enrichment}. E come sempre
+partiamo da una definizione.'' Con uno spoiler: ``non stiamo parlando di far sembrare
+un ambiente più ricco a livello economico''.
+
+\begin{definition}[Arricchimento]
+Si parla di \textbf{arricchimento} quando si arricchisce la \textbf{qualità} di
+qualcosa, il suo valore non solo economico ma generale: creare spazi che sono
+\textbf{belli da osservare}, manipolando gli spazi e gli oggetti all'interno di quegli
+spazi in modo da ottenere il risultato che si vuole.
+\end{definition}
+
+\paragraph{``Piacere'' in senso ampio.} Quando si parla di piacere di osservare, non lo
+si intende in senso stretto. ``Se stiamo facendo qualcosa di horror, è chiaro che non
+dobbiamo decorarlo in modo che sia accogliente, carino, confortevole.'' Che cosa sia
+``piacevole'' è \textbf{relativo al tipo di lavoro} che si sta facendo: un corridoio
+d'ospedale abbandonato è ``arricchito'' quando inquieta nel modo giusto.
+
+\paragraph{Gli elementi.} Come per l'ordine, il processo di arricchimento si può
+\textbf{scomporre} in una serie di elementi da considerare ``nella loro individualità
+e, ovviamente, poi all'interno dell'insieme''. La lezione li affronta in quest'ordine
+(figura~\ref{gd20:fig:mappa}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  gd20radice/.style={draw, rounded corners, fill=blue!15, font=\small\bfseries,
+    minimum width=2.6cm, minimum height=7mm},
+  gd20ramo/.style={draw, rounded corners, fill=blue!6, font=\small,
+    minimum width=2.4cm, minimum height=6mm, align=center},
+  gd20foglia/.style={draw, rounded corners, fill=green!8, font=\scriptsize,
+    text width=2.25cm, align=center, minimum height=8mm},
+  gd20freccia/.style={-{Stealth[length=2mm]}, thin}]
+  \node[gd20radice] (room) at (0,0) {Room design};
+  \node[gd20ramo] (ord) at (-4.2,-1.2) {Order\\(capitolo 17)};
+  \node[gd20ramo, fill=orange!20] (enr) at (0,-1.2) {\textbf{Enrichment}\\(questo
+    capitolo)};
+  \node[gd20ramo] (exp) at (4.2,-1.2) {Expression\\(prossimamente)};
+  \foreach \n in {ord,enr,exp} \draw[gd20freccia] (room) -- (\n);
+  \node[gd20foglia] (a) at (-5.6,-3.0) {\textbf{Approcciabilità}\\complessità
+    $\leftrightarrow$ leggibilità};
+  \node[gd20foglia] (c) at (-2.8,-3.0) {\textbf{Coerenza}\\forme, colori,
+    relazioni};
+  \node[gd20foglia] (m) at (0,-3.0) {\textbf{Mistero}\\ciò che manca};
+  \node[gd20foglia] (s) at (2.8,-3.0) {\textbf{Manipolazione}\\dello spazio};
+  \node[gd20foglia] (f) at (5.6,-3.0) {\textbf{Manipolazione}\\delle superfici};
+  \node[gd20foglia] (n) at (-1.4,-4.5) {\textbf{Novità}\\mai visto prima};
+  \node[gd20foglia] (t) at (1.4,-4.5) {\textbf{Tensione}\\azione e riposo};
+  \foreach \n in {a,c,m,s,f} \draw[gd20freccia] (enr.south) -- (\n.north);
+  \draw[gd20freccia] (enr.south) .. controls (-0.6,-2.2) and (-1.4,-3.6) .. (n.north);
+  \draw[gd20freccia] (enr.south) .. controls (0.6,-2.2) and (1.4,-3.6) .. (t.north);
+\end{tikzpicture}
+\caption{La mappa della lezione: il secondo macro fattore del room design e i suoi
+elementi, nell'ordine in cui sono trattati. Le slide originali non sono disponibili:
+la mappa ricostruisce la sequenza dalla registrazione.}
+\label{gd20:fig:mappa}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{L'approcciabilità: informazione e rumore}
+\label{gd20:sec:approcciabilita}
+
+\subsection{Approcciabile non vuol dire accogliente}
+
+``Numero uno, l'\textbf{approcciabilità}.'' Anche qui, il termine non va preso nel
+senso di ``quanto è confortevole un ambiente'', come quando si dice che una persona è
+molto approcciabile.
+\begin{definition}[Approcciabilità]
+L'\textbf{approcciabilità} di un ambiente è la sua capacità di \textbf{fornire
+informazioni a chi lo osserva}: quanto quell'ambiente si lascia ``avvicinare'' e
+leggere da chi lo guarda.
+\end{definition}
+Il tema si sovrappone al discorso di caos e ordine della lezione precedente: le stanze
+``incasinatissime'' in cui non si distingue niente, quelle super ordinate in cui si
+distingue tutto subito, e il gioco di bilanciare fra le due per ottenere qualcosa che
+sia ``super leggibile ma non super artificiale, non da sto guardando il catalogo
+dell'IKEA''.
+
+\subsection{Quattro persone che parlano insieme}
+
+Il punto chiave è che la comunicazione ``non è solo una questione di
+\textbf{quantità}, ma anche di \textbf{qualità}''. Il docente fa un esempio in aula:
+\begin{quote}
+Se io sto parlando con te, e improvvisamente anche lei si mette a parlare con te, e
+anche lui, e anche lui, stiamo in quattro che ti parliamo in contemporanea: non ti
+stiamo dando il quadruplo delle informazioni. Non ti stiamo dando \textbf{nessuna}
+informazione, perché informazioni messe tutte assieme senza possibilità di
+distinguerle sono \textbf{rumore}.
+\end{quote}
+Vale per il suono, ma vale anche per la vista: ``se non sei in grado di distinguere
+l'intenzione, i contenuti di certe informazioni, tutto quello che stai presentando è
+rumore''. È una lezione che devono imparare tutti i designer, anche grafici, e tutti
+gli artisti:
+\begin{quote}
+Più riempi qualcosa di informazioni, più riempi un'armatura di dettagli, più riempi
+uno spazio di quadri, suppellettili, soprammobili, poster, \textbf{meno quello spazio
+risulta leggibile}, meno risulta approcciabile.
+\end{quote}
+
+\subsection{Il grafico: leggibilità e complessità}
+
+``Questo grafico è il più importante: rappresenta l'ideale del bilanciamento che
+vogliamo ottenere.'' Mette in relazione due grandezze.
+\begin{itemize}
+  \item La \textbf{complessità} di uno spazio: quante informazioni trasmette. Una sala da
+        pranzo piena di soprammobili, oggetti, cibo sulla tavola, sedie con i loro
+        pattern è un'immagine ``molto densa, densa di dettagli, densa di informazioni,
+        densa di complessità''. All'estremo opposto, ``quattro cubi in croce'':
+        complessità zero, minimalismo totale.
+  \item La \textbf{leggibilità}: quanto si riesce a distinguere all'interno dello
+        scenario.
+\end{itemize}
+Il rapporto fra le due non è lineare (figura~\ref{gd20:fig:curva}).
+\begin{quote}
+Per aumentare la leggibilità dobbiamo necessariamente \textbf{aumentare la
+complessità}. Se una stanza è fatta solo di pareti bianche, mobili bianchi, sedie
+bianche, cartelli bianchi, non si distingue quasi niente. Ma oltre un certo punto
+abbiamo un \textbf{ritorno verso il basso}: più aggiungiamo elementi e informazioni,
+più la leggibilità diminuisce.
+\end{quote}
+Lo scopo è trovare il \textbf{punto di bilanciamento} fra la leggibilità dell'ambiente
+e la complessità delle cose inserite. ``In realtà ci siete già più o meno tutti, su
+questo livello, vedendo i lavori che avete fatto.''
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[-{Stealth[length=2.5mm]}] (0,0) -- (9.2,0) node[right, font=\small]
+    {complessità};
+  \draw[-{Stealth[length=2.5mm]}] (0,0) -- (0,4.6) node[above, font=\small]
+    {leggibilità};
+  \fill[green!12] (3.5,0) rectangle (5.6,4.2);
+  \draw[very thick, blue!70!black] (0.1,0.35) .. controls (2.2,1.2) and (3.2,3.9) ..
+    (4.5,3.9) .. controls (5.8,3.9) and (7.0,1.6) .. (8.9,0.5);
+  \draw[dashed] (4.5,0) -- (4.5,3.9);
+  \node[font=\scriptsize, align=center] at (4.55,4.4) {punto di bilanciamento};
+  \node[font=\scriptsize, align=center, anchor=north] at (1.1,-0.15)
+    {quattro cubi\\tutto bianco};
+  \node[font=\scriptsize, align=center, anchor=north] at (4.55,-0.15)
+    {stanza ricca\\ma ordinata};
+  \node[font=\scriptsize, align=center, anchor=north] at (8.1,-0.15)
+    {stazione, ``zuppa''\\libreria stracolma};
+  \node[font=\scriptsize, align=center, text=blue!70!black] at (1.9,2.6)
+    {più dettagli\\$\Rightarrow$ più si distingue};
+  \node[font=\scriptsize, align=center, text=blue!70!black] at (7.4,2.6)
+    {troppi dettagli\\$\Rightarrow$ rumore};
+\end{tikzpicture}
+\caption{Il ``grafico più importante'' della lezione, ricostruito: la leggibilità cresce
+con la complessità fino a un massimo, poi crolla perché le informazioni diventano
+rumore. La forma esatta della curva nelle slide non è nota; la zona verde indica il
+bilanciamento a cui puntare.}
+\label{gd20:fig:curva}
+\end{figure}
+
+\paragraph{Un gusto che si allena.} Come si trova quel punto? ``Avviene con
+l'esperienza.'' È il motivo per cui il docente fa lavorare tanto da \textbf{reference}:
+guardando il lavoro di fotografi, allestitori di set cinematografici, interior
+designer, ci si fa ``un'abitudine mentale di qual è un buon livello di complessità
+istintivo''.
+\begin{quote}
+Sono cose che è difficile tradurre in numeri. È una di quelle cose che \textbf{lo
+capisco quando lo vedo}. Questo è un settore in cui bisogna saper sviluppare anche un
+buon gusto personale, buone capacità personali ed esperienza per poter ottenere questo
+tipo di bilanciamenti.
+\end{quote}
+Il docente non ci passa troppo tempo: la classe ha già un buon istinto, o comunque
+lavora bene da reference, ``e questo già vi aiuta parecchio''.
+
+\paragraph{Approfondimento: la curva di Berlyne e la matrice dei Kaplan.} Il grafico
+della lezione ha una lunga storia in psicologia. Lo psicologo Daniel Berlyne, negli
+anni Settanta, descrisse il gradimento di uno stimolo in funzione della sua complessità
+con una curva a \textbf{U rovesciata}: stimoli troppo semplici annoiano, stimoli troppo
+complessi confondono, il massimo sta nel mezzo. Negli anni Ottanta Rachel e Stephen
+Kaplan, studiando che cosa rende piacevole un paesaggio, proposero una
+\textbf{matrice delle preferenze} con quattro fattori: \emph{coherence} e
+\emph{legibility}, che aiutano a \textbf{capire} lo spazio, e \emph{complexity} e
+\emph{mystery}, che invitano a \textbf{esplorarlo}. Sono, quasi parola per parola, i
+primi elementi dell'arricchimento di questa lezione: complessità, leggibilità,
+coerenza, mistero. Il bilanciamento che il docente chiede è, in fondo, quello fra il
+bisogno di capire e il bisogno di esplorare.
+
+\subsection{Gli esempi ad alta complessità}
+
+\paragraph{La libreria con l'uscita nascosta.} Il primo esempio è una stanza
+interamente rivestita di scaffali stracolmi. Domanda: dov'è l'uscita? Uno studente la
+trova (``dietro al mobile''), ma il punto è proprio quanto sia difficile vederla:
+``vedete com'è nascosta, vedete com'è difficile capirlo''. C'è un paradosso: la lettura
+dell'ambiente è \textbf{favorita dagli scaffali} stessi, che danno una struttura, mentre
+i \textbf{contenuti} degli scaffali la rendono più difficile. ``Se una persona vi porta
+in soggiorno e vedete una stanza fatta così, o è un serial killer o è veramente una
+persona che adora i videogiochi e la follia.''
+
+\paragraph{Lo sguardo senza riposo.} Il secondo esempio è un ambiente ancora più denso,
+e qui il docente passa un po' alla \textbf{teoria dell'arte}:
+\begin{quote}
+In questa immagine e nella precedente non abbiamo un \textbf{punto in cui far riposare
+l'occhio}. La densità di dettagli, una complessità così alta, fa sì che non ci sia un
+\textbf{centro di attenzione} in cui l'occhio va a posarsi.
+\end{quote}
+Non è un'immagine generata con l'intelligenza artificiale (``la usiamo da anni e
+anni''): è un luogo vero, di quelli che si trovano in qualunque grande stazione,
+``in mezzo ai binari''. Siccome tutto ha lo stesso livello di importanza e la stessa
+complessità, nulla attira l'attenzione: è ``un \textbf{non luogo}'', ``un po'
+\textbf{liminale}'', con la stessa sensazione delle \emph{backrooms}. ``Manca un centro
+di qualcosa.'' L'unica cosa che attira lo sguardo è un treno in alto a destra, che però
+``non fa parte del luogo stesso: è una cosa estranea che si è posizionata lì''. È un
+secondo strumento di analisi: chiedersi \textbf{che cosa attira lo sguardo}, su che cosa
+si concentra chi guarda i nostri ambienti.
+
+\subsection{La complessità domata: il barocco}
+
+La complessità non va però evitata a ogni costo. ``Esistono interi movimenti artistici
+che hanno fatto del \textbf{dare ordine alla complessità} il loro motivo di esistere.''
+Il \textbf{barocco} è interamente basato sui dettagli, sull'arricchimento sfarzoso
+degli ambienti. La chiesa barocca mostrata a lezione è complessa, ma anche molto
+ordinata, e quindi molto leggibile: si ritrovano tutti gli strumenti visti
+nel capitolo~\ref{gd17:cap:ordine}.
+\begin{itemize}
+  \item \textbf{Spazi impliciti} creati dalle volte, che ritagliano spazi interni
+        dentro la chiesa.
+  \item \textbf{Spazi espliciti}: le camminate in alto, le colonnate.
+  \item \textbf{Ripetizione}: le colonne come pattern, e un pattern anche delle
+        decorazioni.
+\end{itemize}
+\begin{quote}
+Noi possiamo usare la complessità; possiamo usare \textbf{l'ordine per domare la
+complessità} e renderla più leggibile.
+\end{quote}
+Nell'esempio della stazione, invece, non c'è leggibilità perché la complessità non
+segue nessun ordine: ``pattern ci sono? In realtà no, perché ogni curva ha una curva
+diversa. Questa, a mio parere, è una \textbf{zuppa}: tutte cose che si mischiano
+insieme''. La chiesa, al contrario, ``essendo un edificio, tra virgolette, pubblico'',
+ci teneva che chi entrava sapesse leggere subito tutto ciò che lo circondava.
+
+\subsection{La complessità come cornice: la camera di Howl}
+
+\paragraph{Lo Studio Ghibli.} ``Chi conosce questo film?'' È \emph{Il castello errante
+di Howl}, dello \textbf{Studio Ghibli}, lo studio del regista di animazione
+\textbf{Hayao Miyazaki}.\footnote{Nella trascrizione ``Il castello errante di Aul'',
+``Costell'Errrante di Aula'' e ``Ayao Miyazaki''. Il film (\emph{Hauru no
+ugoku shiro}) è del 2004. Il docente accenna anche, scherzando, alla pronuncia
+giapponese del nome dello studio, senza ``fare menate su furigana e katakana''.} Una
+delle ragioni della sua fama è il livello di qualità ``allucinante'' di animazioni e
+sfondi: quantità di dettagli, piccoli movimenti, personaggi nello scenario che nessun
+altro osava replicare (``lavoravano come dei dannati'').
+
+\paragraph{La scena.} Howl, il protagonista ``tra virgolette'', è a letto malato,
+assistito da una signora anziana (``non facciamo spoiler''). La stanza è piena zeppa
+di dettagli: oggetti, giocattoli, decorazioni. Un altissimo livello di complessità, e
+il docente la mostra proprio perché dimostra che la complessità ``non vuol dire
+necessariamente una cosa negativa'': non l'hanno fatta così perché non sapevano che si
+cerca di mantenere l'ordine; ``è stata fatta apposta''.
+
+\paragraph{Che cosa attira l'attenzione?} Una studentessa risponde il letto, ``perché
+è piatto''. Esattamente: c'è un \textbf{punto focale}, il malato, che ``stiamo
+spiando'', e tutto il resto fa da sfondo. L'alta complessità è un \textbf{rumore
+visivo} che rende difficile soffermarsi sui singoli oggetti, ed è usato
+\textbf{intenzionalmente}. Si guardino il letto, la maglia di Howl, i vestiti della
+signora: sono abiti \textbf{semplici}, \textbf{piatti}, senza dettagli. Il letto è
+``letteralmente una macchia di marrone e marrone scuro''.
+\begin{quote}
+Stanno creando quello che abbiamo visto la scorsa lezione: il \textbf{contrasto fra
+zone ad alta complessità e zone a bassa complessità}. Il contrasto attira l'attenzione.
+In un ambiente estremamente complesso, \textbf{qualcosa di piatto e semplice focalizza
+lo sguardo su di sé}.
+\end{quote}
+C'è perfino un dettaglio di regia: perché Howl, malato, ha la coperta sulla pancia
+invece che fino alle spalle? ``Perché così si vede la sua maglia'', che fa contrasto non
+solo con lo scenario, ma anche con la coperta e con il guanciale.
+
+\paragraph{Un capolavoro (di sforzo).} ``Questa immagine è un capolavoro.'' Anche di
+fatica: solo per disegnare quel fondale ci saranno volute settimane, se non mesi, per
+una scena che è soltanto un dialogo. Il consiglio è di vedere il film; l'avvertenza è
+che fare bene questo tipo di lavoro ``richiede un'enorme esperienza, è una cosa che
+viene con l'età'', ma ci si può allenare con gli esercizi del corso.
+
+\subsection{La complessità che guida: Bloodborne}
+
+\paragraph{I Chalice Dungeons.} ``Chi conosce questo gioco?'' È \emph{Bloodborne}, e
+più precisamente uno dei \textbf{Chalice Dungeons},\footnote{Nella trascrizione
+``Dungeon the Caliphate'' e ``Dungeon da Calice''.} scelti dal docente apposta perché
+sono \textbf{generati proceduralmente}: non sono ambienti studiati come la città di
+Yharnam. Il gioco è palesemente ispirato al \textbf{gotico} e ``va tantissimo su
+dettagli, incisioni, guglie, punte''.
+
+\paragraph{La lettura.} È un ambiente leggibile, anche se da quella prospettiva un po'
+meno. Dove si può camminare? Uno studente indica i corridoi fra le scale e il corridoio
+in fondo: ``giustissimo''. Ma la domanda vera è \emph{perché} si indicano proprio quelli.
+\begin{quote}
+Abbiamo un \textbf{alto livello di complessità} nei punti in cui guardare ma non
+toccare, con le decorazioni dei lampadari e degli ambienti; un \textbf{basso livello di
+complessità} nei punti in cui puoi camminare. Nei posti in cui non puoi camminare, che
+devi osservare, ci sono molti più dettagli. C'è un contrasto che serve a indicarti a
+livello istintivo subito \textbf{dove puoi camminare}.
+\end{quote}
+Un altro contrasto notevole è la \textbf{luce}: ci sono cose illuminate e cose non
+illuminate, ``e la scelta è intenzionale''.
+
+\paragraph{Il cimitero.} Un'altra immagine, sempre di un gioco: un cimitero. Che cosa
+c'è di altamente complesso? Le \textbf{tombe}, risponde uno studente, e il docente lo
+ferma quando comincia a cercare significati (``non cerchiamo i significati, descrivimi
+solo cosa c'è''): tantissime tombe disposte nello spazio, piante, vegetazione,
+\textbf{nelle zone non raggiungibili}, a fare da barriera. Lo spazio centrale non è
+vuoto (c'è una fontanella spaccata), e anche le grandi \textbf{lastre di pietra} del
+pavimento hanno una loro complessità visiva; ma è molto minore di quella delle tombe.
+La parte calpestabile ha ``un bel livello di complessità, ma è \textbf{piatta}'':
+tutte le lastre sono più o meno piatte, e questo segnala chiaramente che lì si
+cammina.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % fasce non raggiungibili, dense
+  \foreach \yy in {0,3.0} {
+    \fill[gray!25] (0,\yy) rectangle (10,\yy+1.0);
+    \foreach \x in {0.25,0.75,...,9.75} {
+      \draw[fill=gray!55] (\x-0.13,\yy+0.15) rectangle (\x+0.13,\yy+0.55);
+      \draw[fill=gray!55] (\x,\yy+0.55) circle (0.13);
+      \draw[green!45!black] (\x+0.18,\yy+0.15) -- (\x+0.24,\yy+0.75);
+      \draw[green!45!black] (\x+0.22,\yy+0.15) -- (\x+0.12,\yy+0.65);
+    }
+  }
+  % percorso piatto
+  \fill[brown!10] (0,1.0) rectangle (10,3.0);
+  \foreach \x in {0,1.25,...,8.75} \draw[brown!50] (\x,1.0) rectangle (\x+1.25,2.0);
+  \foreach \x in {0.6,1.85,...,9.35} \draw[brown!50] (\x,2.0) rectangle (\x+1.25,3.0);
+  \draw[-{Stealth[length=3mm]}, very thick, red!70!black] (0.3,2.0) -- (9.7,2.0);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (5,2.0)
+    {bassa complessità, superficie piatta: \textbf{qui si cammina}};
+  \node[font=\scriptsize, anchor=west] at (10.1,0.5) {alta complessità:};
+  \node[font=\scriptsize, anchor=west] at (10.1,0.15) {da guardare};
+  \node[font=\scriptsize, anchor=west] at (10.1,3.5) {alta complessità:};
+  \node[font=\scriptsize, anchor=west] at (10.1,3.15) {da guardare};
+\end{tikzpicture}
+\caption{Il principio di \emph{Bloodborne} e del cimitero, ridotto a schema: le zone
+irraggiungibili concentrano i dettagli (tombe, piante, decorazioni), quella percorribile
+è più semplice e piatta. Il contrasto di complessità indica d'istinto il percorso.}
+\label{gd20:fig:percorso}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{L'altro capo dello spettro: la leggibilità}
+\label{gd20:sec:leggibilita}
+
+\subsection{Il castello}
+
+``Sul lato opposto dello spettro di cui stiamo parlando c'è la
+\textbf{leggibilità}.'' L'esempio è un famoso castello italiano, di cui il docente non
+ricorda il nome. È incredibilmente facile capire che cosa si sta guardando, perché il
+castello è ridotto alle sue \textbf{forme geometriche più semplici}, con il minimo di
+complessità possibile:
+\begin{quote}
+Questo è un castello. È letteralmente l'\textbf{ideale platonico di un castello}: ha
+le mura, ha le torri, ha i mattoni. Non c'è nient'altro.
+\end{quote}
+È una di quelle fortezze ``imprendibili'', super difensive, e quindi
+\textbf{funzionale}. Ma è ``un po' sciapo di sale'': un capolavoro architettonico, certo,
+ma tolto lo stupore iniziale è ``un po' piatto da vedere''. ``Se vi piace
+particolarmente il minimalismo, chi sono io per giudicare?'' L'importante è il discorso
+della leggibilità: ``lo spazio dell'interpretazione, la difficoltà della lettura
+visiva, è ridotta quasi a zero''.
+
+\subsection{Le case bianche}
+
+La seconda immagine mostra delle costruzioni bianche, tondeggianti, attaccate l'una
+all'altra. Qual è la loro funzione? Sono \textbf{case}, risponde uno studente. Che cosa
+glielo fa pensare? I \textbf{muri} e i \textbf{tetti}. ``Mura e tetti uguale casa'':
+l'idea di casa è ridotta ``quasi al suo limite''; non ci sono neanche finestre, salvo
+una finestrella. Probabilmente case di mare: ``più vai a sud, più le pareti sono
+bianche, perché servono a dissipare il calore invece di trattenerlo'', come in Sicilia,
+in Sardegna e un po' in tutto il sud e nelle isole, ``per evitare che d'estate
+diventino degli altoforni''.
+
+Il punto interessante è che \textbf{non} sono le classiche case con il comignolo e la
+porticina:
+\begin{quote}
+Sono particolari, tonde, quasi dalle forme organiche, ma sono \textbf{istantaneamente
+riconoscibili come case}, anche se non sono case che abbiamo mai visto. Perché si
+rifanno a delle forme di leggibilità chiarissima, la presenza del tetto, la presenza
+delle mura, che sapremmo leggere indipendentemente dalla forma.
+\end{quote}
+Altissima leggibilità: anche alla domanda ``dove si entra?'' la risposta è immediata,
+dalla porta, ``non c'è niente che mi distrae''. Solo due piante, ``per dare colore,
+variare un po' l'ambiente''.
+
+\subsection{L'avamposto fra le rocce}
+
+\paragraph{Rocce e piante.} ``Ricordiamoci sempre il discorso del contrasto: è uno
+strumento molto utile per analizzare gli ambienti e iniziare a progettarli.''
+Nell'immagine c'è solo roccia e vegetazione (più un cartello e una rete per fermare la
+caduta dei sassi), e in mezzo le rovine di una costruzione, ``chiamiamolo
+\textbf{avamposto}, perché castello forse è esagerato''.
+
+\paragraph{Il contrasto di texture.} Lo si nota, dice uno studente, perché ha una
+\textbf{texture diversa} dalla montagna. Il docente sviluppa:
+\begin{quote}
+La montagna ha \textbf{forme organiche}, rocce piegate nel corso di milioni di anni.
+Quando invece vediamo \textbf{forme squadrate, rigide}, e le texture regolari dei
+sassi usati come mattoni, distinguiamo immediatamente qualcosa, anche se ha gli
+\textbf{stessi identici colori} della roccia che lo circonda: è stato fatto con le
+rocce del posto, come quasi tutte le costruzioni antiche.
+\end{quote}
+
+\paragraph{I pattern.} Quali pattern si notano? I \textbf{tre archi}, ripetuti; la
+porticina d'ingresso, che riprende la forma; una specie di finestra in alto, che per il
+docente è più probabilmente un piccolo \textbf{campanile} (o un piano crollato); il
+\textbf{rettangolo} della porta che si ripete. E qui arriva un'osservazione importante:
+queste ripetizioni \textbf{non sempre sono intenzionali}. Perché si ripetono le arcate?
+``Perché sono il modo più strutturalmente solido'' per costruire il ponte che fa da
+balconata.
+\begin{quote}
+Queste scelte architettoniche sono dettate dalla \textbf{praticità}, ma creano un
+\textbf{linguaggio visivo}. La praticità ci porta a creare \textbf{coerenza
+stilistica}.
+\end{quote}
+È il ponte verso l'elemento successivo.
+
+% ---------------------------------------------------------------------
+\section{La coerenza}
+\label{gd20:sec:coerenza}
+
+\begin{definition}[Coerenza]
+La \textbf{coerenza} è la \textbf{connessione logica} fra \textbf{forme},
+\textbf{colori} e \textbf{relazioni dello spazio}.
+\end{definition}
+``Questa è un'altra di quelle cose che forse sono complesse da definire, ma è una di
+quelle cose che noti quando la vedi.'' Il docente la fa trovare in quattro immagini.
+
+\subsection{L'avamposto: il blu e il marrone}
+
+Che cosa rende coerente l'ambiente dell'avamposto? I colori ``si sposano bene fra di
+loro''. Quali, e come? Il \textbf{blu} e il \textbf{marrone}, un po'
+\textbf{desaturati}: una combinazione che tende a funzionare, ``come sa chiunque
+indossi una cintura sui jeans''. Un abbinamento di colori che funziona è un
+abbinamento \textbf{coerente}; ``se quella parete fosse stata rosso fuoco, sarebbe
+stata un po' un pugno in un occhio''. Questo tipo di coerenza conta in ogni lavoro di
+arredamento, in quelli artistici e, ammette ridendo il docente, anche nel vestirsi
+(``non prendete suggerimenti da me su come ci si veste, ma se volete imparare, questo
+tipo di coerenza è molto importante'').
+
+\subsection{Il monolocale con le tende: la coerenza degli spazi}
+
+La coerenza non riguarda solo i colori, ma anche gli \textbf{spazi}, e qui tornano
+spazi espliciti e impliciti. ``Qualcun altro: non voglio che parli sempre la stessa
+gente.'' Nell'immagine, una grande stanza con, sul fondo, una zona separata da
+\textbf{tende}: è la camera da letto. Che rapporto ha con l'area davanti? Hanno più o
+meno la \textbf{stessa dimensione}.
+\begin{quote}
+In un posto che è una specie di monolocale gigantesco, se hai ospiti magari non vuoi
+far vedere la tua camera da letto: chiudi le tende, crei uno spazio
+\textbf{esplicito}. Ma è stata fatta la scelta non solo di dare le stesse dimensioni
+alle due aree, creando una \textbf{coerenza spaziale}, ma di \textbf{allinearle}
+perfettamente lungo la stessa linea, in modo che tutte e due facciano parte di una
+\textbf{macroarea}.
+\end{quote}
+Ed ecco una delle frasi più utili della lezione:
+\begin{quote}
+Questo tipo di coerenza è una differenza grossa tra ambienti fatti da
+\textbf{professionisti} e ambienti fatti da \textbf{studenti}. Gli ambienti dei
+professionisti hanno molto più ragionamento su dove posizionare le cose; gli studenti
+hanno la tendenza a mettere le cose un po' a caso. Ma se vi date un \textbf{piano}, una
+\textbf{struttura}, superate immediatamente questo tipo di problematica.
+\end{quote}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[thick] (0,0) rectangle (9,4.4);
+  % asse di allineamento
+  \draw[densely dashed, gray] (-0.3,2.2) -- (9.3,2.2);
+  \node[font=\scriptsize, gray, anchor=west] at (9.35,2.2) {asse comune};
+  % zona giorno
+  \draw[fill=orange!12, draw=orange!60] (0.6,0.6) rectangle (4.1,3.8);
+  \node[font=\scriptsize] at (2.35,3.5) {zona giorno};
+  \node[draw, fill=gray!30, minimum width=1.6cm, minimum height=0.5cm] at (2.35,1.4) {};
+  \node[draw, fill=gray!30, minimum width=0.9cm, minimum height=0.9cm] at (2.35,2.5) {};
+  % tende
+  \draw[very thick, purple!70, decorate] (4.9,0.4) -- (4.9,4.0);
+  \foreach \y in {0.5,0.8,...,3.9} \draw[purple!70] (4.9,\y) arc (90:270:0.08);
+  \node[font=\scriptsize, purple!70!black, rotate=90] at (5.15,2.2) {tende (esplicito)};
+  % zona notte
+  \draw[fill=blue!8, draw=blue!50] (5.4,0.6) rectangle (8.9,3.8);
+  \node[font=\scriptsize] at (7.15,3.5) {zona notte};
+  \node[draw, fill=gray!30, minimum width=1.6cm, minimum height=1.9cm] at (7.15,2.0) {};
+  % dimensioni uguali
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}] (0.6,0.25) -- (4.1,0.25)
+    node[midway, below, font=\scriptsize] {$L$};
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}] (5.4,0.25) -- (8.9,0.25)
+    node[midway, below, font=\scriptsize] {$L$};
+\end{tikzpicture}
+\caption{La coerenza spaziale del monolocale con le tende, in pianta: due aree della
+stessa dimensione, allineate sullo stesso asse, che insieme formano una macroarea; la
+tenda le separa senza rompere la struttura. Schema ricostruito dalla descrizione.}
+\label{gd20:fig:monolocale}
+\end{figure}
+
+\subsection{Il millennial minimal: quando la coerenza è troppa}
+
+\paragraph{I colori.} Terza immagine. Gli studenti elencano: piccoli accenti di
+\textbf{oro} e \textbf{giallo}; un sacco di \textbf{bianco}, \textbf{nero} e
+\textbf{grigio}; il \textbf{legno}. ``Qual è il colore più saturo di tutti?'' Il
+docente scherza che si tratta del catalogo di un mobilificio, poi formula una regola:
+\begin{quote}
+Una cosa di cui potete essere sempre certi è che \textbf{il bianco e il nero insieme
+stanno bene}. Il minimalismo da IKEA contemporaneo si basa su questa cosa: il
+cosiddetto \textbf{millennial minimal}. Tutti i mobili sono neri, bianchi o grigi; o
+beige, se proprio vogliamo esagerare. Un po' triste, però il vantaggio è che
+\textbf{funziona sempre}, si inserisce ovunque e piace un po' a tutti. Va bene a tutti,
+ma non c'è nessuno che lo adora.
+\end{quote}
+``Millennial'', perché è diventato molto popolare negli anni Dieci.
+
+\paragraph{I pattern.} Si ripetono dei \textbf{triangoli}, ``tra virgolette
+pixelati'', sul pavimento e sui cuscini, con gli stessi colori delle pareti e del
+mobilio, più degli accenti di giallo e marrone che stanno ``più o meno nella stessa
+zona della ruota dei colori'' e quindi si trovano bene fra loro.
+
+\paragraph{Troppo coerente.} Ma è ``forse un po' troppo coerente'':
+\begin{quote}
+Se si esagera nel fare tutto nella stessa maniera, con le stesse strutture, con gli
+stessi simboli, l'ambiente sembra \textbf{artificiale}. Questo è chiaramente un
+ambiente fatto per una fotografia, non un ambiente in cui qualcuno ci vive. Anche qua
+il vostro obiettivo è cercare il \textbf{bilanciamento}, non per forza il risultato più
+alto possibile.
+\end{quote}
+
+\paragraph{Il tavolino saturo.} Uno studente fa un'osservazione che il docente trova
+``molto bella'': il \textbf{tavolino}, molto più saturo di tutto il resto, è spostato
+tutto a destra, e a sinistra non c'è nessun richiamo di quel colore, nemmeno un
+oggetto piccolo; in un ambiente così coerente sembra ``un pugno in un occhio''. È vero:
+il contrasto di saturazione lo fa spiccare tantissimo, con un effetto quasi da
+fotoritocco. Forse è intenzionale (si sta vendendo il tavolino come pezzo di design, e
+lo si vuole far notare per primo); ma \textbf{sbilancia la composizione}, perché il
+tavolino e le gambe della sedia non hanno un corrispondente a sinistra che sposti il
+peso visivo. Il docente ammette che trovare immagini perfette per ogni esempio è
+``abbastanza impossibile'' e che ci si arrangia; ma è contento che la classe abbia
+l'occhio per notare queste cose: ``è un ottimo segno''.
+
+\subsection{La sala bianca, scura e oro}
+
+\paragraph{La coerenza.} L'ultima immagine è ``già più complessa''. I pattern sono
+molti: \textbf{forme geometriche} che si ripetono sulle finestre, sui vetri, sul
+pavimento, sul soffitto; linee più sinuose nel corrimano della scala. I colori:
+\textbf{bianco}, un marrone scurissimo (``non è perfettamente nero''), e un sacco di
+\textbf{oro}, usato per dare all'occhio ``qualcos'altro su cui cadere''. La coerenza
+stilistica nasce dalla ripetizione di certi elementi, ma soprattutto di certi colori.
+
+\paragraph{Il contrasto bilanciato.} Al centro, un tavolino con le gambe curve e
+soprattutto un'\textbf{opera d'arte dalle forme organiche}, in contrasto con il resto
+perfettamente geometrico. Ma la stanza non è totalmente geometrica: ci sono altri due
+elementi, che nessuno aveva nominato, il \textbf{lampadario} e i \textbf{cuscini delle
+sedie}, entrambi tondeggianti. Creano un certo livello di contrasto, ``per evitare la
+monotonia della ripetizione sempre identica''; ma è un contrasto \textbf{bilanciato},
+coerente al suo interno.
+\begin{itemize}
+  \item Il lampadario è al \textbf{centro} della stanza, quindi è disposto
+        simmetricamente; e avendo più luci, ``fa simmetria con se stesso''.
+  \item Le \textbf{sedie}, anche senza vedere la stanza intera, si capisce che sono
+        disposte ai due lati e \textbf{si bilanciano} fra loro.
+\end{itemize}
+Questi elementi spezzano la ripetizione geometrica totale e impediscono che ci si
+concentri unicamente sulla forma al centro, ``in modo che non faccia da pugno in un
+occhio''. Bilanciano sia fra loro sia la figura centrale.
+
+``Tutte queste cose si costruiscono col tempo; però, a vedere i vostri lavori, siamo
+già a un buon punto.''
+
+\paragraph{Approfondimento: coerenza e regole interne.} La coerenza della lezione è la
+versione ``in grande'' della regola delle regole interne del
+capitolo~\ref{gd17:sec:ricorrenza}: darsi un numero limitato di decisioni (uno schema
+di colori, una forma dominante, un materiale che ritorna) e rispettarle ovunque. Le
+regole che Lorenzo aveva scritto nella sua consegna (``fondo acromatico, due colori
+cardine, un solo colore d'accento'') sono esattamente questo. L'esempio del
+millennial minimal aggiunge il rovescio della medaglia: una coerenza assoluta, senza
+nessuna eccezione, produce l'effetto ``catalogo'', ed è per questo che servono i piccoli
+contrasti bilanciati della sala bianca e oro, o il ``pizzico di caos'' di cui il docente
+parla fin dalle prime lezioni.
+
+% ---------------------------------------------------------------------
+\section{La pausa: il contrasto delle luci}
+\label{gd20:sec:pausa}
+
+Calcolati i tempi, il docente anticipa la pausa, ``così facciamo tutto insieme'', e
+intanto compila le presenze (risultano assenti alcuni studenti, e Lorenzo, collegatosi
+solo per la revisione, viene segnato come assente).\footnote{I cognomi degli assenti
+sono storpiati e non ricostruibili con certezza. Il parlato della pausa è in gran parte
+rovinato da artefatti del riconoscimento vocale, omessi.}
+
+Durante la pausa una studentessa gli chiede aiuto: non riesce a creare
+\textbf{contrasti} con le luci. Il docente le dà tre risposte.
+\begin{enumerate}
+  \item \textbf{L'esposizione automatica.} C'è un'impostazione di Unreal per cui la
+        telecamera che si sta usando \textbf{aumenta automaticamente l'esposizione}
+        quando trova ambienti troppo bui, e la riduce in quelli troppo luminosi. ``Se tu
+        vuoi fare la stanza buia, arriva automaticamente e ti aggiusta tutto per
+        renderlo più luminoso.'' Come modificarla si vedrà nella lezione sul
+        \textbf{post-processing} (era già emersa nel capitolo~\ref{gd17:cap:ordine}).
+  \item \textbf{L'allenamento.} In parte è questione di pratica. Il suggerimento è di
+        cercare i \textbf{tutorial dei lighting artist}, la gente ``iper specializzata''
+        che mostra come fa il proprio lavoro; e dato che si usa Unreal, ``tutto il
+        settore'' produce materiale su questo engine.
+  \item \textbf{Il tempo.} Il docente non è ``esageratamente rigido'' con le luci perché
+        è presto: ci saranno lezioni dedicate (l'illuminazione a tre punti e altre
+        tecniche) e task dedicati unicamente alle luci. Per ora: non esagerare con il
+        numero di luci, ``ci arriverai''. E soprattutto: ``non stai facendo un pessimo
+        lavoro, secondo me te la stai cavando bene''.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Il mistero}
+\label{gd20:sec:mistero}
+
+Alla ripresa, il docente riapre le slide (``Interior design: from order to
+enrichment'') e annuncia: ``ora le cose si fanno interessanti''. Il mistero è un
+elemento che interessa ``particolarmente, in quanto creatori di videogiochi'', ma che
+fa parte delle considerazioni sulla creazione di ambienti in generale.
+
+\begin{definition}[Mistero]
+Il \textbf{mistero} è l'insieme delle \textbf{informazioni che ci mancano} per capire
+completamente l'ambiente che ci circonda: qualcosa nell'ambiente non dà informazioni,
+non ha una risposta, e spinge la mente a vagare, a farsi domande, specialmente se ci
+sono \textbf{suggerimenti} di che cosa potrebbe esserci.
+\end{definition}
+
+È una \textbf{creazione di curiosità}, e non è solo una questione di horror (``l'horror
+diventa la cosa più ovvia a cui viene applicata''). È qualcosa che spinge chi si trova
+nell'ambiente ad avere un \textbf{rapporto diverso} con l'ambiente stesso, nel
+tentativo di interpretare il mistero.
+
+\subsection{Cube}
+
+La prima immagine viene da \emph{Cube}, un film ambientato dentro una struttura di
+stanze a forma di cubo che continuano a spostarsi e a riorganizzarsi in maniera
+apparentemente casuale. ``È un classico dell'horror.'' Il docente consiglia il primo
+(``gli altri non mi sono piaciuti così tanto''), notando che era un horror \textbf{a
+basso costo}: ``lo giravano sempre nella stessa stanza, facendo finta di passare da una
+stanza all'altra''.\footnote{\emph{Cube} (Vincenzo Natali, 1997). Nella trascrizione il
+titolo è accompagnato da una parola non ricostruibile (``Mutogarì'').} È già un
+esempio di come la ripetizione di uno spazio, unita all'assenza di informazioni su dove
+porti, generi mistero.
+
+\subsection{Le scale nella roccia e le rovine}
+
+\paragraph{Le scale che non portano a niente.} Delle scale scavate nella roccia, chissà
+quante centinaia o migliaia di anni fa, che non portano più da nessuna parte.
+\begin{quote}
+L'idea stessa di \textbf{rovina} ha un elemento di mistero preponderante, perché non
+sappiamo a cosa servivano questi spazi. Vediamo delle scale che portano a un posto che
+non esiste più; vediamo una parete, ma non il resto dell'edificio. A dove portano
+queste scale? Che cosa poteva esserci in cima? Non è una domanda aperta, perché non
+possiamo saperlo. L'unica cosa che sappiamo è che c'è un \textbf{suggerimento di
+qualcosa} che ci porta a seguire con lo sguardo qualcosa che non finisce da nessuna
+parte. \textbf{Manca qualcosa. Questa mancanza è intrigante.}
+\end{quote}
+
+\paragraph{Rovine, città abbandonate, apocalissi.} Nei videogiochi le rovine sono
+usatissime, e con loro le città abbandonate e gli scenari post-apocalittici. Hanno
+anche ragioni \textbf{funzionali} (``è difficile che in una mattina normale uno vada in
+giro a sparare alla gente per strada; è molto più probabile che succeda dopo
+l'apocalisse zombie''), ma creano soprattutto mistero. Si entra in una stanza e una
+parete è crollata: qualcosa non quadra, qualcosa è successo. Non è necessariamente la
+creazione di una storia (anche se il fattore c'è: che cosa ha causato il crollo?); è
+semplicemente \textbf{la mancanza di qualcosa}, che cambia il rapporto con l'ambiente.
+\begin{quote}
+Se entriamo in una chiesa, e se entriamo nella rovina di una chiesa trasformata in
+museo, sono due sensazioni diverse. La funzione degli spazi è cambiata, e
+\textbf{l'assenza di questi elementi cambia il modo in cui gli spazi vengono vissuti}
+dalle persone al loro interno.
+\end{quote}
+
+\subsection{Il corridoio del museo}
+
+\paragraph{Che cosa manca.} Un corridoio con dei dipinti alle pareti. Dove siamo? In
+un museo d'arte, lo suggeriscono i quadri e le pareti: ``chiaramente non è una casa
+privata''. Che cosa c'è di particolare? Una studentessa nota i quadri senza
+descrizione (in realtà le didascalie ci sono, sono solo piccole); un'altra si chiede
+dove porti la fine del corridoio. Il docente riporta il discorso sul punto:
+``non è una questione di creare domande e cercarne la risposta; è una questione di
+\textbf{mancare qualcosa}''. Manca la \textbf{parete opposta}: il corridoio continua
+apparentemente \textbf{senza fine}. Mancano arredamento, finestre.
+\begin{quote}
+Queste mancanze creano una certa \textbf{soggezione}, un certo \textbf{intrigo}. Questo
+corridoio sembra non avere una fine: manca una \textbf{chiusura dello spazio}. È come se
+fosse in un certo senso uno spazio aperto, perché non finisce, non c'è una
+delimitazione di ``questa è una stanza, questo è un corridoio''. Il fatto che va avanti
+è strano, crea uno spazio diverso.
+\end{quote}
+
+\paragraph{La curva.} C'è un secondo elemento: il corridoio è \textbf{curvo}. I
+corridoi di norma non hanno curve; può succedere in palazzi molto vecchi, non progettati
+in modo preciso e squadrato come oggi. ``Queste variazioni sono intriganti, queste
+variazioni incuriosiscono.'' Nei videogiochi è un trucco comunissimo:
+\begin{quote}
+È raro trovare dei percorsi che vanno dritti nella distanza; più spesso fanno
+\textbf{curve}, anche se non ha molto senso che lo facciano. Come il ponte che porta
+all'ingresso delle mura di \emph{Demon's Souls}: fa una curva perché è più
+interessante da vedere. Non ha molto senso, ma lo rende più interessante
+visivamente.\footnote{Nella trascrizione ``Dimon Souls''. Il ponte è quello che, nel
+primo livello del gioco (FromSoftware, 2009), conduce al palazzo di Boletaria.}
+\end{quote}
+Il corridoio del museo è uno \textbf{spazio di passaggio}, che è difficile definire come
+spazio interno perché ``continua, non si ferma dove ci troviamo noi''.
+\begin{quote}
+Il mistero è la \textbf{mancanza di elementi che andrebbero a concludere uno spazio}.
+\end{quote}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % corridoio dritto e chiuso
+  \begin{scope}
+    \draw[thick] (0,0) -- (4.2,0); \draw[thick] (0,1.2) -- (4.2,1.2);
+    \draw[thick] (4.2,0) -- (4.2,1.2);
+    \foreach \x in {0.5,1.4,2.3,3.2} \draw[fill=brown!25] (\x,1.2) rectangle (\x+0.5,1.05);
+    \node[circle, fill=black, inner sep=1.2pt] at (0.3,0.6) {};
+    \draw[-{Stealth[length=2mm]}] (0.4,0.6) -- (1.1,0.6);
+    \node[font=\scriptsize, align=center] at (2.1,-0.55)
+      {dritto e chiuso: tutto è visibile,\\nessun mistero};
+  \end{scope}
+  % corridoio curvo e aperto
+  \begin{scope}[xshift=6.0cm]
+    \draw[thick] (0,0) arc (270:330:4.2);
+    \draw[thick] (0,1.2) arc (270:330:3.0);
+    \foreach \a in {285,300,315} \draw[fill=brown!25] ({3.0*cos(\a)},{4.2+3.0*sin(\a)})
+      circle (0.09);
+    \node[circle, fill=black, inner sep=1.2pt] at (0.3,0.6) {};
+    \draw[-{Stealth[length=2mm]}] (0.4,0.6) -- (1.1,0.62);
+    \fill[gray!45, opacity=0.6] (3.64,2.1) -- (2.6,2.7) -- (2.95,3.25) -- (4.0,2.75) -- cycle;
+    \node[font=\small] at (3.75,3.3) {?};
+    \node[font=\scriptsize, align=center] at (2.2,-0.55)
+      {curvo e senza fine: lo spazio non si chiude,\\lo sguardo vuole sapere che cosa c'è dopo};
+  \end{scope}
+\end{tikzpicture}
+\caption{Il mistero come mancanza di chiusura, in pianta: un corridoio dritto che
+termina contro una parete si legge tutto in un colpo d'occhio; uno curvo, di cui non si
+vede la fine, nasconde il proprio seguito. Schema ricostruito, non le immagini della
+lezione.}
+\label{gd20:fig:corridoio}
+\end{figure}
+
+\paragraph{Approfondimento: lo spazio negativo di Totten.} Totten chiama
+\textbf{spazio negativo} (\emph{negative space}) ``ciò che è sconosciuto al giocatore,
+allo spettatore o all'occupante'' di uno spazio: in arte e in grafica è lo spazio vuoto
+dell'opera, in level design è tutto ciò che il giocatore non sa di ciò che lo circonda.
+Lo spazio negativo, scrive, funziona meglio quando c'è la percezione di un \textbf{oltre},
+di uno spazio di gioco che si estende al di là di ciò che si vede: l'ombra, la nebbia, un
+percorso che sparisce dietro una curva. Il suo esempio estremo è \emph{Slender: The Eight
+Pages}, in cui l'intero bosco è avvolto dall'oscurità e la minaccia non ha una posizione
+fissa. Totten cita anche il museo di Castelvecchio di Carlo Scarpa come modello di
+percorso che genera mistero e attesa. Nei termini di Schell, il mistero è ciò che
+alimenta la \textbf{curiosità}: la lente della curiosità (\emph{Lens of Curiosity},
+n.~6) chiede ``quali domande il mio gioco mette nella testa del giocatore?'' e ``che
+cosa posso fare perché se ne inventi altre?''.
+
+% ---------------------------------------------------------------------
+\section{La manipolazione dello spazio}
+\label{gd20:sec:spazio}
+
+\subsection{Le emozioni della geometria}
+
+``Questa è un po' più complessa da capire.'' Negli spazi interni, ed è uno dei motivi
+per cui il corso si concentra su di essi, si può \textbf{cambiare il tipo di emozione}
+che si comunica in base a come gli spazi vengono manipolati, \textbf{senza toccare
+funzioni o arredamenti}.
+
+\paragraph{La grotta.} Si può suggerire di trovarsi in una grotta senza arredi, solo con
+la \textbf{geometria dello spazio}. Che ci si mettano sedie o altre rocce, non cambia il
+fatto di trovarsi in una grotta, né la sensazione che dà; e questa sensazione è
+rinforzata dalle \textbf{dimensioni} della struttura:
+\begin{quote}
+Se è molto \textbf{stretta}: claustrofobia, tensione, ansia. Se è molto
+\textbf{larga}: spazio libero, sentirsi piccoli, immensità, spettacolo.
+\end{quote}
+
+\paragraph{I soffitti.} Lo stesso vale nelle case. In Italia una legge impone un'altezza
+minima dei soffitti delle abitazioni;\footnote{Il docente dice ``non si possono fare
+soffitti più bassi di due metri e mezzo''. La norma di riferimento (il decreto
+ministeriale del 5 luglio 1975) fissa in realtà 2,70~m per i locali abitabili e 2,40~m
+per corridoi, bagni e ripostigli.} altri Paesi non ce l'hanno, e ``fa un po' strano''
+vedere quanto sono bassi i soffitti, per esempio, in Inghilterra: le case sono molto più
+anguste, più claustrofobiche.
+\begin{quote}
+La manipolazione degli spazi crea \textbf{emozioni}: emozioni create unicamente dalla
+presenza di queste geometrie, senza aggiungere nient'altro. Questa è un'\textbf{arma},
+un'arma molto importante.
+\end{quote}
+
+\subsection{L'alternanza degli spazi}
+
+Il motivo per cui è un'arma è l'alternanza fra emozioni diverse, ``una cosa che ripeterò
+spesso nel corso delle mie lezioni'', anche se appartiene al level design vero e proprio
+e si vedrà meglio più avanti:
+\begin{quote}
+L'\textbf{alternanza di spazi chiusi e spazi aperti} crea una variazione emotiva che rende
+l'esplorazione interessante. Non avete quasi nessun gioco che ha solo corridoi; quasi
+nessun gioco che ha solo spazi aperti. Perfino i giochi open world hanno le caverne, i
+canyon, le valli, magari i deserti. C'è un'alternanza di spazi, non solo estetica, anche
+di dimensioni. Questa alternanza crea \textbf{varietà}, la varietà crea
+\textbf{interesse}, l'interesse rende \textbf{memorabile}.
+\end{quote}
+Il \textbf{contrasto}, nel micro, nel medio e nel macro, è ciò che rende un gioco
+memorabile.
+
+\paragraph{Le mappe di GTA.} Il docente racconta una delle cose ``più impressionanti''
+del crescere negli anni Duemila: rivedere da adulto le mappe dei giochi di allora. Cita
+una persona che conosce, Max, che fa \textbf{video game cartography}: un sito in cui
+ricostruisce, un gioco alla volta, la mappa completa di ogni titolo che riesce a trovare,
+ricavata dall'interno del gioco e dai modelli.\footnote{Il nome del sito non è
+pronunciato nella registrazione.} Vedere le mappe di \emph{GTA III} o di \emph{San
+Andreas}, open world che all'epoca sembravano giganteschi, nella loro interezza, senza
+nebbia, fa rendere conto di \textbf{quanto sono piccole}.
+\begin{quote}
+Ma l'alternanza e la varietà dei tipi di spazi la rende molto più notevole; ed essendo
+più notevole e meno ripetitiva, la fa \textbf{sembrare molto più grande}.
+\end{quote}
+Sono cose che si vedranno meglio ``nei prossimi anni'', perché il primo anno è
+principalmente estetico. Per ora deve restare una sola idea: le dimensioni dello spazio,
+e il modo in cui viene manipolato, \textbf{comunicano emozioni}.
+
+\subsection{La camera da letto con le finestre oblique}
+
+\paragraph{Ricchezza.} Che emozioni comunica questa camera da letto? ``Se fosse la vostra
+camera da letto, come vi sentireste?'' ``Da Dio.'' Perché? Per la sensazione di
+\textbf{ricchezza}. Una studentessa la attribuisce alla finestra, che fa sembrare lo
+spazio più ampio; il docente conferma il ruolo delle finestre (servono proprio a far
+percepire gli spazi come più larghi di quanto siano), ma la stanza è anche
+oggettivamente enorme:
+\begin{quote}
+Questa è una camera da letto che penso sia più larga del mio appartamento. Nel contesto
+di una camera da letto, uno spazio così largo ti comunica una \textbf{sensazione di
+ricchezza} indescrivibile. È quasi decadente. Una persona che ha una camera da letto
+larga come l'intero appartamento di un'altra persona è una persona che ha un pacco di
+soldi.
+\end{quote}
+
+\paragraph{Le finestre oblique.} Ma le finestre sono interessanti anche per un altro
+motivo: sono \textbf{oblique}. ``Quanti di voi hanno in casa finestre oblique e non
+vivono in una mansarda? Nessuno.'' Che cosa ci dicono?
+\begin{quote}
+Ci dicono che questo è l'ambiente di una persona disposta a spendere un sacco di soldi
+pur di avere qualcosa di figo, e anche a \textbf{tagliare via pezzi di spazio}: fra il
+punto in alto e il punto in basso c'è praticamente un metro di spazio eliminato dalle
+parti camminabili della casa. È un puro \textbf{vezzo estetico} che riduce lo spazio a
+disposizione, e te lo puoi permettere solo se dello spazio non te ne frega
+assolutamente nulla, perché tanto ne hai quanto vuoi.
+\end{quote}
+Senza contare i lavori altamente personalizzati e la difficoltà di pulirle (``ma se una
+persona vive qua, non è lei a pulirsi la casa''). Le finestre diagonali comunicano anche
+qualcosa di \textbf{avveniristico}: sono contrarie all'estetica delle case tradizionali,
+in cui le finestre sono sempre perpendicolari al terreno. Con la balconata e la
+balaustra di fianco, al docente ricorda la cabina centrale di uno yacht.
+
+\paragraph{Informazioni, non solo emozioni.} La stanza comunica perfino
+\textbf{informazioni}. Fa molto albergo: manca un armadio, non c'è uno spazio per i
+vestiti (``magari dietro la telecamera''), mancano mobili d'uso comune, oggetti, libri.
+Probabilmente è la suite di un albergo di lusso a Manhattan, o uno yacht da oligarca. Ma
+l'importante è che \textbf{solo la forma dello spazio}, un parallelepipedo che si
+allunga verso la telecamera, fornisce un certo tipo di emozioni. E il docente lo traduce
+subito in un uso di gioco:
+\begin{quote}
+Se questa è la base di un videogioco, non è la prima casa, il primo punto di
+salvataggio che ti danno in un GTA. È l'ultima, quando ci sei arrivato e sei il re del
+crimine.
+\end{quote}
+
+\subsection{L'acquario: le pareti storte}
+
+\paragraph{Dove siamo?} Un ambiente con animali marini disegnati sulle pareti: un
+\textbf{acquario}, o comunque un museo legato al mare. Le vetrate sul fondo sono
+ingressi, non vasche.
+
+\paragraph{Come è manipolato lo spazio.} ``Vai a raffica: che cosa c'è di diverso
+rispetto a una stanza normale?'' Gli studenti trovano: un'\textbf{illuminazione} poco
+comune nelle case ma comune nelle fabbriche e negli edifici pubblici; un muro
+\textbf{inclinato}, anzi leggermente \textbf{curvo}; un soffitto diviso in pannelli.
+\begin{quote}
+Quand'è l'ultima volta che siete stati in un edificio con le \textbf{mura curve}? Di
+sicuro ci sarete stati, ma è molto raro, perché questi non sono edifici multifunzionali:
+sono edifici pensati per essere \textbf{un solo tipo di cosa}, per un solo scopo.
+\end{quote}
+È comune nei musei, negli acquari, nei luoghi pubblici che vogliono che il visitatore
+abbia un rapporto particolare con l'ambiente, che si senta ``in un posto diverso rispetto
+a una zona normale''. Questo spazio, al di là dei disegni sulle pareti, è
+\textbf{giocoso}: i colori sono allegri, le luci diverse, e le pareti storte danno
+un'atmosfera di \textbf{eclettismo}. Strano, ma ``non strano nel senso che ti mette
+soggezione: strano nel senso che ti mette un po' di allegria'', da ``sono qua per
+imparare divertendomi''.
+
+\subsection{I musei di Milano}
+
+L'organizzazione museale è una scienza, ``una cosa in cui ci si può laureare'', e uno dei
+suoi principi di base è che da un lato bisogna passare informazioni, dall'altro bisogna
+organizzare gli spazi in modo che la gente \textbf{non si annoi}. Altrimenti la missione
+del museo, che non è solo di conservazione ma anche di \textbf{divulgazione}, è fallita:
+``non riesci a comunicare l'importanza e il valore delle cose contenute nel tuo museo''.
+Il docente porta tre esempi milanesi.
+\begin{itemize}
+  \item Il \textbf{Museo della Scienza e della Tecnologia ``Leonardo da Vinci''}, vicino
+        a Sant'Ambrogio, ``uno dei miei preferiti'': gigantesco (``calcolate di perderci
+        una giornata''), con più ali e diversi padiglioni, ``un mezzo quartiere che è un
+        solo museo''. Essendo ricavato da un ex monastero, ha però le stanze squadrate di
+        un ambiente ``tra virgolette normale''.
+  \item L'\textbf{HangarBicocca},\footnote{Nella trascrizione ``l'hangar di Cocca''; il
+        docente stesso ha un dubbio sul nome. È il Pirelli HangarBicocca. L'opera
+        permanente a cui si riferisce, che chiama ``le sette torri della Virtù'', è
+        \emph{I Sette Palazzi Celesti} di Anselm Kiefer.} ricavato da un vecchio
+        capannone industriale, con interni giganteschi: ``forse lo spazio interno più
+        largo in cui io sia mai stato'', che mette soggezione e crea un rapporto diverso
+        con le opere al centro, come le torri dell'installazione permanente.
+  \item Il \textbf{Museo di Storia Naturale}: punti in diagonale, colori e dimensioni che
+        cambiano; si entra in un salone e c'è lo scheletro di una balenottera appeso al
+        soffitto, si entra in un altro e c'è un percorso a zigzag fra i dinosauri.
+\end{itemize}
+\begin{quote}
+Tutte queste manipolazioni dello spazio servono a \textbf{mantenere viva l'attenzione}
+dello spettatore, perché gli \textbf{spazi insoliti ci rendono curiosi}, ci fanno venire
+voglia di vedere che cos'altro c'è. Il mondo del level design si sovrappone molto a
+questo tipo di ragionamenti: architettura, organizzazione di mostre.
+\end{quote}
+
+\subsection{La spa: angoli e curve}
+
+\paragraph{Dove siamo?} Un ambiente che gli studenti definiscono \textbf{lussuoso}: molto
+pulito (``anche quest'aula è molto pulita, però non la chiamerei lussuosa''), con
+materiali e decorazioni ricche e luci tendenti al bianco. Un bar di montagna, un
+albergo, una \textbf{spa}? La spa è la più probabile, per l'uso del legno e per
+l'\textbf{ondulazione dei muri}: un ambiente legato all'acqua e alla cura del corpo
+vuole un'impressione \textbf{organica}, con materiali organici, legno dappertutto, forme
+tondeggianti che ricordano l'acqua ``e le curve del corpo umano che la gente che va alle
+spa spera di poter ottenere''.
+
+\paragraph{Il calore.} C'è un'attenzione al non essere freddi: i colori sono caldi, le
+pareti rifiutano il bianco, ``vuole che tu ti senta a tuo agio il più possibile''.
+Perfino il verde, che tecnicamente non è un colore caldo, è scelto vicino al marrone per
+non rompere l'idea.
+
+\paragraph{Le tante luci.} Uno studente fa un'osservazione ``che di solito non viene
+fatta'': l'illuminazione è molto particolare e molto presente, con una luce ogni metro e
+mezzo circa. Il docente la interpreta così: tante luci suggeriscono \textbf{ospedale},
+asetticità, ricerca, laboratori (``tutti bianchi, tutti illuminatissimi, perché devi
+vedere quello che stai facendo''). È un messaggio di fondo: ``questo è un posto per
+rilassarsi, ma non preoccupatevi: sappiamo quello che facciamo, c'è una certa
+\textbf{scienza} qua''.
+
+\paragraph{Due stanze schiacciate insieme.} E lo spazio al centro dell'immagine? È uno
+spazio implicito molto particolare: la stanza sembra costruita \textbf{schiacciando
+insieme due stanze diverse}. Una studentessa individua la chiave: c'è una netta
+distinzione fra una parte fatta di \textbf{angoli} (a sinistra) e una fatta di
+\textbf{curve} (a destra).
+\begin{quote}
+A sinistra una struttura che fa molto \textbf{chalet di montagna}: il soffitto con le
+travi, le assi di legno. Ma all'interno si è ricavato questo spazio fatto
+\textbf{unicamente di curve}, così tanto che perfino la parte che delimita lo spazio
+implicito è stata tagliata apposta, con un grande spreco di soldi, per creare un
+ambiente curvo: una piccola area relax dove chiacchierare mentre aspetti che qualcuno
+esca dalla sauna, o che sia disponibile il tuo personal trainer.
+\end{quote}
+(``Non sono mai stato in una spa, non ho la più pallida idea di cosa si faccia in una
+spa; però sono stato in una sauna un paio di volte: molto rilassante.'')
+
+\paragraph{Un elemento di continuità.} Il linguaggio visivo cambia totalmente, da
+angoli a curve, ma si mantiene il \textbf{legno} per dare continuità fra le due parti:
+``se fosse stato in cemento, sarebbe stato un contrasto fortissimo, un pugno in un
+occhio''. È una regola generale: ``c'è sempre un elemento che mantiene la
+continuità'', come nelle sedie di un'immagine precedente, che cambiavano forma ma
+riprendevano il colore delle pareti.
+
+\paragraph{Oltre l'implicito.} In molti posti con meno spazio (gli alberghi di un certo
+livello, per esempio) l'angolo dei divanetti è uno spazio implicito molto chiaro, dove
+la gente si siede ad aspettare, a chiacchierare, a incontrare clienti. Qui, per
+delimitarlo ancora di più, si è fatta una vera \textbf{separazione architettonica}: un
+divisore che segue le curve della parte centrale, e il \textbf{soffitto abbassato} a
+destra.
+\begin{quote}
+È tutto intenzionale per separare ancora di più la percezione e l'emozione che ti crea
+passare da uno spazio all'altro. Qui è dove vai per fare una pausa, dove vai per
+aspettare. Emotivamente ti comunica: \textbf{ti trovi in uno spazio diverso}, lo scopo di
+questo spazio è diverso. Non è qui che ti verranno a massaggiare la schiena: qui magari
+aspetti quello che ti viene a massaggiare la schiena.
+\end{quote}
+``Spero che la prossima volta che andate in un albergo lo guardiate con occhi enormi,
+andando a notare tutte queste cose.''
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % sezione: soffitto spiovente a travi a sinistra, soffitto basso curvo a destra
+  \draw[thick] (0,0) -- (10,0);
+  \draw[thick] (0,0) -- (0,3.2) -- (5.2,4.4) -- (10,3.2) -- (10,0);
+  \foreach \x in {0.8,1.8,...,4.8} \draw[brown!60, thick] (\x,{3.2+\x*1.2/5.2}) -- (\x,{3.2+\x*1.2/5.2-0.25});
+  \fill[brown!15] (5.6,0) -- (5.6,1.6) .. controls (6.2,2.6) and (8.6,2.6) .. (9.6,2.2)
+    -- (9.6,0) -- cycle;
+  \draw[brown!60!black, thick] (5.6,0) -- (5.6,1.6) .. controls (6.2,2.6) and (8.6,2.6) ..
+    (9.6,2.2) -- (9.6,0);
+  \draw[brown!60!black] (6.3,0) .. controls (6.5,0.5) and (7.0,0.6) .. (7.4,0.45)
+    .. controls (7.8,0.3) and (8.4,0.6) .. (8.8,0.4);
+  \node[font=\scriptsize, align=center] at (2.6,1.6)
+    {spa: \textbf{angoli}\\travi, assi, chalet};
+  \node[font=\scriptsize, align=center] at (7.6,1.25)
+    {area d'attesa: \textbf{curve}\\soffitto abbassato};
+  \node[font=\scriptsize, align=center] at (5.0,-0.55)
+    {materiale comune (legno) = continuità; forme opposte = spazio diverso};
+\end{tikzpicture}
+\caption{La spa in sezione, ricostruita dalla descrizione: dentro l'involucro squadrato
+dello chalet si ricava un'area tutta curve, con il soffitto più basso. Il legno, comune
+alle due parti, impedisce che il contrasto diventi ``un pugno in un occhio''.}
+\label{gd20:fig:spa}
+\end{figure}
+
+\paragraph{Approfondimento: stretto, intimo, aperto.} Totten classifica lo spazio di
+gioco in tre \textbf{tipi dimensionali}. Lo spazio \textbf{stretto} (\emph{narrow
+space}) è poco più grande dell'avatar: crea tensione, scarsità di spazio,
+vulnerabilità (i corridoi della villa di \emph{Resident Evil}). Lo spazio
+\textbf{intimo} (\emph{intimate space}) è ``a misura'' del personaggio, né costrittivo
+né eccessivo, e tende a essere percepito come amichevole (il castello di Peach in
+\emph{Super Mario 64}). Lo spazio \textbf{aperto} o di prospetto (\emph{prospect
+space}) è grande e scoperto, e lascia esposti (le stanze dei boss di \emph{Mega Man}).
+La grotta stretta o larga del docente, i soffitti bassi delle case inglesi e la camera da
+letto enorme sono gli stessi fenomeni visti da un interior designer: la dimensione
+dello spazio rispetto al corpo è già un'emozione.
+
+% ---------------------------------------------------------------------
+\section{La manipolazione delle superfici}
+\label{gd20:sec:superfici}
+
+``Oltre allo spazio, si possono manipolare anche le \textbf{superfici}.'' Il richiamo è
+all'\textbf{enclosure} del capitolo~\ref{gd17:sec:spazio}: le cose che fisicamente
+delimitano gli spazi in cui ci troviamo. Queste barriere possono essere modificate
+\textbf{esteticamente}, cambiandone l'aspetto per cambiare le emozioni comunicate a chi si
+trova all'interno.
+
+\subsection{La parete gialla dell'aula}
+
+``Guardate la parete qua davanti. Che cosa notate?'' Dopo qualche secondo di silenzio
+(``non siate timidi, non ci sono risposte sbagliate''), una risposta: è
+\textbf{gialla}. ``Sembra stupido, ma è gialla. È stata fatta la scelta di dire: questa
+parete è gialla.'' Perché? Perché deve essere un \textbf{punto focale} per chi entra. E
+infatti al centro c'è la scritta in rilievo della scuola, il cui colore istituzionale
+(quello delle felpe) è proprio il giallo. La scelta ha due scopi.
+\begin{enumerate}
+  \item \textbf{Ricordare a chi appartiene la classe}: ``questo è uno spazio proprio
+        nostro''. Quando si entra lì, l'atteggiamento cambia: si è nello spazio della
+        scuola, ``qui è dove ci concentriamo sulle nostre lezioni''; in un'aula generica
+        l'atteggiamento sarebbe diverso. Fino a un paio di anni prima, racconta il
+        docente, non era così.
+  \item \textbf{Slanciare gli spazi}. ``Se si fa tutto perfettamente bianco, senza
+        scaffali, senza librerie, è molto compresso come percezione, molto
+        claustrofobico: ti senti all'interno di un cubo. È per questo che si arredano gli
+        interni.'' Cambiando il colore di una parete, lo spazio è più vivo, più allegro.
+\end{enumerate}
+``Abbiamo manipolato una superficie per creare un ambiente un po' più piacevole.''
+
+\subsection{Il corridoio universitario}
+
+\paragraph{Le impressioni.} Una superficie fatta di \textbf{pannelli} ripetuti, pilastri
+neri, travi sul soffitto, il pavimento dello stesso colore della parete di fondo: un
+ambiente ``estremamente strutturato, estremamente minimalista''. Che emozioni passa?
+Il docente insiste che non ci sono risposte sbagliate. Uno studente non ci si
+sentirebbe a suo agio (``molto interessante''); un'altra si sente confusa; un altro lo
+trova più funzionale che elegante, ``alla magazzino dell'IKEA''; un altro ancora ci vede
+un garage.
+
+\paragraph{La lettura del docente.} Per lui è uno spazio ``estremamente
+\textbf{neutro}'':
+\begin{quote}
+La mancanza di qualunque tipo di texture sugli elementi delle pareti mi dà l'idea di
+qualcosa che vuole \textbf{togliere il più possibile l'attenzione da se stesso}. Lo
+scopo non è apprezzare lo spazio in sé, ma magari qualcos'altro. È molto anonimo; se ci
+trovassimo da soli in questo spazio, metterebbe magari un po' in soggezione, anche
+perché non è uno spazio in cui tu ti dovresti \emph{trovare}.
+\end{quote}
+È infatti un \textbf{corridoio} che porta alle aule di un'università. Lo scopo è far
+passare la gente senza attirare troppo l'attenzione, ma dando comunque degli elementi
+architettonici con un certo livello di interesse e di curiosità. Le università nuove
+(diverse da quelle storiche come la Ca' Granda, sede della Statale di Milano) sono spesso
+organizzate così; anche gli interni della IULM,\footnote{Nella trascrizione ``Yulm''.}
+pur diversi, hanno l'idea di ``ti trovi in un posto diverso dal normale'': non solo
+corridoi, ma molte scale, molte passerelle.
+
+\paragraph{Un doppio scopo.} Da un lato, un'idea di \textbf{liminalità} (``non è proprio
+qua che ti devi trovare''), data dalla mancanza totale di dettagli e da una ripetizione
+molto esagerata; dall'altro, il messaggio ``questo è un posto di passaggio, ma ci
+abbiamo messo attenzione al \textbf{design}'': i pattern, le travi, le scale ``di design''
+che hanno un costo, ma un costo che vale la pena. Per le università è una questione di
+\textbf{prestigio}: vogliono attirare studenti, soprattutto stranieri, ``perché sugli
+studenti stranieri fanno un sacco di soldi''.
+
+\subsection{La camera con le piastrelle e il cemento a vista}
+
+\paragraph{Lo spazio.} ``Com'è lo spazio di questa stanza? E la superficie? Sono
+entrambi estremamente interessanti.'' Antonino la trova \textbf{ottimizzata}, e gli
+piace; a un altro studente non piacciono i lucernari che fanno entrare una luce forte
+dall'alto (``una questione di gusto estetico personale''). Una studentessa precisa: è
+ottimizzata oggettivamente, ma il \textbf{letto rialzato}, con i gradini che ci
+portano, fa percepire soggettivamente meno l'ottimizzazione. Il docente concorda: forse
+il rialzo ha un motivo pratico, ma ``a giudicare da quanto probabilmente costa'' una casa
+del genere è una \textbf{scelta estetica}, che divide la stanza in due spazi impliciti,
+la zona del letto e la zona di lavoro con il computer.
+
+\paragraph{Le piastrelle.} La stessa studentessa sottolinea le \textbf{mattonelle} alle
+pareti, che non le piacciono. Il docente parte da lì: le mattonelle a vista si usano di
+solito nei \textbf{bagni}, per evitare che l'acqua arrivi sulla vernice e crei la muffa;
+in una camera da letto ``fanno strano'' (e no, non sono riflettenti: sono leggermente
+lucide). Ma stanno cercando di ricreare qualcosa:
+\begin{quote}
+Io ci vedo un richiamo alle \textbf{assi di legno}, a livello di linguaggio estetico,
+soprattutto perché condividono il colore con la scrivania al centro della stanza. È una
+specie di richiamo di design all'idea di parete di legno; anche il mobilio dietro è una
+specie di scomposizione dell'idea di vecchia cameretta. È forse una lettura forzata; ma
+il mondo del design è fatto anche di questo.
+\end{quote}
+
+\paragraph{Il soffitto.} Il soffitto è di \textbf{cemento a vista}, il \emph{béton
+brut} da cui deriva il termine \textbf{brutalismo}. La stanza è un punto d'incontro fra
+elementi tradizionali e modernismo architettonico, ``decisamente molto in là'' rispetto
+a ciò che si propone a un acquirente qualsiasi:
+\begin{quote}
+È chiaro che è una stanza \textbf{di design}: non è stata creata chiedendosi qual è il
+modo migliore per vendere questo palazzo, ma da qualcuno che voleva trattarla come un
+progetto vero e proprio. E come tutte le opere con intento artistico è
+\textbf{divisiva}: c'è gente a cui piace molto e gente che non la può vedere. Io la trovo
+molto bella: mi piace quando la gente osa, quando ci prova.
+\end{quote}
+È davvero una camera vissuta (ci sono libri, il computer), anche se la foto è studiata.
+E c'è anche il rovescio: le finestre solo dall'alto e nessuna finestra nel resto della
+stanza fanno molto \textbf{cella di prigione}, ``mi hanno buttato nel dungeon e hanno
+chiuso la botola sopra di me''.
+
+\paragraph{La superficie che spezza.} Per rompere questa claustrofobia è stata inserita
+una \textbf{superficie piena di dettagli}, ed ecco di nuovo il contrasto fra complesso e
+semplice: una superficie molto complessa che attira l'attenzione e spezza il
+minimalismo esagerato di ambienti come questo, dove i pochi dettagli presenti sono
+comunque molto larghi. Alla conta per alzata di mano, la stanza piace a una minoranza.
+
+\subsection{Il mosaico romano}
+
+\paragraph{Che cos'è, e dove siamo.} ``Tornando all'opposto del modernismo
+architettonico: che cosa stiamo guardando?'' Non un pavimento qualsiasi né una strada
+(``non ci vedo dei carri che ci passano sopra''): un \textbf{mosaico}. È un pavimento,
+lo si guarda dall'alto (si vedono le mani di persone che si sporgono). Di quando è? Non
+un palazzo di Le~Cor\-bu\-sier del 1930, non Versailles nel 1850: \textbf{impero romano},
+forse tardo, forse bizantino, ``comunque l'area culturale di derivazione romana''.
+Potrebbe essere Pompei o Ercolano, ma per la qualità dei colori e la mancanza di forme
+geometriche fisse il docente lo colloca più verso il tardo impero (ci sono anche, in
+basso, i motivi a meandro e a svastica tipici dei mosaici romani).
+
+\paragraph{Che cosa comunica.} ``Io entro in un palazzo con la mia toga, i miei schiavi
+al seguito, le olive in mano, e c'è questa pavimentazione così. Cosa sento?'' Che il
+posto appartiene a una persona \textbf{ricca}. Ma anche \emph{che tipo} di persona ricca:
+\begin{quote}
+Non è una persona a cui interessa farti sapere che è ricca: vuole che tu pensi non ai
+soldi, ma alla \textbf{storia}, alla gloria. Altrimenti ci avrebbe messo l'oro
+dappertutto, decorazioni dorate. Ha messo tutto \textbf{sul cammino}: io sto facendo un
+cammino, e questa storia si concentra su di lui.
+\end{quote}
+Perché il pavimento e non gli affreschi (che magari c'erano)? Perché qui il centro della
+stanza è il mosaico, e il messaggio è: \textbf{io faccio parte della storia, io sono al
+centro di questa storia}. Non ci sono solo scene di combattimento, ma anche scene
+agrarie, buoi, campi coltivati: ``io sono Roma, io sono la storia di questa città''. E
+c'è anche la \textbf{soggezione}: un popolano entrato a consegnare un messaggio cammina
+sopra quello che potrebbe essere il lavoro artistico più grande che abbia mai visto in
+vita sua. ``Il tappeto rosso dell'epoca: un biglietto da visita gigantesco.''
+
+\subsection{L'architettura è comunicazione}
+
+Il docente allarga il discorso citando \textbf{Victor Hugo}: la scrittura ha ucciso
+l'architettura.\footnote{Il riferimento è al capitolo ``Ceci tuera cela'' (``Questo
+ucciderà quello'') di \emph{Notre-Dame de Paris} (1831), in cui Hugo sostiene che,
+prima della stampa, l'architettura era il grande libro dell'umanità, e che il libro
+stampato le ha tolto quel ruolo.}
+\begin{quote}
+Le cattedrali non servivano solamente a dire ``guardate quanto è bello Gesù''. Erano un
+\textbf{messaggio}: comunicavano alle persone che ci entravano in massa a pregare che
+facevano parte di qualcosa di imponente, di gigantesco. Le statue non erano solo
+celebrative, erano \textbf{comunicative}: quando la maggioranza della popolazione non sa
+né leggere né scrivere, una statua di Sant'Ambrogio, una statua di San Giorgio che
+sconfigge il drago, è una \textbf{storia}.
+\end{quote}
+Allo stesso modo, chi vive sopra quel mosaico comunica che la sua vita è legata a doppio
+filo con la storia del luogo e con i suoi miti. ``Tutto questo è dato dalla
+manipolazione delle superfici. \textbf{Tutto quello che facciamo a livello di
+architettura veicola dei messaggi}.''
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.3\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Superficie} & \textbf{Manipolazione} & \textbf{Messaggio, emozione} \\
+\midrule
+Parete gialla dell'aula & Un solo colore diverso, il colore della scuola & ``Questo
+  spazio è nostro''; slancio, meno claustrofobia \\
+Corridoio universitario & Pannelli ripetuti, nessuna texture, scale di design &
+  Neutralità, passaggio, liminalità; ma anche prestigio \\
+Camera con le piastrelle & Piastrelle ``come assi'', cemento a vista, una parete
+  dettagliata & Stanza di design, divisiva; la parete complessa spezza la cella \\
+Mosaico romano & Il racconto sul pavimento, sul cammino & Ricchezza come storia e
+  gloria, non come oro; soggezione \\
+\bottomrule
+\end{tabular}
+\caption{Le quattro superfici commentate a lezione.}
+\label{gd20:tab:superfici}
+\end{table}
+
+\paragraph{Approfondimento: la narrazione nelle superfici.} Il mosaico è un caso estremo
+di quella che il capitolo~\ref{gd17:cap:ordine} chiamava, a proposito del
+\emph{significato}, narrazione ambientale: le superfici raccontano chi abita uno
+spazio. Nei videogiochi questa funzione è affidata soprattutto alle texture, ai
+\emph{decal} e ai materiali, che per questo sono fra gli strumenti più economici ed
+efficaci di un level designer: cambiare la superficie di una parete costa molto meno che
+cambiarne la geometria, e può cambiare il messaggio di un'intera stanza. Il docente ha
+anticipato che i \textbf{materiali} di Unreal si cominceranno a vedere a partire dalla
+lezione successiva.
+
+% ---------------------------------------------------------------------
+\section{La novità}
+\label{gd20:sec:novita}
+
+``Un altro elemento, se non ricordo male l'ultimo'' (in realtà ne resterà uno), è ``il
+pizzico di pepe nel couscous che trasforma un piatto da noioso a fenomenale''.
+
+\begin{definition}[Novità]
+La \textbf{novità} è qualcosa che fa dire: ``\textbf{non ho mai visto prima una cosa del
+genere}''.
+\end{definition}
+
+\subsection{La piscina fra casa e balcone}
+
+Una casa in cui una \textbf{piscina} passa dall'interno al balcone, mettendo in
+comunicazione i due. ``Avete mai visto una cosa del genere?'' Al docente è capitato una
+volta sola, al confine fra Canada e Stati Uniti, sulle Montagne Rocciose, in un impianto
+termale costruito sopra una sorgente calda: ``fighissimo, una roba che non ti scordi
+più''. Chiacchierare, nuotare, passare da un interno in cui stavi bevendo qualcosa a un
+esterno con il paesaggio sterminato di montagne e laghi. ``Ho speso un sacco di soldi
+in quel viaggio, ma ne valeva la pena.''
+\begin{quote}
+La novità è una delle cose che ti \textbf{restano in testa}: è una cosa che non può non
+essere notata.
+\end{quote}
+
+\subsection{L'asterisco enorme}
+
+``Ma c'è un asterisco enorme.'' Lavorare nei videogiochi ha un vantaggio: non bisogna
+preoccuparsi ``di cose noiose come le regole architettoniche, i vincoli di paesaggio o
+semplicemente le leggi della fisica''. Si può mettere una piscina dove si vuole senza
+che dopo due mesi ci sia muffa dappertutto. Ma è un'arma a doppio taglio.
+\begin{quote}
+Se facciamo quello che vogliamo ovunque, \textbf{ripetere la novità è il modo migliore
+per distruggerla}. La novità deve spiccare, deve essere in \textbf{contrasto} con tutto
+il resto. Se ogni stanza ha qualcosa di unico, è tutto uguale: anche se ogni stanza è
+diversa, è tutto uguale. La novità funziona solo finché ha un contrasto con quello che ci
+aspettiamo di normalità. Se stabiliamo che la novità è la nostra normalità, non la
+possiamo più percepire.
+\end{quote}
+Quindi: ``più è usata raramente, più è efficace''.
+
+\subsection{L'appartamento dietro l'orologio}
+
+Un esempio ``un po' più ridotto'': un appartamento all'ultimo piano di un edificio, con
+una grande \textbf{vetrata a orologio} da cui si vede la città.\footnote{Dalla
+descrizione sembra il celebre attico della Clock Tower di Brooklyn, a New York, ma
+l'edificio non è nominato nella registrazione.} È un modo per rimarcare un
+\textbf{elemento unico}, e il docente lo traduce subito in un uso di gioco:
+\begin{quote}
+Se sto facendo un gioco open world e mi chiedo dove posso mettere il capo di una fazione
+che ti dà le quest, potrei creare un ambiente del genere: qualcosa che mi resta in testa,
+che mi ricordo che cos'è e, per estensione, mi ricordo \textbf{dov'è}. Qualcosa che
+\textbf{associa ai personaggi un ambiente}.
+\end{quote}
+A lui piace ``un casino'': dà la sensazione di vivere dentro la torre di un orologio, un
+connubio fortissimo fra modernismo e tradizione. ``Probabilmente c'è una persona in ogni
+città che si può permettere di vivere in un posto del genere; ma è bello che esistano.''
+E ripete: ``non esagerate, non fate ogni singolo ambiente così. Deve esserci il
+contrasto con la normalità''.
+
+\subsection{Il camino sospeso}
+
+\paragraph{La novità.} Un soggiorno ``simile a una foto già vista'' per un elemento
+particolare: il \textbf{camino}. Una studentessa nota che ha la forma di un
+\textbf{termometro vecchio stile} (``non ci avevo mai pensato, però in effetti è
+vero''). Ma la caratteristica più notevole è che è \textbf{sollevato da terra}:
+sembra pendere dall'alto, quasi non attaccato al muro. C'è quell'elemento modernista che
+diventa anche un \textbf{oggetto di conversazione}: inviti qualcuno a casa, ``che bel
+camino!'', e parte la storia dell'artigiano che ne fa uno ogni vent'anni con metalli
+recuperati da antichi monaci tibetani.\footnote{L'artigiano (``Jean-Claude Chrétien'')
+è inventato dal docente per la battuta.} ``È qualcosa che spicca, che fa notizia,
+\textbf{notevole} nel senso letterale: che si nota.''
+
+\paragraph{Il bilanciamento.} Anche qui tornano gli strumenti dell'ordine. Il docente
+mette da parte ``la cosa da rabbrividire ogni volta che ci penso, una persona che ordina
+i libri per colore'', e chiede: che funzione hanno l'\textbf{orologio} e il
+\textbf{velocipede} sopra lo scaffale? Lo scopo è \textbf{bilanciarsi}: l'orologio a
+sinistra e il velocipede a destra hanno gli stessi colori, con minime variazioni; il
+quadrante piatto dell'orologio ha più o meno il colore dello sfondo, e il cerchio
+dell'orologio e la grande ruota del velocipede sono \textbf{in parallelo}. ``Non sono
+perfettamente simmetrici, ovviamente; però il linguaggio di pattern che si stabilisce è
+questo.''
+
+\subsection{I tiranti arancioni}
+
+\paragraph{La descrizione.} Ultimo esempio di novità, in una stazione (o in un
+aeroporto: ``ci interessa poco''). ``Se vi sentite più a vostro agio, potete alzare la
+mano prima di rispondere.'' Uno studente descrive: un \textbf{pilastro di cemento}
+sospeso da \textbf{tiranti d'acciaio}. Che sensazione dà? Sorpresa, perché ``hanno
+trasformato una sorta di disastro in una forma d'arte''.
+
+\paragraph{L'arancione.} Il docente aggiunge la propria lettura: c'è un accento
+\textbf{arancione} molto potente, che serve a dominare il fatto che tutto il resto è
+grigio. L'ambiente è estremamente grigio, desaturato (tolte le cose necessarie, come le
+indicazioni di emergenza), e l'arancione ``domina senza sovrastare'': giri l'angolo e
+non puoi non notarlo. ``Se i tiranti fossero stati grigio-neri, magari ti sfuggiva,
+perché il contrasto non era così forte.''
+
+\paragraph{Il contesto.} ``Se vi dicessi che questa è la stazione del World Trade
+Center, vi darebbe un'interpretazione diversa?'' Il docente non sa davvero da dove venga
+la fotografia (gli è stata mostrata quando si preparava il corso); la domanda serve a
+mostrare che \textbf{il contesto cambia l'interpretazione} di un'opera.
+
+\paragraph{L'emozione.} Che emozione dà? A uno studente, curiosamente, rilassa; un altro
+nota che la curva dei tiranti contrasta con la rigidità del metallo intorno, in un
+paesaggio tutto geometrico e squadrato. Il docente concorda e completa:
+\begin{quote}
+È molto bello da vedere. Ma crea \textbf{tensione}: ti dà l'idea che è lì lì per cadere,
+anche se in realtà non lo è. È un \textbf{esclamativo intenzionale} all'interno di un
+ambiente estremamente squadrato, estremamente noioso, estremamente burocratico.
+\end{quote}
+Per il docente lo spazio somiglia più a un aeroporto che a una stazione (quel tipico
+aspetto squadrato, ``tutto pannellizzato''), anche se un cartello dice \emph{Trains}. E
+la parola ``tensione'', usata qui in senso metaforico, introduce l'ultimo elemento.
+
+\paragraph{Approfondimento: la lente della novità.} Schell dedica alla novità una
+delle sue lenti (\emph{Lens of Novelty}, n.~24) e mette in guardia proprio dal rischio
+indicato dal docente: ``ogni gioco di successo è un misto di \textbf{nuovo} e di
+\textbf{familiare}'', e si può essere ``troppo nuovi''. Le domande della lente sono
+utili anche per un ambiente: che cosa c'è di nuovo? Le novità sono distribuite lungo
+tutta l'esperienza o solo all'inizio? Il mix fra nuovo e familiare è giusto? Quando la
+novità si esaurisce, resta qualcosa? La lente della sorpresa (\emph{Lens of Surprise},
+n.~4) aggiunge che la sorpresa può venire non solo dalla storia o dalle regole, ma anche
+dall'\textbf{artwork}: un camino sospeso in un soggiorno ordinato è esattamente questo.
+
+% ---------------------------------------------------------------------
+\section{La tensione}
+\label{gd20:sec:tensione}
+
+\subsection{La definizione}
+
+``Ora andiamo a vedere la definizione vera e propria di tensione, perché l'ho usata in
+senso metaforico; ma nel mondo del level design ha una definizione più precisa.''
+
+\begin{definition}[Tensione]
+La \textbf{tensione} è l'\textbf{alternanza fra azione e riposo}: la creazione di un
+\textbf{ritmo} che alterna una sensazione di calma e una sensazione di azione.
+\end{definition}
+
+``Non vuol dire tensione nel senso di paura, mi raccomando; non vuol dire tensione nel
+senso di nervosismo. Vuol dire tensione nel senso di \textbf{presenza di attività},
+qualcosa che viene tirato.''
+
+\subsection{Spazi stretti e spazi larghi}
+
+Un esempio classico per crearla, ``ne ho già parlato, ne parlerò di nuovo'', è
+l'\textbf{alternanza di spazi stretti e spazi larghi}. Il docente insiste perché vede
+``un sacco di studenti'' che tendono a non applicarla.
+\begin{quote}
+È un classico in molti giochi: l'\textbf{arena}, il \textbf{corridoio}, l'arena, il
+corridoio. Ma non lo vedete solo negli hack and slash: lo vedete negli RPG, nei JRPG, in
+giochi come \emph{Disco Elysium}, in qualsiasi tipo di gioco, perché crea ambienti più
+memorabili, crea un pochino più di tensione nell'esplorazione invece di lasciare sempre
+tutto piatto. Che vuol dire lasciare sempre tutto noioso: vuol dire che non ti resta in
+testa niente.
+\end{quote}
+
+\subsection{Il prologo di Tomb Raider}
+
+Per farlo restare in testa, il docente mostra un \emph{playthrough} dell'inizio del
+\emph{Tomb Raider} del 2013, il reboot.\footnote{Il video è quello di un canale
+YouTube che il docente ringrazia (nella trascrizione ``SmorgGaming''; il nome esatto
+non è ricostruibile).} Salta le parti in cui Lara viene torturata (``sono un fan di
+quelle parti'', ironizza, prima di ricordare che ha parlato spesso di quanto odi questo
+aspetto del gioco). Il gioco comincia con un naufragio; Lara viene rapita e trascinata
+in una caverna, appesa al soffitto. Da lì, a ogni cambio di inquadratura, il docente
+chiede alla classe: ``che tipo di spazio è, come dimensioni?''.
+\begin{enumerate}
+  \item \textbf{Grande.} Si parte in uno spazio molto ampio e molto \textbf{verticale},
+        ``come un pozzo molto largo in cui siamo stati appesi''. Qui bisogna darsi fuoco
+        per liberarsi.
+  \item \textbf{Angusto.} (``Voglio sentirvi più carichi, più propositivi. Chi ha detto
+        angusto? Dieci punti.'') Da uno spazio largo e verticale si passa a uno più
+        ristretto,
+  \item \textbf{leggermente più ampio}, che si apre un poco, e poi
+  \item \textbf{ancora più stretto} di prima: una specie di caverna-miniera, con gli
+        spazi angusti che continuano,
+  \item fino a un \textbf{imbuto}: gli spazi si restringono sempre di più; poi
+        improvvisamente si apre uno \textbf{spazio ampio}, e il \emph{pacing}, la
+        velocità del gioco, \textbf{rallenta}, perché lì bisogna risolvere un puzzle.
+  \item Poi uno \textbf{spazio strettissimo} in cui ci si infila, così stretto che Lara
+        deve piegarsi. ``Credo sia lo spazio più stretto che abbia mai visto in un
+        videogioco da attraversare con il controller liberamente.''
+  \item Subito dopo, la \textbf{sezione più ampia} vista fin lì, con un altro puzzle
+        basato sulle stesse meccaniche ma più complesso. Il docente segnala le
+        \emph{affordance} (``le vedremo più avanti nel corso dell'anno''): le assi
+        \textbf{rosse} che indicano dove andare (``il rosso è l'equivalente del giallo in
+        altri giochi''), e la visione speciale che evidenzia gli oggetti (``c'è anche la
+        Batman Vision'').
+  \item Comincia la \textbf{fuga}: lo spazio si restringe ancora di più, il giocatore
+        segue una \textbf{luce} che ogni volta gli sfugge; cadono massi, si apre il
+        terreno, la luce diventa irraggiungibile. Anche in questa corsa, ``che è
+        praticamente autopilotata'', con tratti su binario fatti di \emph{quick time
+        event}, gli spazi continuano ad \textbf{allargarsi e restringersi}.
+  \item Infine si raggiunge la luce: uno spazio \textbf{estremamente ampio}.
+\end{enumerate}
+
+\paragraph{Un corridoio che non annoia.} Nella pratica, osserva il docente, tutto
+questo è \textbf{un corridoio}: salvo un paio di piccoli puzzle, il giocatore non fa
+altro che tenere premuto avanti. ``Stiamo facendo il classico gioco che è unicamente un
+lungo corridoio.'' Ma l'alternanza degli spazi è così marcata da renderlo interessante:
+si crea una tensione per cui, anche se è un corridoio solo, non risulta noioso.
+``Non ho visto nessuno lamentarsi di \emph{Tomb Raider} come ci si lamenta, per
+esempio, di \emph{Kingdom Hearts} e dei suoi livelli corridoio'', tutti uguali,
+corridoio dopo corridoio. Nota anche come il ritmo segua lo spazio: negli spazi larghi
+si passa più tempo, il corridoio stretto si attraversa senza fermarsi.
+
+\paragraph{Il reveal.} E alla fine?
+\begin{quote}
+Non potevano farla uscire in una stanza, in una vallata chiusa, in un prato. È stato
+scelto di metterla sul ciglio di una \textbf{scogliera}, perché il \emph{reveal} del
+titolo e di quello che è effettivamente il mondo del gioco è legato al
+\textbf{contrasto} con la claustrofobia estrema del luogo in cui ti trovavi all'inizio.
+Questo momento di apertura funziona solamente perché, prima di trovarti in questo spazio
+amplissimo, hai passato un sacco di zone molto ristrette.
+\end{quote}
+Il gioco, aggiunge, prende moltissimo da \emph{The Descent} e da altri film.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \draw[-{Stealth[length=2.5mm]}] (0,0) -- (11.2,0) node[right, font=\small]
+    {tempo};
+  \draw[-{Stealth[length=2.5mm]}] (0,0) -- (0,4.4) node[above, font=\small]
+    {ampiezza dello spazio};
+  \draw[very thick, orange!80!black] (0.2,2.9) -- (1.0,2.9) -- (1.2,1.3) -- (2.0,1.3)
+    -- (2.2,1.8) -- (2.8,1.8) -- (3.0,0.9) -- (3.6,0.9) -- (3.8,0.6) -- (4.0,2.4)
+    -- (4.9,2.4) -- (5.1,0.3) -- (5.8,0.3) -- (6.0,3.2) -- (6.9,3.2) -- (7.1,0.7)
+    -- (7.4,1.5) -- (7.7,0.6) -- (8.0,1.4) -- (8.3,0.5) -- (8.6,1.2) -- (8.9,0.4)
+    -- (9.2,4.1) -- (10.8,4.1);
+  \foreach \x/\t in {0.6/1, 1.6/2, 2.5/3, 3.3/4, 4.45/5, 5.45/6, 6.45/7, 8.0/8, 10.0/9}
+    \node[font=\scriptsize, circle, draw, inner sep=1pt, fill=white] at (\x,-0.35) {\t};
+  \node[font=\scriptsize, align=center] at (0.7,3.4) {pozzo};
+  \node[font=\scriptsize, align=center] at (4.45,2.85) {puzzle};
+  \node[font=\scriptsize, align=center] at (5.45,0.0) {};
+  \node[font=\scriptsize, align=center] at (6.45,3.65) {puzzle};
+  \node[font=\scriptsize, align=center] at (8.0,1.95) {fuga};
+  \node[font=\scriptsize, align=center] at (10.0,3.6) {scogliera:\\\emph{reveal}};
+  \node[font=\scriptsize, align=center, text=gray] at (5.45,0.85) {Lara\\si piega};
+\end{tikzpicture}
+\caption{L'andamento dell'ampiezza degli spazi nel prologo del \emph{Tomb Raider} del
+2013, ricostruito dalla sequenza commentata a lezione (i numeri corrispondono ai
+passaggi dell'elenco). I valori sono qualitativi: conta l'alternanza, e il fatto che lo
+spazio più stretto preceda di poco i più ampi.}
+\label{gd20:fig:tombraider}
+\end{figure}
+
+\subsection{Skyrim e Oblivion}
+
+``\emph{Skyrim}, per chi ci ha giocato (penso siate molti), fa la stessa cosa.''
+Anzi, \emph{Oblivion} più di \emph{Skyrim}; ma anche \emph{Skyrim} fa attraversare una
+caverna, un dungeon, e solo quando si sono superati i passaggi stretti e i tunnel il
+mondo di gioco si apre davanti al giocatore.\footnote{In \emph{The Elder Scrolls IV:
+Oblivion} (2006) il gioco comincia in una cella e prosegue nelle fogne della Città
+Imperiale, fino all'uscita all'aperto; in \emph{Skyrim} (2011) la fuga da Helgen passa
+per i sotterranei della fortezza e una grotta.} ``È tutto contrasto, è tutto
+alternanza fra spazi molto ampi e spazi molto ristretti.''
+
+\paragraph{Approfondimento: il ritmo e la curva dell'interesse.} Totten chiama
+\textbf{pacing} la disposizione del gameplay nel tempo e la fonda sullo stesso
+principio della lezione: perché un'azione sembri eccitante, deve essere
+\textbf{contrastata} con momenti di gioco ``più quieti'' (puzzle, esplorazione,
+movimento). L'errore tipico dei designer alle prime armi, scrive, è mettere in fila
+momenti intensi uno dopo l'altro. Le sue tre categorie di spazio (stretto, intimo,
+aperto: sezione~\ref{gd20:sec:spazio}) sono il vocabolario con cui progettare questa
+alternanza. Schell offre lo strumento per verificarla: la \textbf{curva dell'interesse}
+(\emph{Lens of the Interest Curve}, n.~69), il grafico dell'interesse del giocatore nel
+tempo, che in un'esperienza riuscita alterna picchi e valli, con un ``gancio''
+iniziale, una crescita non monotona e un picco finale. Il prologo di \emph{Tomb Raider},
+con la sua scogliera, è una curva dell'interesse disegnata con la geometria.
+
+% ---------------------------------------------------------------------
+\section{Il task: un ambiente realistico, arricchito}
+\label{gd20:sec:task}
+
+``Gli ultimi cinque minuti: parliamo di task.''
+\begin{quote}
+Sempre il solito discorso: fate un ambiente come volete. Questa volta, però, stiamo sul
+\textbf{realismo}: niente più fantasy, niente più fantascienza. Voglio che vi facciate
+tutti un \textbf{ambiente realistico}. Solite regole: \textbf{interni}; non può essere
+l'ambiente di esempio, non potete riciclarlo; potete usare tutto quello che volete.
+Voglio che siate in grado di dirmi \textbf{che cosa avete fatto per includere
+l'enrichment}, come abbiamo studiato in questa lezione. Solita regola: \textbf{tre
+screenshot}.
+\end{quote}
+Per chi ha difficoltà a trovare pacchetti: parlarne fra compagni, oppure consultare gli
+\textbf{elenchi} che la classe stessa ha compilato; se un compagno ha fatto un ambiente
+che piace, i pack che ha usato sono segnati lì.
+
+\paragraph{Niente reference generate.} Una comunicazione di servizio:
+\begin{quote}
+Non utilizzate l'\textbf{AI come reference}, per favore. Basiamoci sulla vita reale.
+Fate attenzione a non farvi fregare, perché un sacco di immagini su internet di
+decorazioni di ambienti sono fatte con l'intelligenza artificiale; adesso ci sono
+perfino negozi che offrono servizi di ``pianifica la tua stanza con l'intelligenza
+artificiale''. Sono bruttissime reference, sinceramente.
+\end{quote}
+
+\paragraph{La chiusura.} ``Qualche domanda, qualche dubbio, qualche curiosità?''
+Nessuna.\footnote{Una domanda di uno studente è incomprensibile nella trascrizione
+(``Ingiunzione 99 tesi?'').} ``Mi aspetto qualcosa di fenomenale, e che nessuno mi mandi
+messaggi fino alla prossima settimana.'' Poi, battute a parte: ``se avete bisogno,
+scrivetemi''. ``Questa classe mi dà molte soddisfazioni: siete bravi a fare questo tipo
+di lavoro. Sbizzarritevi, divertitevi.''
+
+\paragraph{Scriversi le cose.} A lezione finita, a una domanda sull'utilità degli elenchi
+dei pacchetti, il docente risponde che è innanzitutto una questione di
+\textbf{organizzazione}:
+\begin{quote}
+Una delle cose a cui vorrei che vi abituaste è \textbf{scrivervi quello che fate}. Non
+fidatevi della vostra memoria: se volete tornare indietro, ce l'avete scritto da
+qualche parte. E così, se una persona dice ``bello quel tavolino'', sa già dove andarlo a
+prendere senza rompervi le scatole.
+\end{quote}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Voce} & \textbf{Richiesta} \\
+\midrule
+Soggetto & Un ambiente \textbf{interno} e \textbf{realistico}: niente fantasy, niente
+  fantascienza \\
+Risorse & Qualunque pacchetto; gli elenchi dei pack compilati dalla classe come
+  riferimento \\
+Vietato & Riciclare l'ambiente di esempio dei pacchetti; usare immagini generate con
+  l'AI come reference \\
+Contenuto & Gli elementi dell'arricchimento: approcciabilità (complessità e
+  leggibilità), coerenza, mistero, manipolazione dello spazio e delle superfici,
+  novità, tensione \\
+Consegna & Tre screenshot \\
+A lezione & Spiegare a voce che cosa si è fatto per includere l'enrichment \\
+Dalla revisione & Partire da zero, più prop e meno geometrie, pavimenti credibili,
+  luci con zone d'ombra (tabella~\ref{gd20:tab:regole}) \\
+\bottomrule
+\end{tabular}
+\caption{Il task, in sintesi.}
+\label{gd20:tab:task}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item Dalla revisione: per gli ambienti finali, \textbf{più prop e meno geometrie}; si
+        parte \textbf{da zero}, mai da un ambiente già pronto; niente vuoti al centro
+        ``per il giocatore'', perché nella realtà ogni spazio libero viene occupato; luci
+        con una gamma dal bianco al nero e zone d'ombra; mai un pavimento piatto e
+        uniforme, mai lo stesso materiale delle pareti; gli spazi impliciti richiedono una
+        \textbf{disposizione geometrica}, non solo di intento; anche la \textbf{scala}
+        degli oggetti deve essere credibile; le impostazioni di qualità basse spengono
+        le luci nella preview.
+  \item Come in \emph{Assassin's Creed}, la realtà va \textbf{ridotta e tradotta}: spazi
+        totali compressi, spazi percorribili allargati, ingressi ridotti, concessioni al
+        gameplay (cornicioni, tetti, niente alberi), colori e post-processing al servizio
+        del tono.
+  \item L'\textbf{arricchimento} aumenta la qualità di uno spazio, rendendolo bello da
+        osservare nel senso ampio di adatto allo scopo; si scompone in approcciabilità,
+        coerenza, mistero, manipolazione dello spazio e delle superfici, novità e
+        tensione.
+  \item L'\textbf{approcciabilità} è la capacità di un ambiente di dare informazioni.
+        Troppe informazioni sono \textbf{rumore}: la leggibilità cresce con la
+        \textbf{complessità} fino a un punto di bilanciamento, poi crolla. La
+        complessità senza ordine è una ``zuppa'' senza punto focale (la stazione); con
+        l'ordine diventa leggibile (il barocco); usata come sfondo fa risaltare ciò che è
+        semplice e piatto (la camera di Howl); concentrata dove non si cammina indica il
+        percorso (\emph{Bloodborne}, il cimitero). All'estremo opposto, la
+        \textbf{leggibilità} riduce un luogo alle forme essenziali (il castello, le case
+        bianche), e il contrasto di forme e texture fa emergere ciò che è costruito
+        (l'avamposto).
+  \item La \textbf{coerenza} è la connessione logica fra forme, colori e relazioni dello
+        spazio: abbinamenti che funzionano, aree di uguale dimensione allineate in una
+        macroarea, un piano invece del ``mettere le cose a caso''. Troppa coerenza rende
+        artificiale (il millennial minimal); i contrasti vanno bilanciati.
+  \item Il \textbf{mistero} è la mancanza di informazioni, e soprattutto la mancanza di
+        elementi che chiuderebbero uno spazio: rovine, scale che non portano a niente,
+        corridoi senza fine e curvi. Genera curiosità e cambia il rapporto con
+        l'ambiente.
+  \item La \textbf{manipolazione dello spazio} genera emozioni con la sola geometria
+        (stretto: ansia; largo: immensità; soffitti bassi: claustrofobia; una camera
+        enorme: ricchezza); l'alternanza degli spazi crea varietà, interesse e memoria, e
+        fa sembrare più grandi le mappe. Le forme (pareti curve, angoli contro curve,
+        soffitti abbassati) separano gli spazi più degli arredi, mantenendo un elemento di
+        continuità.
+  \item La \textbf{manipolazione delle superfici} cambia il messaggio delle barriere: la
+        parete gialla, il corridoio neutro, la stanza di design, il mosaico che racconta
+        la storia di chi ci abita. L'architettura è comunicazione.
+  \item La \textbf{novità} è ciò che non si è mai visto, e resta in testa e associa un
+        luogo a un personaggio; ma funziona solo per \textbf{contrasto} con la normalità:
+        ripeterla la distrugge.
+  \item La \textbf{tensione} è l'alternanza fra azione e riposo; il modo classico per
+        crearla è l'alternanza di spazi stretti e larghi (arena, corridoio). Il prologo
+        di \emph{Tomb Raider} è un corridoio che non annoia, e il \emph{reveal} finale
+        funziona solo per contrasto con la claustrofobia precedente.
+  \item Task: un interno realistico, senza fantasy né fantascienza, con gli elementi
+        dell'arricchimento da spiegare a voce; tre screenshot; niente reference generate
+        con l'AI; scriversi sempre i pacchetti usati.
+\end{itemize}
