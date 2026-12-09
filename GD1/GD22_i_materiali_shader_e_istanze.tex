@@ -1,0 +1,2375 @@
+% =====================================================================
+%  Capitolo 22 — I materiali (shader): che cosa sono, il Material
+%  Editor, la matematica dei colori, il PBR in pratica, le texture come
+%  maschere, le coordinate UV, i parametri e le istanze
+%  (Game Design, primo anno)
+%  Fonte: trascrizione della lezione GD22, sesta lezione del corso di
+%  Level Design del primo anno (docente: Stefano Zocchi, lo stesso dei
+%  capitoli 8, 11, 14, 17 e 20). La lezione sui materiali è
+%  "anticipata" rispetto al percorso sull'interior design (ordine,
+%  arricchimento), che riprende alla lezione successiva; l'argomento
+%  occuperà più di una lezione. I task rivisti dopo la pausa sono gli
+%  interni realistici "arricchiti" assegnati nel capitolo 20. Lezione
+%  in aula; uno studente (Lorenzo) esce alla pausa e il suo lavoro è
+%  rinviato alla volta successiva.
+%  Contenuti, nell'ordine della lezione: l'attesa, l'annuncio e il
+%  progetto con lo Starter Content; che cos'è un materiale (la mesh e
+%  le facce, il materiale come codice, lo scudo alla Overwatch); come si
+%  assegna un materiale (tre modi, il colore verde, il tasto "usa la
+%  selezione"); come si crea un materiale (l'asterisco, Ctrl+S);
+%  materiali e shader (la compilazione degli shader, PC e console);
+%  il Material Editor (preview, grafo, nodi, Details, Material Domain,
+%  i decal, Blend Mode Opaque, il nodo di uscita, il Base Color); la
+%  matematica dei colori (RGB da 0 a 255 e da 0 a 1, che cos'è un
+%  vettore, il Constant3Vector, nero, bianco e grigi, i canali singoli,
+%  l'imprecisione dei float); la texture e le operazioni (Texture
+%  Sample, Multiply contro Add, il clamping, la domanda di Lorenzo sulla
+%  normalizzazione); il calcolo per ogni pixel (fragment, UV); la
+%  desaturazione; il ripasso del PBR e i materiali dello Starter
+%  Content; Metallic, Roughness e Specular in pratica (il metallo
+%  levigato, lo specchio, il cucchiaio, il matte, la plastica, il
+%  parquet); le costanti dietro i pin; l'esercizio libero; le texture
+%  collegate agli altri pin (maschere, texture impacchettate, il
+%  materiale fantascientifico); le coordinate UV e il tiling (perché U
+%  e V; il parquet); la pausa (Sonic e Mario, Nintendo come azienda di
+%  giocattoli, Gunpei Yokoi, il "pensiero laterale con tecnologie
+%  sfiorite", i nuovi vertici di Nintendo); la revisione degli interni
+%  arricchiti (Valerio: l'hangar alla Porco Rosso e le mappe sulle
+%  pareti; Alberto: l'HDR, le tre ombre, la trim sheet e i battiscopa;
+%  Francesco: rinviato; Federica: il cineforum western e la nebbia;
+%  Antonino: il locale con la pedana; il confronto senza nebbia e lo
+%  schermo luminoso; Francesca: lo studio dell'artista e la luce senza
+%  soffitto); le istanze dei materiali (master e instance, i parametri
+%  Scalar, Vector e Texture, le modifiche in tempo reale, i libri di
+%  Scanlabs, le draw call); il task libero e la chiusura.
+%  Integrazioni dai libri "Blueprints Visual Scripting for Unreal
+%  Engine 5" (Marcos Romero e Brenden Sewell, capitolo 5) e "An
+%  Architectural Approach to Level Design" (Christopher W. Totten), più
+%  la documentazione di Unreal Engine citata nelle slide (materiali
+%  fisicamente basati), segnalate come approfondimenti e tenute
+%  distinte dalla lezione.
+%
+%  Pacchetti richiesti nel preambolo del libro (già presenti nel
+%  main.tex): \usepackage{booktabs}, \usepackage{amsmath},
+%  \usepackage{enumitem}, \usepackage{tikz} con
+%    \usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,
+%      arrows.meta,positioning,calc,fit}
+%  (le librerie vanno caricate nel preambolo, non nel capitolo).
+%  Tutte le etichette di questo capitolo hanno il prefisso "gd22:"
+%  (gd22:sec:..., gd22:fig:..., gd22:tab:...) e tutti gli stili TikZ
+%  il prefisso "gd22", per non collidere con gli altri capitoli.
+%
+%  Nota sulla fonte: la trascrizione automatica è buona nelle parti
+%  spiegate dal docente e nei dialoghi della revisione, ma è rovinata
+%  in quattro punti: i primi minuti (l'attesa), i minuti dell'esercizio
+%  libero, la pausa (prima e dopo la conversazione su Nintendo) e
+%  qualche secondo prima della revisione. Lì il riconoscimento vocale ha
+%  riempito i silenzi con frasi in loop o captate da una fonte esterna
+%  ("L'esperienza è in grado di risolvere il problema", "ti
+%  preoccupare", "Vengono a vedere il giorno di oggi", "non si può
+%  essere una cosa", "Ti ho visto", "È un giudice", "Grazie a tutti per
+%  l'invito che siete stati in carico", "La situazione è questa, la
+%  migliore dal 2005", "Il numero di persone è molto più basso dopo il
+%  raggio di persone", "C'è un fascicolo che si può fornire", "la
+%  struttura del giardino", "la Corte Suprema di Internet", "la signora
+%  Nicolai", "Vittorio Prodi", "il raggio di vetro", "Non ci sono
+%  niente", "Stai facendo", "Non è così"): sono artefatti, omessi. In
+%  due punti si sente anche il parlato di un video o di una partita a
+%  The Binding of Isaac ("la blue map"), estraneo alla lezione e
+%  omesso. Le slide della lezione ("06 - Materials", 35 slide, fornite
+%  a parte) coprono due lezioni: le prime diciannove corrispondono a
+%  questa (fino al task), dalla ventesima ("To Be Continued") comincia
+%  la lezione successiva sui materiali (Emissive, Normal, Lerp, le
+%  maschere, la scacchiera). Le prime sono riprodotte in undici tavole
+%  (\slidefig, immagini img/GD/gd22-*.jpg); delle seconde si dà solo un
+%  cenno, con una tavola, nella sezione finale. Le figure TikZ sono
+%  schemi dei concetti, non le slide.
+%  Molti nomi sono storpiati ("un Real", "a Real", "Alrio", "Lengine"
+%  per Unreal / l'engine, "PVR" e "PBA" per PBR, "Rafnes" per
+%  roughness, "Stessa Setturazione" per Desaturation, "the Fair Decaled
+%  Like Function" per Deferred Decal e Light Function, "param 2D" per
+%  Texture Sample Parameter 2D, "PlayStation Labs" per Scanlabs, "KDR"
+%  per HDR, "Poution King" per la Corazzata Potëmkin, "West Anderson"
+%  per Wes Anderson, "Gompei"/"Gumpei" per Gunpei Yokoi, "Phil Zane"
+%  per Reggie Fils-Aimé, "Kinzemi" per Kimishima, "Martinet" per
+%  Charles Martinet, "Game Wars" per The Game Awards, "Federico
+%  Dostoevsky" per Fëdor Dostoevskij, "a Tadia" per Attadia, "Rossi
+%  Valerio" per Rossaro Valerio): dove il riferimento è ricostruibile
+%  con buona sicurezza lo si riporta nella forma corretta,
+%  segnalandolo in nota; dove non lo è ("Maracini", "Andromous", "il
+%  tavolo della barca", "più patte nel tricolore", "il schiero con la
+%  pizza", "la tavola Luigi"), lo si segnala in nota invece di
+%  indovinare. Le risposte individuali degli studenti sono ricostruite
+%  solo dove il senso è certo. Le affermazioni del docente durante la
+%  pausa sono opinioni personali, dichiarate come tali: sono riportate
+%  come tali, con le correzioni fattuali in nota.
+% =====================================================================
+
+\chapter[I materiali: nodi, PBR e istanze]{I materiali (shader): il Material
+Editor, la matematica dei colori, il PBR in pratica e le istanze}
+\label{gd22:cap:materiali}
+
+Il capitolo~\ref{gd20:cap:arricchimento} aveva portato avanti il ciclo di lezioni di
+Level Design sull'\textbf{interior design}, dall'ordine all'arricchimento, e si era
+chiuso con un task: un interno \textbf{realistico}, arricchito, da spiegare a voce.
+Questa lezione, dello stesso docente (Stefano Zocchi), rompe la sequenza: è una lezione
+``anticipata'' sui \textbf{materiali}, che il docente stesso definisce ``una delle più
+tecniche e matematiche'' del corso. Il percorso su ordine e arricchimento riprende la
+volta successiva; quello sui materiali continuerà in un'altra lezione, perché
+l'argomento è ``lungo e complesso''.
+
+La promessa era nell'aria da tempo. Nel capitolo~\ref{gd14:cap:luci}, parlando di
+\textbf{Physically Based Rendering}, il docente aveva dovuto toccare albedo, roughness e
+specular senza poter ancora spiegare che cosa fosse un materiale (``un problema di
+ordine'', sezione~\ref{gd14:sec:pbr}), e aveva segnato con un asterisco una domanda
+sulla differenza fra roughness e specular, da riprendere ``quando andiamo a vedere i
+materiali''. Questa è quella lezione: la slide sul PBR lo dice con una battuta,
+\emph{``we'll have a dedicated lesson for those, and this is that lesson''}.
+
+L'obiettivo dichiarato è modesto e preciso. ``Non mi aspetto che usciate da questa
+lezione sapendo fare i materiali: è molto, molto complicato.'' Quello che il docente si
+aspetta è che, alla fine del ciclo, se si vuole \textbf{scurire un legno} perché piace
+più scuro, si sappia \textbf{dove andare a toccare} dentro un materiale; e che si sappia
+\textbf{parlare con gli artisti} quando si vogliono dare indicazioni precise su ciò che
+serve.
+
+La struttura della lezione, e quindi del capitolo, è questa:
+\begin{enumerate}
+  \item l'attesa, l'annuncio e il progetto di partenza
+        (sezione~\ref{gd22:sec:attesa});
+  \item che cos'è un \textbf{materiale}, e perché è codice
+        (sezione~\ref{gd22:sec:cosa});
+  \item come si \textbf{assegna} e come si \textbf{crea} un materiale
+        (sezioni~\ref{gd22:sec:assegnare}--\ref{gd22:sec:creare});
+  \item materiali e \textbf{shader}: perché i giochi ``compilano gli shader''
+        (sezione~\ref{gd22:sec:shader});
+  \item il \textbf{Material Editor}: preview, grafo, Details, il nodo di uscita
+        (sezione~\ref{gd22:sec:editor});
+  \item la \textbf{matematica dei colori}: RGB, vettori, canali
+        (sezione~\ref{gd22:sec:rgb});
+  \item le \textbf{texture} e le operazioni: moltiplicare, sommare, desaturare; il
+        calcolo per ogni pixel (sezione~\ref{gd22:sec:texture});
+  \item il \textbf{PBR in pratica}: Metallic, Roughness, Specular
+        (sezione~\ref{gd22:sec:pbr});
+  \item le texture collegate agli altri pin: \textbf{maschere} e texture impacchettate
+        (sezione~\ref{gd22:sec:maschere});
+  \item le \textbf{coordinate UV} e il tiling (sezione~\ref{gd22:sec:uv});
+  \item la pausa: Sonic, Mario e la filosofia di Nintendo
+        (sezione~\ref{gd22:sec:pausa});
+  \item la \textbf{revisione} degli interni arricchiti
+        (sezione~\ref{gd22:sec:revisione});
+  \item le \textbf{istanze} dei materiali e i \textbf{parametri}
+        (sezione~\ref{gd22:sec:istanze});
+  \item il \textbf{task} (libero) e la chiusura (sezione~\ref{gd22:sec:task});
+  \item un cenno a ciò che resta del pacchetto di slide, per la lezione successiva
+        (sezione~\ref{gd22:sec:seguito}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Prima della lezione: l'annuncio e il progetto di partenza}
+\label{gd22:sec:attesa}
+
+I primi minuti della registrazione sono l'attesa prima dell'inizio, e del parlato in
+aula resta poco.\footnote{In questi minuti il riconoscimento vocale ha prodotto
+soprattutto frasi in loop e brani estranei alla lezione (si veda il commento in testa
+al file): sono omessi.} Si capiscono due cose. La prima è un annuncio: la lezione di
+oggi comincia un argomento che ``potrebbe durare più lezioni'', non si sa esattamente
+quante; la prossima volta si farà un'altra cosa (il ritorno all'interior design), e
+questa verrà chiusa ``in teoria la volta dopo''. La seconda è una premessa personale:
+il docente non sta bene e ha poca voce, e si scusa in anticipo.
+
+\paragraph{Un progetto con lo Starter Content.} La prima richiesta è pratica:
+\begin{quote}
+Vi chiederei di aprire un progetto che avete e che ha dentro lo \textbf{Starter
+Content}, così siamo già lì pronti. Non state a farne uno nuovo: aprite direttamente uno
+che avete già. L'importante è che abbia \textbf{dei materiali}, che non sia totalmente
+vuoto.
+\end{quote}
+La slide di apertura (figura~\ref{gd22:fig:materiali}, accanto alla definizione) dice lo
+stesso: creare un nuovo progetto, o aprirne uno di prova, e aggiungervi lo Starter
+Content (dalla finestra \emph{Add Content to the Project}), o assicurarsi che lo
+contenga. A chi non ha Unreal a disposizione sul computer il docente chiede di seguire
+lo stesso: ``prendi note e guarda la documentazione di Unreal; purtroppo c'è poco da
+fare da quel punto di vista''.
+
+% ---------------------------------------------------------------------
+\section{Che cos'è un materiale}
+\label{gd22:sec:cosa}
+
+``Cosa sono i materiali?'' È un discorso già introdotto nelle lezioni precedenti
+(sezione~\ref{gd14:sec:pbr}), e il docente lo riprende dalla geometria.
+
+\paragraph{La mesh e le sue facce.} Una \textbf{mesh} è un insieme di \textbf{punti} e
+di \textbf{connessioni} fra questi punti; sui punti sono definite le \textbf{facce} che
+si vengono a creare (sezione~\ref{gd11:sec:mesh}). Il \textbf{materiale} dice
+\textbf{che cosa deve esserci sopra queste facce}. Nell'esempio della slide (una
+scacchiera di colori con sopra sfere cromate, figura~\ref{gd22:fig:materiali}) è il
+materiale che dice: questa parte è di questo colore, quest'altra di quest'altro; questa
+parte riflette la luce, quest'altra no; e così via.
+
+\begin{definition}[Materiale]
+Un \textbf{materiale} è un \textbf{insieme di informazioni sulla superficie} di un
+oggetto tridimensionale: un asset che si assegna ai modelli 3D (le \emph{mesh}) e che
+definisce il tipo di superficie che la mesh mostra. Le informazioni vanno dal
+\textbf{colore} alla \textbf{riflettività}, dalle \textbf{imperfezioni} della
+superficie alla \textbf{trasparenza}, fino a effetti molto più complessi.
+\end{definition}
+
+\slidefig{img/GD/gd22-materiali}{Che cos'è un materiale: un asset assegnato alle mesh
+che ne definisce la superficie (colore, riflessi, imperfezioni, trasparenza, eccetera).}{slide
+\emph{Materials (Shaders)}}{gd22:fig:materiali}
+
+\paragraph{Un materiale è codice.} Perché le informazioni possono essere così tante e
+così diverse? Perché, ``e lo vedremo nel corso di questa lezione'', un materiale
+\textbf{non è altro che un pezzo di codice}, ``ed essendo un pezzo di codice gli
+possiamo far dire praticamente quello che vogliamo''. L'esempio è
+\emph{Overwatch}: molti personaggi hanno degli \textbf{scudi} semitrasparenti, con un
+motivo a esagoni, e quando lo scudo si interseca con la geometria del livello compare
+una \textbf{linea luminosa} che segue la geometria nel punto di intersezione. Il docente
+mostra lo screenshot di uno scudo ``stile Overwatch'' e lo commenta così:
+\begin{quote}
+Questo è un materiale che dice all'engine: abbiamo questa geometria qui; deve avere
+\textbf{queste caratteristiche visive in queste condizioni}. È tutto codice che
+definisce cosa fare con questa superficie.
+\end{quote}
+
+\paragraph{Solo visivi, e sulla GPU.} I materiali sono \textbf{puramente visivi}: si
+parla di codice eseguito a livello di \textbf{GPU} (``poi vedremo le differenze tra
+CPU e GPU''), che va a influenzare, ``tendenzialmente unicamente'', l'aspetto visivo
+delle cose.\footnote{Nella trascrizione ``differenze tra GPU e GPU'': la distinzione è
+evidentemente fra CPU e GPU. Il ``tendenzialmente'' del docente è giusto: un materiale
+può anche spostare i vertici di una mesh (l'ingresso \emph{World Position Offset},
+visibile nel nodo di uscita), ma lo fa solo per la grafica, senza toccare collisioni e
+logica di gioco.} Per questo sono asset che \textbf{si assegnano ai modelli 3D}.
+
+% ---------------------------------------------------------------------
+\section{Come si assegna un materiale}
+\label{gd22:sec:assegnare}
+
+\paragraph{Il cubo e il suo materiale.} Il docente prende il suo ``cubo classico'' e
+guarda in basso a destra, nel pannello \emph{Details}: la mesh del cubo è quella, e
+``la mesh di per sé non ha materiale, in teoria è invisibile''. Unreal però la mostra
+con un \textbf{materiale di base}, ``perché altrimenti non si vedrebbe assolutamente
+nulla''. Sotto c'è la sezione \textbf{Materials}, e a una mesh può essere assegnato
+\textbf{più di un materiale}. Il materiale di base del cubo è il
+\texttt{BasicShapeMaterial} di Unreal, il materiale bianco ``tranquillo'' di partenza.
+
+\paragraph{La lente e il colore verde.} Un ripasso di scorciatoia: il tastino con la
+\textbf{lente d'ingrandimento} accanto al materiale porta al punto del Content Browser
+in cui il materiale è conservato. Lì si nota un'altra convenzione:
+\begin{quote}
+In Unreal le cose sono segnalate a base di \textbf{colori}: i \textbf{materiali hanno
+colore verde}. È una cosa unicamente di Unreal; altri engine fanno cose diverse.
+\end{quote}
+
+\slidefig{img/GD/gd22-assegnare}{Assegnare e modificare i materiali dal pannello
+Details di una mesh; nel Content Browser i materiali sono evidenziati in verde.}{slide
+\emph{Materials (Shaders)}}{gd22:fig:assegnare}
+
+\paragraph{Tre modi (almeno).} Si può quindi prendere una mesh inserita nel gioco
+(``restiamo sulle mesh 3D: ci sono altre cose tridimensionali che non sono
+necessariamente mesh, ma stiamo su quello per ora'') e \textbf{cambiarle il
+materiale}. La slide dice che si può fare ``in molti modi diversi''
+(figura~\ref{gd22:fig:assegnare}); il docente ne mostra tre.
+\begin{enumerate}
+  \item \textbf{Trascinare} un altro materiale dal Content Browser sulla mesh nella
+        scena (o nel campo del materiale): ``e così abbiamo cambiato il materiale''. Il
+        nuovo è più lucido, riflette la luce in maniera diversa: ``è il discorso sul
+        physically based rendering che abbiamo fatto, e lo rivedremo perché torna''.
+  \item Aprire il \textbf{menu a tendina} del campo del materiale e scegliere dalla
+        lista di tutti i materiali del progetto.
+  \item Selezionare un materiale nel Content Browser e premere la
+        \textbf{freccetta} accanto al campo. ``Questa freccettina non vuol dire
+        indietro: vuol dire \textbf{usa quello che hai selezionato} nel browser.''
+        Torna utile quando si cerca qualcosa in una lunga lista: lo si seleziona, si
+        clicca sulla freccia, e non si deve trascinare niente.
+\end{enumerate}
+Un consiglio generale di usabilità: ``Unreal è molto amichevole per quanto riguarda il
+\textbf{drag and drop}: se c'è un campo così, potete quasi sempre trascinarci dentro
+qualcosa.''
+
+\paragraph{Non solo superfici 3D.} Scorrendo la lista, il docente fa notare che i
+materiali non servono solo alle forme 3D: sono informazioni su ciò che si vuole
+rappresentare su una superficie, e alcuni sono legati, per esempio, al
+\textbf{testo}. Se si mette un materiale per il testo su un oggetto tridimensionale,
+``non funziona granché, perché non è pensato per quello''.
+
+% ---------------------------------------------------------------------
+\section{Come si crea un materiale}
+\label{gd22:sec:creare}
+
+``Il modo migliore per affrontare la cosa è non stare dentro l'engine, ma dentro il
+Content Browser: creiamoci un materiale da zero e andiamo a vedere cosa succede.'' Tutto
+quello di cui si parla nella lezione, ricorda il docente, è segnato nelle slide.
+\begin{enumerate}
+  \item In una cartella qualsiasi del progetto: \textbf{tasto destro}, e nella sezione
+        \emph{Create Basic Asset} si sceglie \textbf{Material}
+        (figura~\ref{gd22:fig:creare}).
+  \item Unreal lo chiama \texttt{NewMaterial}; il docente lo rinomina
+        \texttt{TestMaterial}, ``così ci ricordiamo che non è una roba importante''.
+  \item Il nuovo asset ha un \textbf{asterisco}: ``l'asterisco è comunemente usato
+        nella programmazione, in questo tipo di programmi, per segnalare che qualcosa
+        \textbf{non è salvato}''. Quando si crea qualcosa non è salvato
+        automaticamente. ``La mia abitudine è premere \textbf{Ctrl+S} regolarmente.''
+  \item Con un \textbf{doppio clic} sul materiale lo si apre: è la schermata con cui si
+        costruiscono i materiali, il \textbf{Material Editor}.
+\end{enumerate}
+
+\slidefig{img/GD/gd22-creare}{A sinistra: creare un materiale dal menu del tasto destro
+nel Content Browser. A destra: la preview del materiale e i controlli della
+telecamera.}{slide \emph{Materials (Shaders)}}{gd22:fig:creare}
+
+% ---------------------------------------------------------------------
+\section{Materiali e shader}
+\label{gd22:sec:shader}
+
+Prima di guardare l'editor, una nota importante sulla terminologia. ``Potrebbe esservi
+capitato di sentire la parola \textbf{shader}.'' Chi ha giocato a certi giochi tripla A
+ha visto una schermata che dice \emph{compiling shaders}; lo stesso Unreal, quando si
+avvia, dice che sta compilando gli shader.
+\begin{quote}
+Gli shader sono i material: per quello che ci interessa a noi, sono praticamente
+\textbf{la stessa cosa con due nomi diversi}. Uno shader è un blocco di codice che dà
+informazioni sulla rappresentazione visiva di qualcosa.
+\end{quote}
+Il titolo stesso della lezione lo dice: \emph{Materials (Shaders)}.
+
+\paragraph{Perché si compilano.} Gli shader vanno \textbf{compilati} al momento del
+lancio di un'applicazione perché il modo in cui vengono compilati \textbf{cambia a
+seconda dell'hardware}. Schede grafiche diverse richiedono modi diversi di compilarli
+per renderli interpretabili dalla scheda e dalle sue \textbf{API} (Vulkan e così via,
+``tutta una serie di cose che ci interessano un po' poco''). Per questo:
+\begin{itemize}
+  \item su \textbf{console} non si aspetta: tutti hanno lo stesso identico hardware
+        (stessa scheda grafica, stessa CPU), quindi chi fa i giochi può
+        \textbf{precompilare} gli shader e distribuirli già pronti;
+  \item su \textbf{PC} bisogna compilarli per la propria macchina, all'installazione o
+        al lancio: ``se giocate all'ultimo \emph{Monster Hunter}, se lo beccate in
+        saldo, calcolate che dovete aspettare venti minuti che compila tutti gli shader
+        per il vostro sistema''. Su console, ``via, pronto, è andato''.
+\end{itemize}
+
+\begin{remark}[Approfondimento: il codice dietro i nodi]
+Il Material Editor è un \textbf{linguaggio visivo}: ogni grafo di nodi viene tradotto
+da Unreal in codice \textbf{HLSL} (il linguaggio di shading di DirectX), che a sua
+volta viene compilato per la piattaforma di destinazione. Il docente lo accenna più
+avanti, quando cita GLSL e HLSL fra i ``linguaggi usati per gli shader'' e racconta di
+aver imparato a fare queste cose ``con codice, proprio formule matematiche''. La
+compilazione per ogni combinazione di hardware e impostazioni è anche la causa dei
+piccoli scatti (\emph{shader stutter}) che si notano in alcuni giochi PC quando uno
+shader viene compilato la prima volta durante il gioco invece che in anticipo.
+\end{remark}
+
+% ---------------------------------------------------------------------
+\section{Il Material Editor}
+\label{gd22:sec:editor}
+
+``Detto ciò, cosa stiamo osservando qui?'' Il docente avverte: ``se avete bisogno di
+chiarificazioni, fermatevi: questa è una puntata che entra molto nel tecnico''.
+
+\subsection{La preview}
+
+In alto a sinistra c'è la \textbf{preview} del materiale che si sta creando. Un
+materiale appena creato è una \textbf{sfera nera}, ``strana'', che non ha nessuna
+informazione su cosa deve fare. I controlli della telecamera della preview (slide
+\emph{The Preview Viewport}, figura~\ref{gd22:fig:creare}) sono:
+\begin{itemize}
+  \item \textbf{tasto sinistro} e trascinamento: ruotare, per vederlo da più punti;
+  \item \textbf{tasto centrale}: spostare la vista (sinistra, destra, su, giù);
+  \item \textbf{tasto destro}: avvicinarsi e allontanarsi (zoom).
+\end{itemize}
+
+\paragraph{Cambiare la mesh della preview.} Si può cambiare la mesh usata come
+riferimento per il materiale. Le icone della preview offrono forme di base (sfera,
+cubo, piano, cilindro); in più, se si seleziona una mesh nel Content Browser e si preme
+il tasto con il ``mattoncino'', la preview usa quella mesh (nella versione del docente
+compare addirittura un pop-up per sceglierla). Il docente prova con un oggetto dello
+Starter Content (``il libro no, perché è un po' banale'') e nota che l'effetto è ``un
+po' così'', perché quella mesh non è pensata per quel materiale. ``Di solito si tiene la
+\textbf{sfera} come punto di partenza''; per vedere come funziona su una mesh specifica
+si cambia la forma della preview. Il docente torna alla sfera.
+
+\subsection{Il grafo e i nodi}
+
+\slidefig{img/GD/gd22-editor}{Il Material Editor e i pannelli Details (a sinistra); la
+creazione dei nodi con il tasto destro (a destra). ``I hope you like vector
+math.''}{slide \emph{Materials (Shaders)}}{gd22:fig:editor}
+
+A destra c'è lo spazio con la \textbf{griglia}, dove stanno tutti i calcoli che si
+fanno. E qui la prima connessione con quello che si sa già:
+\begin{quote}
+I material funzionano \textbf{esattamente come i Blueprint}: abbiamo un diagramma fatto
+di \textbf{blocchi di codice} che possono essere connessi tramite linee che attaccano
+\textbf{ingressi e uscite}. Con il tasto destro potete selezionare cosa inserire nella
+vostra pipeline grafica.
+\end{quote}
+La slide precisa la differenza (figura~\ref{gd22:fig:editor}): invece di essere uno
+strumento di \emph{visual scripting}, il Material Editor definisce \textbf{una serie di
+operazioni su numeri}. Si crea un nodo come nei Blueprint (tasto destro, si scrive ciò
+che serve); i nodi sono ``per lo più operazioni matematiche: entrano numeri, escono
+numeri''; e sono tantissimi, ``cercateli online se volete usarli''. La slide si chiude
+con un augurio: \emph{``I hope you like vector math''}.
+
+\paragraph{Una parentesi organizzativa.} A questo punto il docente annuncia che la
+correzione dei task si farà dopo la pausa: ``l'ho anticipata perché c'è una persona
+che deve andare via alle 15:30, quindi facciamo una parte della lezione prima''.
+
+\paragraph{Gli shader sono matematica.} Il primo nodo da provare è una
+\textbf{costante} (\emph{Constant}): inserisce un valore costante nei calcoli. Ed è
+importante ricordarselo:
+\begin{quote}
+Gli shader, i material, sono \textbf{matematica}. Tutto quello che facciamo in questa
+struttura sono \textbf{calcoli vettoriali}. Spero che ve la siate cavata bene con la
+matematica nel vostro percorso di studi, perché gli shader sono una delle parti più
+intense, a livello matematico, del creare un videogioco. Sono anche una parte
+\textbf{molto specialistica}.
+\end{quote}
+
+\paragraph{Ingressi e uscite.} La slide \emph{Base Nodes} (figura~\ref{gd22:fig:nodi})
+fissa le regole: ogni nodo ha \textbf{ingressi a sinistra} e \textbf{uscite a destra};
+alcuni ingressi hanno valori predefiniti, ma \textbf{le uscite devono sempre essere
+collegate a qualcosa}; come nei Blueprint, si trascinano ingressi e uscite per
+collegarli. Il docente lo ripete più avanti con una frase netta: ``se non connettete il
+vostro output a qualcosa che arriva all'output finale del material, è come se non
+l'aveste inserito: non porta da nessuna parte''.
+
+\slidefig{img/GD/gd22-nodi}{I nodi: ingressi a sinistra, uscite a destra; le uscite
+devono sempre essere collegate a qualcosa.}{slide \emph{Materials
+(Shaders)}}{gd22:fig:nodi}
+
+\subsection{Il pannello Details e il tipo di superficie}
+
+In basso a sinistra c'è il pannello \textbf{Details}, che dà le informazioni di base
+del tipo di superficie su cui si lavora. In alto c'è scritto, per esempio,
+\textbf{Surface}: è il \emph{Material Domain}, e cliccandoci si possono scegliere
+diversi tipi di superficie: \emph{User Interface}, \emph{Deferred Decal}, \emph{Light
+Function} e altri,\footnote{Nella trascrizione ``interfaccia dell'utente, the Fair
+Decaled Like Function'': le voci del menu \emph{Material Domain} di Unreal sono
+\emph{Surface}, \emph{Deferred Decal}, \emph{Light Function}, \emph{Volume},
+\emph{Post Process}, \emph{User Interface} e (nelle versioni recenti) altre ancora.}
+``che per ora non ci interessano''.
+
+\paragraph{Che cos'è un decal.} Un \textbf{decal} è una \textbf{superficie proiettata
+su un'altra superficie}:
+\begin{quote}
+Se avete mai visto in un gioco delle macchie di sangue che sono su un muro, ma anche su
+una sedia, ma anche in parte sul pavimento, la stessa macchia di sangue, è perché è un
+decal proiettato sulle superfici che si incrociano con il volume che lo proietta.
+\end{quote}
+
+\paragraph{Surface, Opaque.} Per questa lezione interessa \textbf{Surface}, con il
+\emph{Blend Mode} \textbf{Opaque}: una superficie \textbf{non trasparente}, senza punti
+di semitrasparenza. Altri tipi di superficie possono averne; ``opaco vuol dire che non
+lascia passare la luce attraverso di sé, quindi non si può vedere quello che c'è
+dietro''. Il resto delle opzioni, per il momento, non interessa.
+
+\subsection{Il nodo di uscita e il Base Color}
+
+Aprendo un materiale nuovo ci si trova davanti \textbf{un nodo} già presente, grande,
+con molti ingressi.
+\begin{quote}
+Questo è il vostro \textbf{punto di arrivo}. Tutto quello che fate, tutti i calcoli che
+fate in un material, \textbf{sfociano all'interno di questo punto}.
+\end{quote}
+Se si vuole un materiale di base, senza calcoli, di un colore fisso, si può modificare
+direttamente questo nodo: cliccando sul quadratino nero accanto a \textbf{Base Color}
+si sceglie il colore. Il docente sceglie un blu, clicca OK, e Unreal
+\textbf{ricompila}:
+\begin{quote}
+Ogni volta che facciamo un cambiamento, deve ricompilare il materiale. Vi ricordate il
+discorso di prima? Gli shader vanno compilati.
+\end{quote}
+Con un turchese (``un violetto chiaro, pastello'', alla fine: ``ci interessa poco'') ha
+creato il suo primo materiale; lo salva, lo trascina sul cubo, e il cubo cambia colore.
+``Questa è proprio l'idea di base di come funziona ogni materiale.''
+
+% ---------------------------------------------------------------------
+\section{La matematica dei colori}
+\label{gd22:sec:rgb}
+
+Le condizioni di luce, ``come sappiamo bene'', cambiano il modo in cui vediamo un
+colore. Ma prima della luce, il colore stesso. Come nei Blueprint, l'ingresso del
+\emph{Base Color} ha un \textbf{pin} a cui si può attaccare qualcosa, ``e qui iniziamo
+a parlare di matematica vettoriale'': il docente vuole far capire cosa succede
+\textbf{sotto la superficie} del sistema, perché ``non è immediatamente intuitivo e
+richiede un paio di connessioni mentali un po' complicate da fare all'inizio.
+Diventano istintive col tempo.''
+
+\subsection{RGB, da 0 a 255 e da 0 a 1}
+
+``Chi di voi sa che cosa vuol dire \textbf{RGB}?'' \emph{Red, green, blue}: rosso,
+verde, blu. Antonino aggiunge che i valori vanno da 0 a 255, e il docente precisa:
+\begin{itemize}
+  \item sono \textbf{256} valori, perché lo zero conta come uno: $2^8$, dato che tutto
+        è in binario e ``i computer al livello più basso ragionano con 0 e 1'';
+  \item l'RGB è il modo in cui normalmente viene rappresentato un colore a schermo:
+        tre valori, tre colori che si mischiano in un \textbf{LED minuscolo} formato da
+        tre colori diversi (``poi non stiamo a parlare di diversi tipi di schermo'');
+  \item il mischiarsi dei tre dà una gamma di $256\times256\times256$ variazioni di
+        colore, nella definizione standard.
+\end{itemize}
+Ma c'è un ma:
+\begin{quote}
+Questo è vero a livello di concezione di come funzionano matematicamente i colori. Ma
+quando si lavora con gli shader (che sia nei material di Unreal, in \textbf{GLSL}, in
+\textbf{HLSL} o in altri linguaggi usati per gli shader) questi valori vanno
+\textbf{da 0 a 1}.
+\end{quote}
+Il valore 255 diventa 1.0, il 128 diventa circa 0.5, lo 0 resta 0.
+
+\subsection{Che cos'è un vettore}
+
+Con il tasto destro si cerca \emph{Constant} e si prende una costante a tre valori, un
+\textbf{Constant3Vector}. Prima di usarla, il docente si ferma su una definizione.
+\begin{definition}[Vettore]
+Un \textbf{vettore} è, ``nella maniera più brutale possibile'', \textbf{un gruppo di
+numeri}.
+\begin{itemize}
+  \item Un vettore a \textbf{un} elemento è un numero: 3 è un vettore a uno, detto
+        anche \textbf{scalare}. Di solito non lo si chiama nemmeno vettore: nel
+        Material Editor è semplicemente una \emph{Constant}.
+  \item Un vettore a \textbf{due} elementi è, per esempio, una coordinata nel piano:
+        $x = 3$, $y = 5$, cioè $(3, 5)$.
+  \item Un vettore a \textbf{tre} elementi è, per esempio, la \emph{Location} di un
+        oggetto nella scena: tre numeri.
+\end{itemize}
+\end{definition}
+
+\paragraph{RGB e XYZ sono la stessa cosa.} Selezionando l'oggetto di prova e
+guardando la sua \emph{Location}, si nota che i tre campi sono marcati con i colori
+\textbf{rosso, verde, blu}. Non è un caso: RGB è uno dei modi in cui si indicano i tre
+componenti di un vettore; l'alternativa è $x, y, z$ (o $x, z, y$, a seconda del
+sistema di coordinate, ``ma non stiamo a entrare nei dettagli''). Quindi una costante
+a tre elementi può rappresentare \textbf{o una coordinata nello spazio o un colore}:
+\begin{center}
+rosso $\leftrightarrow x$, \qquad verde $\leftrightarrow y$, \qquad blu
+$\leftrightarrow z$.
+\end{center}
+
+\paragraph{Fare il blu.} ``Se io voglio fare blu, cosa devo metterci, e dove?'' La
+risposta dello studente è giusta: $z = 1$. Il docente prova le combinazioni:
+\begin{itemize}
+  \item verde più blu, $(0, 1, 1)$: viene un \textbf{azzurro};
+  \item solo il verde: si azzera il blu, $(0, 1, 0)$;
+  \item solo il rosso: $(1, 0, 0)$.
+\end{itemize}
+Per essere più precisi, nel pannello \emph{Details} del nodo selezionato si clicca sul
+colore e compare il classico \textbf{selettore}; spostando il cursore si vedono cambiare
+i tre valori. Non è una posizione tridimensionale, anche se usa lo stesso linguaggio: è
+la \textbf{quantità di colore per ciascuno dei tre canali}, il \textbf{canale rosso},
+il \textbf{canale verde} e il \textbf{canale blu}. Collegando il primo pin del nodo, il
+pin bianco (l'uscita completa), al \emph{Base Color}, quel colore (il docente sceglie
+un arancione) diventa il colore del materiale. Per fare prima, un \textbf{doppio clic}
+sul nodo apre direttamente il selettore.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd22lab/.style={font=\scriptsize, align=center},
+  gd22vec/.style={-{Stealth}, thick},
+  x={(3cm,0cm)}, y={(0cm,3cm)}, z={(-1.5cm,-1.1cm)}]
+  % cubo dei colori
+  \coordinate (O) at (0,0,0);
+  \coordinate (R) at (0,0,1);
+  \coordinate (G) at (1,0,0);
+  \coordinate (B) at (0,1,0);
+  \draw[gray!60] (0,0,0)--(1,0,0)--(1,1,0)--(0,1,0)--cycle;
+  \draw[gray!60] (0,0,1)--(1,0,1)--(1,1,1)--(0,1,1)--cycle;
+  \draw[gray!60] (0,0,0)--(0,0,1) (1,0,0)--(1,0,1) (1,1,0)--(1,1,1) (0,1,0)--(0,1,1);
+  \draw[gd22vec, red!80!black] (O)--(0,0,1.35) node[gd22lab, left] {R ($x$)};
+  \draw[gd22vec, green!50!black] (O)--(1.35,0,0) node[gd22lab, right] {G ($y$)};
+  \draw[gd22vec, blue!80!black] (O)--(0,1.35,0) node[gd22lab, above] {B ($z$)};
+  % diagonale dei grigi
+  \draw[very thick, dashed, gray] (0,0,0)--(1,1,1);
+  \foreach \t/\k in {0.25/75,0.5/50,0.75/25} {
+    \fill[black!\k] (\t,\t,\t) circle (2.2pt);
+  }
+  \fill[black] (0,0,0) circle (3pt);
+  \node[gd22lab, below left] at (0,0,0) {nero\\$(0,0,0)$};
+  \filldraw[fill=white, draw=black] (1,1,1) circle (3pt);
+  \node[gd22lab, below right] at (1,1,1) {bianco $(1,1,1)$};
+  \fill[red] (0,0,1) circle (2.6pt);
+  \fill[green!70!black] (1,0,0) circle (2.6pt);
+  \fill[blue] (0,1,0) circle (2.6pt);
+  \fill[cyan] (1,1,0) circle (2.6pt);
+  \node[gd22lab, above right] at (1,1,0) {azzurro $(0,1,1)$};
+  \fill[yellow!90!black] (1,0,1) circle (2.6pt);
+  \node[gd22lab, below] at (1,0,1) {giallo $(1,1,0)$};
+  \fill[magenta] (0,1,1) circle (2.6pt);
+  \node[gd22lab, left] at (0,1,1) {magenta $(1,0,1)$};
+  \node[gd22lab, anchor=west] at (1.3,0.3,0) {diagonale dei grigi:\\tre canali
+    uguali,\\es.\ $(0.5,0.5,0.5)$};
+\end{tikzpicture}
+\caption{Un colore è un vettore a tre elementi, con ogni canale da 0 a 1: il cubo dei
+colori RGB. Agli angoli i colori puri; sulla diagonale, dove i tre canali sono uguali,
+i grigi, dal nero $(0,0,0)$ al bianco $(1,1,1)$. Ricostruzione schematica.}
+\label{gd22:fig:cubo}
+\end{figure}
+
+\subsection{Nero, bianco e grigi}
+
+Una regola da tenere a mente (figura~\ref{gd22:fig:cubo}):
+\begin{quote}
+Quando si parla di colori, $(0, 0, 0)$ è il \textbf{nero}; $(1, 1, 1)$ è il
+\textbf{bianco}. Il \textbf{grigio} è qualunque valore che ha \textbf{lo stesso valore
+per tutti e tre i canali}. Parità dei tre canali è il grigio.
+\end{quote}
+Tutti e tre a 0 è il nero puro, tutti e tre a 1 il bianco puro.
+
+\subsection{I canali singoli}
+
+Il nodo del colore non ha solo l'uscita della ``somma'' dei tre canali: ha anche le
+\textbf{uscite singole} per R, G e B. Servono se si vuole lavorare sui canali
+individuali, o se si lavora con qualcosa come una \textbf{texture impacchettata}, che
+ha texture diverse su canali diversi (``per motivi che vedremo più avanti'', e in
+effetti li si vede nella sezione~\ref{gd22:sec:maschere}).
+
+\paragraph{Un numero dove serve un colore.} Se si collega al \emph{Base Color} solo
+l'uscita del canale rosso, il risultato non è rosso. Dietro le quinte Unreal ``fa un
+sacco di calcoli un po' diversi da quello che vi aspettate'': ha ricevuto \textbf{un
+numero} invece di un vettore a tre, e allora \textbf{costruisce un vettore a tre da quel
+numero}, con lo stesso valore nei tre canali. Cioè un grigio.
+\begin{quote}
+Lavorare con i materiali è una questione di \textbf{esperienza}, per capire cose che
+Unreal non ti dice. Non preoccupatevene troppo: più fate esperienza, più questa
+esperienza vi viene.
+\end{quote}
+
+\paragraph{L'imprecisione dei float.} Un'ultima nota pratica: se capita di vedere
+valori come \texttt{1.19e-7} o \texttt{-0.8e-...} dove ci si aspetta uno zero preciso,
+è l'\textbf{imprecisione dei numeri in virgola mobile}: ``i calcoli dei computer non
+sono mai esattamente precisi'', ogni tanto ``si sballano'' di pochissimo. Non lo si
+noterà quasi mai come un problema: è una questione di come quei numeri vengono
+rappresentati per l'utente.\footnote{Nella trascrizione ``1.19 e meno 0.8'': sono
+quasi certamente valori in notazione esponenziale come $1.19\times10^{-7}$, cioè numeri
+piccolissimi, praticamente zero, prodotti dall'arrotondamento dei float.}
+
+% ---------------------------------------------------------------------
+\section{Le texture e le operazioni sui colori}
+\label{gd22:sec:texture}
+
+\subsection{Perché un nodo invece del selettore?}
+
+Una studentessa fa la domanda giusta: a cosa serve questo nodo, se nel \emph{Base
+Color} ci sono già i valori RGB e si possono impostare da lì? ``È una domanda
+legittima, e te lo faccio vedere subito.''
+
+\paragraph{Il Texture Sample.} Con il tasto destro si cerca \emph{texture} e si prende
+un \textbf{Texture Sample}. Questo nodo ha un campo, nel pannello \emph{Details}, che si
+chiama \emph{Texture}.
+\begin{quote}
+Vi ricordate quando vi ho detto che le \textbf{texture non sono material}? Noi abbiamo i
+material, e i material \textbf{usano} le texture, perché possiamo caricare una texture
+dentro un material. ``Caricare'' non è la parola giusta, ma come metafora funziona.
+\end{quote}
+Il docente cerca \emph{Wood}, sceglie una texture di legno, la collega al \emph{Base
+Color}: ecco un materiale di legno (figura~\ref{gd22:fig:basecolor}).
+
+\slidefig{img/GD/gd22-basecolor}{Il Base Color richiede un colore (un vettore RGB): i
+nodi principali sono il Texture Sample e il Constant3Vector. Il pannello Details mostra
+i dettagli del nodo selezionato, ed è lì che si modificano i valori.}{slide
+\emph{Materials (Shaders)}}{gd22:fig:basecolor}
+
+\subsection{Tingere il legno: moltiplicare}
+
+``Se volessi tingere questo legno di un colore diverso, come potrei fare?'' La
+risposta non c'è ancora (``non lo so'', risponde onestamente la studentessa: ``giusto,
+perché non l'abbiamo ancora visto''). Ma all'inizio il docente aveva detto che è tutta
+matematica vettoriale, e allora:
+\begin{quote}
+Questo colore io posso \textbf{moltiplicarlo}. Inserisco un nodo \textbf{Multiply} e
+moltiplico i due valori tra loro: e questo mi \textbf{tinge il legno} di questo colore.
+\end{quote}
+È una risposta potenziale alla domanda: si vuole proprio quella texture, ma si vuole
+che il legno ``faccia finta di essere un legno verniciato, perché siamo in una casa di
+villeggiatura molto particolare''. Con un colore più vivo l'effetto è più evidente.
+
+\paragraph{Perché non viene blu.} Il docente moltiplica il legno per un azzurro e
+chiede: perché il risultato non è blu? La studentessa ipotizza che ``sommi'' il
+marrone con l'azzurro sopra: ``è giusto, ma l'operazione matematica che hai detto è
+sbagliata, perché non è una somma: è una \textbf{moltiplicazione}''. Il risultato non
+è blu: è \textbf{marrone per blu}, che dà un verde scuro.
+
+\subsection{Sommare: tutto verso il bianco}
+
+``Adesso ti faccio vedere cosa succede se fai invece una somma, un \textbf{Add}.
+Secondo te?'' ``Li sovrappone e basta.'' Il docente prova, e il legno diventa
+chiarissimo, quasi bianco. Uno studente propone la spiegazione (si stanno sommando i
+valori di colore della texture e della costante), e il docente la completa:
+\begin{quote}
+Stiamo lavorando su una scala che va da 0.0 a 1.0, con lo 0.0 che è il nero, nessun
+colore, e l'1.0 che è tutto il colore. Se sommo due vettori di colore, \textbf{vanno
+verso il bianco}. Se i calcoli vanno sopra 1 o sotto 0, vengono \textbf{clampati},
+tagliati via, e resta il bianco piatto o il nero piatto.
+\end{quote}
+Con un'eccezione: i colori \textbf{emissive}, ``ma lo vediamo in un'altra lezione''
+(sezione~\ref{gd22:sec:seguito}). La regola pratica:
+\begin{itemize}
+  \item per \textbf{mischiare} due texture, o una texture e un colore, si
+        \textbf{moltiplica};
+  \item se le si \textbf{somma}, le si spinge \textbf{verso il bianco};
+  \item se le si \textbf{sottrae}, le si spinge \textbf{verso il nero}.
+\end{itemize}
+Uno studente osserva che moltiplicare, invece, abbassa necessariamente i valori: se si
+moltiplicano due valori come $0.3 \times 0.3$ il risultato ($0.09$) è più basso di
+entrambi. ``Ottima osservazione'': infatti il legno tinto è molto scuro, e con un
+colore più chiaro diventa più chiaro. Ci sono anche altri metodi per mischiare le
+texture, ``che vedremo più avanti'': lo scopo dell'esempio non è dire ``si fa così'',
+ma introdurre \textbf{l'idea di ragionare sui colori matematicamente}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd22lab/.style={font=\scriptsize, align=center},
+  gd22bar/.style={draw=black!60, minimum width=0.55cm, anchor=south}]
+  \newcommand{\gdbar}[4]{% x, valore, colore, etichetta
+    \fill[#3] (#1-0.25,0) rectangle (#1+0.25,#2*2.2);
+    \draw[black!50] (#1-0.25,0) rectangle (#1+0.25,#2*2.2);
+    \node[gd22lab, below] at (#1,0) {#4};}
+  % assi
+  \foreach \ox/\tit in {0/{Legno (texel)}, 2.6/{Colore (costante)}, 5.6/{Multiply},
+                        8.6/{Add (clamp a 1)}} {
+    \draw[black!40] (\ox-0.55,0)--(\ox+1.55,0);
+    \draw[black!20, dashed] (\ox-0.55,2.2)--(\ox+1.55,2.2);
+    \node[gd22lab, font=\scriptsize\bfseries] at (\ox+0.5,2.65) {\tit};
+  }
+  \node[gd22lab, anchor=east] at (-0.6,2.2) {1.0};
+  \node[gd22lab, anchor=east] at (-0.6,0) {0.0};
+  % legno (0.55, 0.35, 0.20)
+  \gdbar{0}{0.55}{red!70}{R}\gdbar{0.5}{0.35}{green!60!black}{G}\gdbar{1}{0.20}{blue!70}{B}
+  % colore (0.30, 0.60, 0.90)
+  \gdbar{2.6}{0.30}{red!70}{R}\gdbar{3.1}{0.60}{green!60!black}{G}\gdbar{3.6}{0.90}{blue!70}{B}
+  % multiply (0.165, 0.21, 0.18)
+  \gdbar{5.6}{0.165}{red!70}{R}\gdbar{6.1}{0.21}{green!60!black}{G}\gdbar{6.6}{0.18}{blue!70}{B}
+  % add (0.85, 0.95, 1.0 clamp)
+  \gdbar{8.6}{0.85}{red!70}{R}\gdbar{9.1}{0.95}{green!60!black}{G}\gdbar{9.6}{1.0}{blue!70}{B}
+  \node[gd22lab, text width=2.4cm] at (6.1,-0.85) {più scuro di entrambi:\\il blu non
+    ``vince''};
+  \node[gd22lab, text width=2.6cm] at (9.1,-0.85) {verso il bianco;\\B $=1.1 \to 1$};
+\end{tikzpicture}
+\caption{Moltiplicare e sommare un texel di legno, $(0.55, 0.35, 0.20)$, con un azzurro,
+$(0.30, 0.60, 0.90)$. La moltiplicazione, canale per canale, dà $(0.165, 0.21, 0.18)$:
+un colore scuro, non blu. La somma dà $(0.85, 0.95, 1.10)$, e il blu oltre 1 viene
+tagliato (\emph{clamp}): quasi bianco. Valori di esempio.}
+\label{gd22:fig:operazioni}
+\end{figure}
+
+\subsection{La domanda di Lorenzo: e se si normalizzasse?}
+
+Lorenzo propone un'alternativa matematica: sommando è vero che una componente può
+superare il valore unitario; ma se dopo l'\emph{Add} si chiamasse una
+\textbf{normalizzazione}, in modo che la somma delle tre componenti diventi uno, non si
+otterrebbe un'operazione simile alla ``somma'' che si aveva in testa?
+\begin{quote}
+Assolutamente sì, e questo è il bello (tra virgolette) di lavorare con i materiali: è
+matematica, \textbf{puoi ottenere il risultato in mille maniere diverse}. C'è un sacco
+di gente che si diverte a fare gli shader. Noi lo stiamo facendo con un sistema a nodi;
+io ho imparato a fare queste robe con il codice, proprio con formule matematiche. Se ti
+viene in mente di farlo, fallo, e guarda che risultati ottieni.
+\end{quote}
+Ci sono comunque altri metodi per mischiare più texture, che si vedranno più avanti.
+``Il mio scopo è che iniziate a ragionare su come convertire queste cose in numeri.''
+
+\begin{remark}[Approfondimento: che cosa fa davvero la normalizzazione]
+L'idea funziona, con una precisazione. Il nodo \textbf{Normalize} di Unreal non porta a
+uno la \emph{somma} delle componenti, ma la \emph{lunghezza} del vettore:
+$\hat{c} = c / \lVert c \rVert$, con $\lVert c \rVert = \sqrt{r^2 + g^2 + b^2}$.
+Dividere tutti i canali per uno stesso numero conserva i \textbf{rapporti} fra i canali
+(la tinta), ma cambia la \textbf{luminosità}: un colore normalizzato in questo modo ha
+canali al massimo pari a 1, e non può essere più chiaro di così. Dividere per la somma,
+$c / (r + g + b)$, come nella proposta di Lorenzo, dà invece colori sempre piuttosto
+scuri (un grigio diventa $(1/3, 1/3, 1/3)$). In entrambi i casi la somma seguita dalla
+normalizzazione produce una tinta ``a metà strada'' fra le due di partenza, pesata
+dalle loro intensità: è una forma di miscela, diversa dalla moltiplicazione (che
+filtra un colore attraverso l'altro). Per una miscela controllata con un peso esplicito,
+lo strumento standard è il \textbf{Lerp} (interpolazione lineare,
+sezione~\ref{gd22:sec:seguito}).
+\end{remark}
+
+\subsection{Una texture è un'immagine; i calcoli sono per pixel}
+
+\paragraph{Un PNG.} Con un doppio clic sulla texture si apre il suo editor: è un
+\textbf{PNG}. Il docente toglie l'alfa, che non serve. Le texture di base di Unreal
+``hanno dimensioni enormi'' (questa è anche relativamente piccola; ce ne sono di
+gigantesche nei pacchetti).
+
+\paragraph{Quale pixel?} Ed ecco la domanda che può sorgere: la costante è sempre lo
+stesso colore, ma la texture ha un colore che varia tantissimo, ogni pixel con un RGB
+diverso. ``Che pixel sto prendendo io? Su che valori sto ragionando?''
+\begin{quote}
+I calcoli fatti dai materiali, i calcoli fatti dagli shader, sono fatti \textbf{su ogni
+singolo pixel dell'immagine}. Quindi non dovete ragionare in termini di ``sto pensando
+a numeri'': dovete ragionare in termini di ``sto pensando a \textbf{processi}'',
+processi che vengono applicati per ogni singolo pixel dell'immagine che stiamo
+osservando.
+\end{quote}
+Il termine tecnico è \textbf{fragment shader}, ``ma non ci interessa il lato preciso'':
+pixel non è il termine corretto, si parla di \emph{fragment}; pixel, fragment,
+\emph{texel} ``le vedremo in un altro momento''.
+
+\paragraph{Il percorso di un pixel.} Il docente punta il mouse su un punto della sfera
+e racconta che cosa succede lì (figura~\ref{gd22:fig:pixel}):
+\begin{enumerate}
+  \item il computer guarda quel pixel e dice: questo è un \emph{Texture Sample};
+  \item va a prendere il \textbf{punto della texture} corrispondente, in base alle
+        \textbf{UV} (``vedremo più avanti cosa sono'', sezione~\ref{gd22:sec:uv});
+  \item quel pixel della texture va \textbf{moltiplicato} per il valore costante
+        (``0.05, 0.628...'');
+  \item il risultato è il colore di quel pixel, che poi viene ancora modificato
+        \textbf{da tutti gli altri parametri} del nodo di uscita.
+\end{enumerate}
+Perché, ricorda, si lavora sempre con il \textbf{physically based rendering}: tutto
+quello fatto finora ha toccato solo il canale del \textbf{colore di base}, detto anche
+\emph{diffuse}, \emph{albedo} ``e una lunga serie di altre cose''. ``Ci siamo? Questa è
+una delle lezioni più tecniche e matematiche di cui parliamo. E sono semplificazioni,
+fatte da Unreal per evitare di perdere la testa nel memorizzare formule matematiche.''
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd22node/.style={draw, rounded corners=2pt, minimum height=0.85cm,
+                   font=\scriptsize, align=center, fill=gray!8},
+  gd22out/.style={draw, very thick, rounded corners=2pt, minimum height=2.6cm,
+                  minimum width=2.1cm, font=\scriptsize, align=left, fill=orange!8},
+  gd22lab/.style={font=\scriptsize, align=center},
+  gd22arr/.style={-{Stealth}, thick}]
+  % sfera con pixel
+  \shade[ball color=brown!60] (0,0) circle (0.9);
+  \draw[red, thick] (0.25,0.2) rectangle (0.38,0.33);
+  \node[gd22lab] at (0,-1.25) {un pixel\\(\emph{fragment})};
+  % uv
+  \node[gd22node] (uv) at (2.6,0.9) {Coordinate UV\\del pixel $(u,v)$};
+  \node[gd22node, fill=brown!15] (tex) at (2.6,-0.6) {Texture Sample\\(legno)};
+  \node[gd22node, fill=cyan!10] (con) at (5.2,0.9) {Constant3Vector\\$(0.05,0.63,\ldots)$};
+  \node[gd22node, fill=yellow!15] (mul) at (5.2,-0.6) {Multiply};
+  \node[gd22out] (out) at (8.3,0.1) {\textbf{Nodo di uscita}\\[2pt]
+     $\bullet$ Base Color\\ \quad Metallic\\ \quad Specular\\ \quad Roughness\\
+     \quad \ldots};
+  \draw[gd22arr, red] (0.4,0.3) to[bend left=20] (uv.west);
+  \draw[gd22arr] (uv) -- node[gd22lab, right] {quale texel?} (tex);
+  \draw[gd22arr] (tex) -- (mul);
+  \draw[gd22arr] (con) -- (mul);
+  \draw[gd22arr] (mul.east) -- ($(out.west)+(0,0.55)$);
+  \node[gd22lab, text width=3.4cm] at (8.3,-1.85) {colore del pixel, poi combinato
+    con gli altri ingressi dal calcolo della luce};
+\end{tikzpicture}
+\caption{Lo stesso grafo viene eseguito per ogni pixel: le coordinate UV del pixel
+dicono quale punto della texture leggere; quel colore viene moltiplicato per la costante
+e arriva al Base Color, dove il calcolo della luce lo combina con gli altri ingressi del
+PBR. Ricostruzione schematica.}
+\label{gd22:fig:pixel}
+\end{figure}
+
+\subsection{Desaturare}
+
+Un altro esempio di operazione. ``Mettiamo che questa texture di legno sia un po'
+troppo accesa: sto facendo un gioco depresso, tristissimo, la voglio meno colorita.''
+Si potrebbe lavorare di \emph{post processing} (``vedremo in un altro momento cos'è''),
+ma si può fare nel materiale: si cerca un nodo che si chiama \textbf{Desaturation}
+(``non ci interessa l'umidità'', scherza il docente sui risultati della ricerca), che
+mette la texture in \textbf{bianco e nero}.\footnote{Nella trascrizione ``Stessa
+Setturazione'': il nodo è \emph{Desaturation}.}
+\begin{itemize}
+  \item Per decidere \textbf{quanto} desaturare si collega all'ingresso
+        \emph{Fraction} una costante, e questa volta \textbf{non è un vettore}: è uno
+        \textbf{scalare}, un numero unico (``ci servirà come termine nel futuro'').
+  \item $0.0$: nessuna desaturazione; $0.5$: metà desaturata; $1$: desaturazione
+        totale.
+\end{itemize}
+Dietro le quinte, i valori RGB di ogni pixel vengono \textbf{appiattiti allo stesso
+numero}, ``perché vi ricordate che il grigio è quando hanno tutti lo stesso valore''.
+Detto terra-terra: i calcoli veri sono un po' più complessi, ma per non dover rifare
+ogni volta la stessa formula (``fare la somma, poi diviso 3, eccetera, per ottenere la
+media dei valori''), c'è un nodo che \textbf{include direttamente quella formula}.
+\begin{quote}
+Noi lavoriamo sempre con calcoli matematici che però, in molti nodi, sono
+\textbf{tradotti in qualcosa di più facilmente comprensibile}, più compatto rispetto a
+fare tutti i calcoli a mano.
+\end{quote}
+Come sempre, passando il mouse su un nodo compare una spiegazione di come
+funziona.\footnote{Il docente dice ``se cliccate Ctrl e Alt vi dà una spiegazione'':
+nell'editor di Unreal la descrizione del nodo compare come \emph{tooltip} passandoci
+sopra con il mouse; in alcune versioni tenendo premuti Ctrl+Alt il tooltip si espande
+con la documentazione completa.} Il cubo, adesso, è fatto di legno desaturato.
+
+\begin{remark}[Approfondimento: la formula della desaturazione]
+La desaturazione di Unreal non usa la media semplice dei tre canali, ma una
+\textbf{media pesata} in base alla sensibilità dell'occhio (il verde ``pesa'' più del
+rosso, e il rosso più del blu): il nodo ha un parametro \emph{Luminance Factors} che
+contiene proprio quei pesi. Il risultato è la \textbf{luminanza} $L$ del colore, e la
+desaturazione parziale è un'interpolazione fra il colore originale e il grigio
+$(L, L, L)$: con \emph{Fraction} $= f$, il risultato è $(1-f)\,c + f\,(L,L,L)$. È lo
+stesso schema del Lerp, che le slide presentano nella lezione successiva.
+\end{remark}
+
+\paragraph{Non un elenco di nodi.} ``Non vi farò un elenco di tutti i nodi di questo
+sistema, perché sono tantissimi; né un esempio di tutte le operazioni matematiche.''
+Questa è un'\textbf{infarinatura di base}:
+\begin{quote}
+Se vi appassiona, se vi incuriosisce per andare a fare meglio i vostri materiali, vi
+incoraggio ad andare a studiarli per i fatti vostri; altrimenti stiamo qui un intero
+corso, perché imparare a fare i materiali, imparare a fare gli shader, potrebbe essere
+un corso a sé stante. Esaminiamo solo la superficie, per sapere come muoverci se
+volessimo modificare degli shader, e per sapere come \textbf{parlare con degli artisti}
+se volessimo dare indicazioni più precise su cosa ci serve.
+\end{quote}
+Tutto è riassunto nelle slide; l'interfaccia è ``la vecchia versione di Unreal'', non
+rifatta ``perché non cambia niente per quello che dobbiamo fare''.
+
+% ---------------------------------------------------------------------
+\section{Il PBR in pratica: Metallic, Roughness, Specular}
+\label{gd22:sec:pbr}
+
+\subsection{Il ripasso}
+
+``Piccolo ripassino veloce sul PBR, perché adesso andiamo a introdurne i concetti in
+pratica.'' La slide \emph{PBR -- Physically Based Rendering}
+(figura~\ref{gd22:fig:pbr}) ricorda che Unreal, come in generale gli engine moderni,
+renderizza le scene con il PBR, un metodo di rendering usato per
+\textbf{approssimare la fisica realistica della luce}, e che il PBR, come approccio,
+\textbf{divide il materiale di una mesh in parti separate}. Il colore è solo una di
+queste: l'\textbf{albedo} (detto anche \emph{colour}, \emph{base colour},
+\emph{diffuse} o con altri nomi). \textbf{Roughness}, \textbf{metalness} e
+\textbf{specular} danno invece altre informazioni sul materiale di cui è fatto un
+oggetto.
+
+\slidefig{img/GD/gd22-pbr}{Il PBR divide il materiale in parti separate: l'albedo (a
+sinistra), la roughness, le texture del flusso di lavoro \emph{metalness} (albedo $+$
+metalness $+$ roughness $=$ risultato) e lo specular (a destra).}{slide
+\emph{Materials (Shaders)}}{gd22:fig:pbr}
+
+\paragraph{Il giallo della parete.} Perché servono? Il docente indica la parete gialla
+dell'aula:
+\begin{quote}
+Un oggetto dello stesso colore, il giallo di quella parete lì: se è una superficie
+metallica, visivamente ci sembrerà diverso che se è una superficie di plastica o se è
+una parete. Questa differenza \textbf{non è data dal colore}: è data dal
+\textbf{materiale}, e la differenza dei materiali è basata su \textbf{come il materiale
+reagisce alla luce}: se la riflette, se è lucido, se è speculare.
+\end{quote}
+
+\paragraph{La domanda con l'asterisco.} La differenza fra una roughness molto bassa e
+lo specular, la domanda rimasta in sospeso dal capitolo~\ref{gd14:cap:luci}, riceve
+una risposta sincera: ``non è tantissimo importante da sapere, perché entriamo in campi
+di rendering 3D tecnici che, sinceramente, anche io non conosco perfettamente bene. Sono
+due modi diversi di ragionare sull'ottica del rendere qualcosa riflettente, e Unreal ce
+li fornisce entrambi.'' La cosa importante, più delle distinzioni precise, è un'altra:
+\begin{quote}
+Il risultato finale è dato \textbf{dall'insieme di tutti questi fattori}. Se non
+riuscite a ottenere qualcosa modificando un valore, un parametro di un materiale, vale
+la pena dare un'occhiata agli altri, per vedere se modificando qualcuno di questi altri
+valori vi torna utile.
+\end{quote}
+È anche ciò che dice la slide sullo specular: \emph{``all these values depend on each
+other for the final result''}.
+
+\subsection{I materiali veri dello Starter Content}
+
+Per dare ``una piccola ottica di riferimento iniziale'', il docente apre lo Starter
+Content (che, come ogni pacchetto scaricato, è diviso in cartelle) e va in
+\emph{Materials}.
+\begin{itemize}
+  \item Il materiale dei \textbf{mattoni} è ``più complesso, e organizzato proprio come
+        un Blueprint'' per tutti i calcoli che deve fare, con cose che sporgono e così
+        via. Tutti quei calcoli seguono una serie di passaggi che si vedranno: che ruoli
+        hanno, che effetti hanno, ``per poter creare un materiale che ha il risultato
+        voluto e che non sembri semplicemente \textbf{un disegno di legno su una
+        superficie di plastica}''.
+  \item Il confronto è con il legno appena creato: l'unica indicazione data è la
+        texture da usare, e la luce reagisce in modo piatto. Il materiale effettivo del
+        \textbf{legno} dello Starter Content ha ``molte più informazioni'' (``tutto
+        sporco, tra l'altro''), e cambia il modo in cui reagisce alla luce.
+  \item Si vede ancora meglio con un materiale \textbf{fantascientifico}: la luce si
+        riflette \textbf{solo su certe parti} del materiale, non su tutte. ``Non vi
+        piace che sia così riflettente? Vi piace la roba sci-fi, ma non così
+        riflettente? Potete andare a modificare le parti che causano questo
+        riflesso'', e la lezione mostra come.
+\end{itemize}
+
+\subsection{Gli ingressi del nodo di uscita}
+
+Tolta la desaturazione, il docente torna al nodo di uscita: ``questi sono i valori del
+nostro PBR''. Ci sono \emph{Base Color}, \emph{Metallic}, \emph{Specular},
+\emph{Roughness}, \emph{Anisotropy}, \emph{Emissive Color}, \emph{Normal},
+\emph{Tangent} e altri ancora, ``bla bla bla''. Per ora interessano i quattro elementi
+fondamentali della pipeline di rendering fisico: \textbf{Base Color},
+\textbf{Metallic}, \textbf{Specular} e \textbf{Roughness}
+(tabella~\ref{gd22:tab:pbr}).
+
+\paragraph{Tutto a zero.} Se si mettono tutti a $0.0$, l'unica informazione che resta è
+\textbf{il colore}: ``tutti gli altri calcoli cancellati''. Riapplicando il materiale
+al cubo, la reazione alla luce è quasi inesistente. Ci sono zone in ombra (il sole crea
+l'ombra da un lato), ma il \textbf{riflesso} della luce che si vede sul pavimento sul
+cubo non c'è più. Questi valori sono proprio le informazioni su che tipo di superficie
+è, su quale materiale fisico la compone.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.17\textwidth}p{0.29\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{Ingresso} & \textbf{Tipo} & \textbf{Che cosa dice} & \textbf{Estremi} \\
+\midrule
+Base Color & Colore: vettore RGB & Il colore della superficie (albedo, diffuse) &
+  Nodi tipici: Texture Sample, Constant3Vector \\
+Metallic & Numero (float, 0--1) & Quanto la superficie è di metallo & 0: non è
+  metallo; 1: è metallo. Nel mondo reale non ci sono vie di mezzo \\
+Roughness & Numero (float, 0--1) & Quanto la superficie è ruvida & 0: perfettamente
+  lucida; 1: completamente opaca (\emph{matte}) \\
+Specular & Numero (float, 0--1) & Quanto la superficie è riflettente & 0: per niente
+  riflettente; 1: completamente riflettente \\
+\bottomrule
+\end{tabular}
+\caption{I quattro ingressi fondamentali del PBR, come li presentano le slide
+\emph{Base Nodes}. ``Tutti questi valori dipendono l'uno dall'altro per il risultato
+finale.''}
+\label{gd22:tab:pbr}
+\end{table}
+
+\slidefig{img/GD/gd22-valori}{Metallic, Roughness e Specular: ingressi numerici da 0 a 1.
+Nella slide della roughness la nota: ``fate attenzione alle costanti''.}{slide
+\emph{Materials (Shaders)}}{gd22:fig:valori}
+
+\subsection{Metallic}
+
+Il primo valore è \textbf{quanto è metallica} la superficie.
+\begin{quote}
+Nella vita reale, una cosa \textbf{o è metallica o non lo è}, e se è metallica reagisce
+alla luce in una maniera particolare. Infatti, nei tempi andati, metallic era un
+\textbf{sì o no}; adesso è un valore, perché se vogliamo aggiustare meglio queste cose,
+possiamo.
+\end{quote}
+La slide lo dice così: \emph{``in our world there is no in-between, but we can opt to
+create something not realistic to achieve a better/cooler effect''}.
+
+\paragraph{Metallic a 1, roughness a 0.} ``Se mettiamo metallic a 1.0, cosa è
+successo?'' Uno studente dice che è diventato uno specchio: ``non proprio, è diventato
+una superficie di \textbf{metallo levigatissimo}'', perché la roughness è rimasta a
+$0.0$. È metallo perfettamente liscio, e il metallo è riflettente: sul cubo si vede un
+aspetto metallico che riflette lo spazio intorno, pur mantenendo sotto la texture del
+legno.
+
+\paragraph{Lo specchio bianco e il metallo nero.} Il docente toglie la texture e il
+colore per apprezzare solo l'effetto del materiale, e rimette il bianco.
+\begin{itemize}
+  \item Una sfera di \textbf{puro metallo bianco}, perfettamente liscia, è
+        ``praticamente uno specchio''. Anche lasciando \emph{Specular} a zero, il
+        fatto che sia puro metallo puramente bianco vuol dire che \textbf{riflette tutto
+        quello che la circonda}.
+  \item Se la si fa di \textbf{puro metallo nero}, non si vede niente, ``perché non c'è
+        niente che può riflettere''.
+  \item Alzando leggermente verso il bianco, già inizia a riflettere, pur scurendo un
+        po' le cose.
+\end{itemize}
+``Tutti questi fattori vanno insieme.''
+
+\paragraph{Metallic e specular, a braccetto.} ``Per ora non state a vedere la
+differenza tra metallic e specular: interessa più a Unreal, per sapere come riflettere
+le cose a livello di calcoli.'' La sintesi: \emph{metallic} segnala \textbf{quanto è
+metallica} una superficie, \emph{specular} \textbf{quanto è riflettente}; ``le due cose
+vanno abbastanza a braccetto''. Riportando metallic a 0, la superficie non è più
+riflettente: resta solo il grigio di base, un po' più chiaro.
+
+\paragraph{Mezzo metallo.} Si può alzare metallic a $0.5$: un \textbf{semimetallico}
+``che non esiste nella realtà'', dove i metalli non si fondono con altre cose per
+diventare metalli parziali. Ma ``potendo manipolare, possiamo fare un po' come
+vogliamo''.
+
+\subsection{Roughness}
+
+Fin qui la sfera è perfettamente liscia: perfettamente metallica e perfettamente
+liscia, riflette tutto quello che c'è intorno.
+\begin{quote}
+L'acciaio delle posate con cui mangiate è molto liscio ed è molto riflettente. Non è
+perfettamente liscio a livello microscopico, quindi non è perfettamente uno specchio,
+ma riflette le cose che ci sono intorno. La classica cosa da bambini: guardate in un
+\textbf{cucchiaio} e c'è il vostro riflesso \textbf{ribaltato}, perché i raggi di luce
+rimbalzano lungo i lati del cucchiaio.
+\end{quote}
+La \textbf{roughness}, un altro valore del PBR, è \textbf{quanto è ruvida} la
+superficie: $0$ perfettamente liscia, $1$ completamente ruvida, ``o \textbf{matte}, se
+vogliamo usare il termine inglese'', così ruvida che anche qualcosa di perfettamente
+metallico non riflette più niente.
+\begin{itemize}
+  \item \textbf{Roughness 1}: è la finitura \emph{matte} di certe automobili, ``anche
+        da corsa, o chic'', che non hanno la carrozzeria lucida ma una carrozzeria che
+        non riflette.
+  \item \textbf{Roughness 0.5}: una superficie metallica non levigata, ma neanche
+        totalmente ruvida: ``si inizia a vedere che è un pomo di metallo'', si nota la
+        ``metallicità'' (``un termine un po' inventato'').
+  \item \textbf{Roughness 0.2}: si vede ancora di più. ``Più abbassiamo la roughness,
+        più iniziamo a notare i \textbf{riflessi dell'ambiente} che ci circonda.''
+\end{itemize}
+
+\paragraph{La plastica.} Il caso opposto: roughness a $0$ (perfettamente lucida),
+metallic a $0$ (non metallico) e \textbf{specular alzato}, ``perché se lo manteniamo a
+zero non ci sono riflessi''.
+\begin{quote}
+Abbiamo sostanzialmente \textbf{plastica}; questo è il modo in cui la interpreto io.
+Non è metallica, ma è perfettamente liscia.
+\end{quote}
+Riducendo un po' lo specular, la stessa superficie può diventare altro: ``magari non è
+plastica, magari è un \textbf{pavimento di pietra}, qualcosa di molto costoso''; o una
+perla, ``leggermente più rough''. In ogni caso una superficie in grado di riflettere
+parzialmente ciò che la circonda. ``E giocando con tutti questi valori possiamo
+modificare i materiali in base a ciò di cui abbiamo bisogno.''
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[gd22lab/.style={font=\scriptsize, align=center}]
+  \foreach \row/\met/\col in {0/1/gray!55, 1/0/orange!70!brown} {
+    \foreach \i/\r in {0/0, 1/0.2, 2/0.5, 3/1} {
+      \pgfmathsetmacro\op{(1-\r)*(0.85*\met+0.55*(1-\met))}
+      \pgfmathsetmacro\sz{0.12+0.3*\r}
+      \begin{scope}[shift={(\i*2.3,-\row*2.2)}]
+        \ifnum\met=1
+          \shade[ball color=\col] (0,0) circle (0.72);
+          % riflesso dell'ambiente (orizzonte) solo per il metallo liscio
+          \pgfmathsetmacro\envop{(1-\r)*0.8}
+          \begin{scope}
+            \clip (0,0) circle (0.72);
+            \fill[cyan!40, opacity=\envop] (-0.72,0.05) rectangle (0.72,0.72);
+            \fill[brown!50, opacity=\envop] (-0.72,-0.72) rectangle (0.72,-0.05);
+          \end{scope}
+        \else
+          \shade[ball color=\col] (0,0) circle (0.72);
+        \fi
+        \fill[white, opacity=\op] (-0.25,0.27) circle (\sz);
+      \end{scope}
+    }
+  }
+  \foreach \i/\r in {0/0, 1/0.2, 2/0.5, 3/1} {
+    \node[gd22lab] at (\i*2.3,-3.25) {roughness $\r$};
+  }
+  \node[gd22lab, anchor=east] at (-1.0,0) {Metallic 1\\(metallo)};
+  \node[gd22lab, anchor=east] at (-1.0,-2.2) {Metallic 0\\specular alto\\(``plastica'')};
+  \node[gd22lab, text width=2.1cm] at (0,1.15) {specchio,\\posate};
+  \node[gd22lab, text width=2.1cm] at (2.3,1.15) {riflessi\\dell'ambiente};
+  \node[gd22lab, text width=2.1cm] at (4.6,1.15) {``pomo\\di metallo''};
+  \node[gd22lab, text width=2.1cm] at (6.9,1.15) {\emph{matte}\\(carrozzeria)};
+  \draw[-{Stealth}] (-0.7,-3.7) -- (7.6,-3.7) node[midway, below, gd22lab]
+    {più ruvida $\Rightarrow$ riflessi più larghi, deboli e sfocati, fino a sparire};
+\end{tikzpicture}
+\caption{Le prove del docente in sintesi. In alto un metallo bianco: con roughness 0 è
+quasi uno specchio che riflette l'ambiente, con roughness 1 è un metallo \emph{matte}.
+In basso un materiale non metallico, perfettamente liscio e con lo specular alzato:
+``plastica'', che diventa via via opaca. Ricostruzione schematica, non un rendering.}
+\label{gd22:fig:sfere}
+\end{figure}
+
+\subsection{Le costanti dietro i pin}
+
+``Se vogliamo tirare fuori i numeri da questa cosa, possiamo inserirli a mano qui: e
+questa è una cosa nuova.'' Ed ecco la risposta completa alla domanda iniziale
+(perché un nodo e non il selettore del nodo di uscita):
+\begin{quote}
+Quando selezionate un valore direttamente nel nodo di uscita, quello che succede in
+realtà è che dietro le quinte \textbf{c'è una costante come questa}, applicata
+automaticamente se non entra niente nel pin. Quella costante la possiamo prendere,
+inserire qui, e modificarne il valore da qua; oppure \textbf{usare quel valore per
+qualunque altro calcolo}, come abbiamo fatto per la desaturazione.
+\end{quote}
+È la nota della slide sulla roughness: \emph{``Please take notice of Constants''}.
+
+\paragraph{Un parquet.} Il docente torna al legno e lavora sui valori in concerto:
+\begin{itemize}
+  \item alza la roughness: ``stiamo iniziando a creare un legno più simile alla
+        possibile superficie del legno'';
+  \item per un legno più lucido e levigato la abbassa a $0.2$: ``qualcosa che si
+        avvicina di più a un \textbf{parquet}, perché il parquet è lavorato per essere
+        lucido, levigato, bello da vedere'';
+  \item con lo \textbf{specular} controlla la quantità di riflessi;
+  \item ``non mi piace così'': abbassa ancora un po' la roughness, e il parquet c'è.
+\end{itemize}
+
+\begin{remark}[Approfondimento: lo specular secondo la documentazione di Unreal]
+La slide sul PBR rimanda alla documentazione ufficiale sui \emph{physically based
+materials}. Lì le cose sono un po' più precise di quanto la lezione abbia bisogno, e
+chiudono la domanda con l'asterisco del capitolo~\ref{gd14:cap:luci}:
+\begin{itemize}
+  \item il \textbf{Base Color} di un metallo non è il suo ``colore'' in senso diffuso:
+        è il colore dei suoi \textbf{riflessi} (per questo il metallo bianco liscio è
+        uno specchio e quello nero non riflette nulla, come nelle prove del docente);
+  \item lo \textbf{Specular} conta solo per i materiali \textbf{non metallici}: con
+        Metallic a 1 viene ignorato. Il suo valore predefinito è $0.5$, che corrisponde
+        alla riflettanza di circa il 4\% tipica della maggior parte dei materiali non
+        metallici, e la documentazione consiglia di lasciarlo così nella grande
+        maggioranza dei casi;
+  \item la \textbf{Roughness} è invece il parametro che si modifica di continuo: dice
+        quanto i riflessi sono nitidi o sfocati, per metalli e non metalli.
+\end{itemize}
+In altre parole: per controllare quanto una superficie sembra lucida si usa la
+roughness; lo specular serve a ritocchi fini (o, nelle versioni recenti, a cavità e
+micro-occlusioni, con una texture). Le prove della lezione, con lo specular portato a
+0 o a 1, servono a capire che i valori si influenzano, non a dare una ricetta.
+\end{remark}
+
+\subsection{L'esercizio}
+
+``Tutto chiaro finora? Vi lascio cinque, dieci minuti per mettere mano all'engine e
+iniziare a ritoccare questi valori, e prenderci la mano con calma.'' Durante
+l'esercizio (di cui la registrazione conserva poco)\footnote{In questi minuti il
+riconoscimento vocale ha riempito il silenzio con frasi in loop o captate da una fonte
+esterna: sono omesse.} il docente dà un consiglio:
+\begin{quote}
+Potete creare un materiale da zero, oppure modificarne uno. Ve lo dico terra-terra:
+\textbf{non siete pronti a creare un intero materiale da zero}, perché c'è un sacco di
+roba che ancora vi devo spiegare. Quindi iniziare a vedere che cosa succede quando
+cambiate certi valori potrebbe tornare utile.
+\end{quote}
+
+% ---------------------------------------------------------------------
+\section{Le texture negli altri pin: maschere e canali}
+\label{gd22:sec:maschere}
+
+``Un'ultima cosa che vi faccio vedere, così poi possiamo fare la nostra pausa
+ufficiale.'' I calcoli sono effettuati per ogni pixel, a partire da un punto di
+partenza che può essere, per esempio, un \emph{Texture Sample}. Il docente azzera tutto
+(``facciamo tutto zero'') e chiede:
+\begin{quote}
+Finora abbiamo connesso il sample di una texture al Base Color, e ci dà il colore. Se
+lo collego a \textbf{qualcos'altro}, cosa succede?
+\end{quote}
+
+\paragraph{Un vettore dove serve un numero.} Uno studente osserva che, essendo un
+vettore, ad alcuni parametri non andrà bene. ``Assolutamente vero, questa è la prima
+cosa'': non è detto che un vettore a tre numeri venga accettato da parametri che
+richiedono un solo valore. Per questo tipo di lavori, anticipa il docente, si tende a
+usare \textbf{un solo canale}, dato che sono valori individuali.
+
+\paragraph{Le texture impacchettate.} Il docente cerca fra le texture di esempio (``da
+qualche parte ci sono'') una di quelle che hanno \textbf{informazioni separate nei vari
+canali}: texture che non sono fatte per essere viste nel loro insieme, ma in cui
+\textbf{ogni canale ha una funzione diversa} a livello pratico. Ne collega il canale
+rosso alla roughness (``giusto per andare di uno solo''; in realtà si potrebbe
+collegare tutto, e Unreal convertirebbe automaticamente). Poi, siccome il rosso ha poco
+contrasto, collega l'uscita al \textbf{Metallic}, ``dove si vede di più''.
+\begin{quote}
+Cosa sta succedendo? La metallicità, la quantità di metallo presente in un certo
+pixel, \textbf{è basata su questa texture}. Invece di dire ``è tutto metallo'' o ``è
+tutto non metallo'', mi dice: \textbf{questo pixel è metallo, quest'altro no}.
+\end{quote}
+
+\paragraph{Il materiale fantascientifico.} È esattamente quello che fa il materiale
+sci-fi visto prima, con i riflessi solo su certe parti. Aprendolo:
+\begin{itemize}
+  \item la mappa del \emph{Metallic} usa una texture che \textbf{impacchetta
+        informazioni in canali diversi}, e dice: prendendo questa texture, solo queste
+        parti hanno un certo valore metallico, le altre un valore diverso (con un nodo
+        \textbf{Lerp}, ``che vedremo successivamente''; qualcuno in aula lo conosce
+        già, ``ok, nessun problema allora'');
+  \item tutto il materiale è costruito \textbf{con una sola texture}: invece di avere i
+        colori integrati, viene moltiplicata per un \textbf{colore di base}, e il
+        risultato va nel \emph{Base Color}. Cambiando quel colore si cambia tutta la
+        texture, ``fatta unicamente attraverso una sola texture basata sugli altri
+        canali''.
+\end{itemize}
+\begin{definition}[Maschera]
+Una texture usata come \textbf{maschera} è una texture collegata a un ingresso del
+materiale (metallic, roughness, specular, \ldots) per dire: applica questo valore
+\textbf{solo e unicamente se ti trovi in un certo punto} di questa mappa. Una texture
+\textbf{impacchettata} (\emph{packed}) usa i suoi canali R, G, B (e alfa) per
+contenere maschere diverse, ciascuna in scala di grigi.
+\end{definition}
+``Spero che si stia creando un'immagine mentale di come funziona questo tipo di
+ragionamento. Siete molto bravi, siete una classe molto carica, e mi fa molto
+piacere.'' Il \textbf{Normal}, l'ingresso delle normali, è rinviato alla lezione
+successiva.
+
+\paragraph{Il fastidio di Ctrl+Z.} Una nota pratica: si può annullare con Ctrl+Z, ma
+``la rottura'' quando si lavora con i materiali è che a ogni Ctrl+Z l'editor deve
+\textbf{ricalcolare tutto}, e ci mette sempre un po'.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd22lab/.style={font=\scriptsize, align=center},
+  gd22node/.style={draw, rounded corners=2pt, font=\scriptsize, align=center,
+                   minimum height=0.7cm, fill=gray!8},
+  gd22arr/.style={-{Stealth}, thick}]
+  % texture impacchettata: tre canali
+  \foreach \ch/\c/\y in {R/red/1.3, G/green!60!black/0, B/blue/-1.3} {
+    \begin{scope}[shift={(0,\y)}]
+      \fill[black] (0,0) rectangle (1,1);
+      \ifx\ch R \fill[white] (0,0) rectangle (0.5,0.5); \fill[white] (0.5,0.5) rectangle (1,1); \fi
+      \ifx\ch G \shade[left color=black, right color=white] (0,0) rectangle (1,1); \fi
+      \ifx\ch B \fill[white] (0.2,0.2) rectangle (0.8,0.8); \fill[black] (0.35,0.35) rectangle (0.65,0.65); \fi
+      \draw[\c, thick] (0,0) rectangle (1,1);
+      \node[gd22lab, \c, left] at (0,0.5) {\textbf{\ch}};
+    \end{scope}
+  }
+  \node[draw, dashed, fit={(-0.4,-1.4) (1.1,2.4)}, inner sep=3pt,
+        label={[gd22lab]above:texture impacchettata}] (pk) {};
+  \node[gd22node, fill=gray!20] (met) at (4.2,1.8) {Metallic};
+  \node[gd22node, fill=gray!20] (rou) at (4.2,0.5) {Roughness};
+  \node[gd22node, fill=gray!20] (oth) at (4.2,-0.8) {un altro ingresso\\(o un Lerp)};
+  \draw[gd22arr, red] (1.1,1.8) -- (met);
+  \draw[gd22arr, green!60!black] (1.1,0.5) -- (rou);
+  \draw[gd22arr, blue] (1.1,-0.8) -- (oth);
+  \node[gd22lab, text width=4.4cm, anchor=west] at (5.4,0.5) {per ogni pixel, il valore
+    del canale (0 nero, 1 bianco) dice \textbf{quanto} applicare: ``questo pixel è
+    metallo, quest'altro no''};
+\end{tikzpicture}
+\caption{Una texture impacchettata: tre maschere in scala di grigi nei tre canali,
+ciascuna collegata a un ingresso diverso del materiale. Ricostruzione schematica.}
+\label{gd22:fig:maschere}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Le coordinate UV e il tiling}
+\label{gd22:sec:uv}
+
+\paragraph{Dove siamo nella texture.} ``Spero che sia chiaro, a livello mentale, come
+funzionano i calcoli che passano da texture a matematica: stiamo sempre lavorando su
+vettori che prendono i pixel di un certo punto in base alle \textbf{UV}.'' Le UV sono
+\textbf{la cosa che ci indica in che punto della texture ci troviamo}. Si vedranno più
+nel dettaglio, ma l'indice di queste coordinate parte da un nodo che si chiama
+\textbf{Texture Coordinate}. Nel materiale sci-fi le coordinate vengono poi
+``spostate'' in modi diversi per trasformare una griglia di esagoni in una griglia
+fatta di griglie di esagoni.
+
+\paragraph{Il tiling.} Sul cubo, una faccia corrisponde esattamente alla texture, uno
+a uno. Il nodo \emph{Texture Coordinate} ha due valori, \textbf{UTiling} e
+\textbf{VTiling}:
+\begin{quote}
+Il \textbf{tiling} è lo zoom, barra lo \emph{stretch}, della $x$ e della $y$, che in
+questo caso si chiamano \textbf{U} e \textbf{V} per differenziarle dalle coordinate
+spaziali. U è l'\textbf{orizzontale}, V il \textbf{verticale}.
+\end{quote}
+Perché U e V? Il docente recita l'alfabeto all'indietro: X, Y, Z sono già prese dalle
+coordinate spaziali, e le lettere immediatamente precedenti sono U, V (e W, ``che c'è
+anche quella, ma non ci interessa'').\footnote{La W è usata, per esempio, come quarta
+coordinata nelle coordinate omogenee e, nelle texture 3D, come terza coordinata di
+texture (UVW).}
+\begin{itemize}
+  \item Per \textbf{allargare} le maglie: $0.5$ e $0.5$ (la texture si ripete metà
+        delle volte, quindi appare più grande).
+  \item Per \textbf{ridurle}: $2$ e $2$ (la texture si ripete due volte per lato,
+        quindi appare più piccola).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[gd22lab/.style={font=\scriptsize, align=center}]
+  \newcommand{\gdcheck}[3]{% x, n, etichetta
+    \begin{scope}[shift={(#1,0)}]
+      \pgfmathsetmacro\s{2.4/#2}
+      \foreach \i in {1,...,#2} \foreach \j in {1,...,#2} {
+        \pgfmathparse{mod(\i+\j,2)}
+        \ifdim\pgfmathresult pt=0pt
+          \fill[brown!55] ({(\i-1)*\s},{(\j-1)*\s}) rectangle ++(\s,\s);
+        \else
+          \fill[brown!20] ({(\i-1)*\s},{(\j-1)*\s}) rectangle ++(\s,\s);
+        \fi }
+      \draw[thick] (0,0) rectangle (2.4,2.4);
+      \node[gd22lab] at (1.2,-0.45) {#3};
+    \end{scope}}
+  \gdcheck{0}{2}{UV Tiling $0.5$\\maglie più larghe}
+  \gdcheck{3.3}{4}{UV Tiling $1$\\una faccia $=$ una texture}
+  \gdcheck{6.6}{8}{UV Tiling $2$\\maglie più piccole}
+  \draw[-{Stealth}] (0,2.7) -- (2.4,2.7) node[midway, above, gd22lab] {U};
+  \draw[-{Stealth}] (-0.3,0) -- (-0.3,2.4) node[midway, left, gd22lab] {V};
+\end{tikzpicture}
+\caption{Il tiling delle coordinate UV sulla stessa faccia: con valori minori di 1 la
+texture si ingrandisce, con valori maggiori di 1 si ripete più volte e si rimpicciolisce.
+Ricostruzione schematica.}
+\label{gd22:fig:tiling}
+\end{figure}
+
+\paragraph{Il pavimento di parquet.} A che cosa serve in pratica? Se si fa un
+materiale per il \textbf{parquet} di un pavimento, si può mettere \textbf{un solo
+piano} e ridurre le UV, invece di mettere quindici pannelli diversi ripetuti. ``Quando è
+meglio fare una cosa, quando è meglio l'altra? La parola magica in questo corso è
+sempre: \textbf{dipende}.'' Il docente ripete che queste sono ``le basi, le basi, le
+basi'', ma che almeno chi vuole metterci le mani ora sa dove guardare.
+
+\paragraph{Il frutto di Scanlabs.} I materiali possono diventare molto più complessi.
+Il docente apre il materiale di un \textbf{frutto} di un pacchetto Scanlabs:
+``ha tutta una serie di calcoli per ottenere il risultato necessario e farlo sembrare
+il più possibile un vero frutto''.\footnote{Nella trascrizione ``PlayStation Labs'';
+più avanti il docente apre la cartella ``Scanlabs Materials'', ed è quasi certamente lo
+stesso pacchetto, già usato nel capitolo~\ref{gd14:cap:luci}
+(sezione~\ref{gd14:sec:scanlabs}).}
+
+\begin{remark}[Approfondimento: il tiling e la scala, secondo Totten]
+Christopher W. Totten (\emph{An Architectural Approach to Level Design}) nota che i
+level designer trattano i materiali ``soprattutto a livello visivo'', ma che le
+questioni pratiche dell'uso dei materiali in architettura sono utilissime, per esempio
+per far sembrare meno ``scatolose'' le stanze e per far sì che le superfici
+``texturizzate in modo realistico'' sembrino davvero i materiali reali che vogliono
+rappresentare. Parlando degli editor di livelli, osserva anche che le texture si
+\textbf{ripetono automaticamente} (\emph{tiling}) sulle superfici e che, quando una
+texture è proiettata da una sola direzione, sui lati corti di un solido appare
+schiacciata. Il tiling delle UV è il primo strumento per tenere sotto controllo la
+\textbf{scala} di una texture: un parquet con le assi larghe come un'automobile, o i
+mattoni grandi come francobolli, tradiscono subito l'artificio.
+\end{remark}
+
+% ---------------------------------------------------------------------
+\section{La pausa: Sonic, Mario e la filosofia di Nintendo}
+\label{gd22:sec:pausa}
+
+``Prima di parlare di istanze, facciamo la pausa adesso.'' Lorenzo, che deve andare
+via, saluta (``se vuoi, puoi andare''), e il docente lascia la classe libera di
+rilassarsi e di continuare a sperimentare; dopo la pausa si correggeranno i task, ``e
+intanto riposo un po' la voce''. Non va proprio così: durante la pausa uno studente gli
+chiede che cosa pensa di \textbf{Sonic}, e ne nasce una conversazione lunga, che la
+registrazione conserva quasi per intero.\footnote{Prima e dopo la conversazione il
+riconoscimento vocale ha prodotto di nuovo frasi in loop e brani estranei (si veda il
+commento in testa al file), omessi.} Non è parte della lezione, e il docente lo dice
+espressamente (``questa è tutta un'opinione personale, quindi non prenderla come parte
+della lezione''); ma tocca temi di cultura aziendale e di filosofia del design che
+tornano utili, e il capitolo la riporta come tale.
+
+\subsection{Quale Sonic?}
+
+``La risposta a questa domanda è: \textbf{quale} Sonic?'' I film, i fumetti (e ce ne
+sono tanti), i giochi 2D, quelli 3D, quelli 2D in 3D, \emph{Adventure},
+\emph{Generations} (``molto carino; boss finale pessimo, ma quella è una tradizione''),
+\emph{Forces} e \emph{Frontiers}, l'open world (che al docente non piacciono). L'opinione
+generale:
+\begin{itemize}
+  \item Sonic è stato \textbf{rivoluzionario} quando è nato, negli anni Novanta:
+        ``forse la prima e unica mascotte che ha effettivamente rivaleggiato con Mario
+        all'epoca''. È ancora molto popolare, e la popolarità garantisce vendite; ma non
+        fa i numeri di Mario.
+  \item La differenza è che \textbf{Mario ha rivoluzionato i giochi 2D} in più di
+        un'occasione, e il passaggio al 3D ha rivoluzionato i giochi 3D: i platform di
+        oggi sono ancora basati su \emph{Super Mario 64}, ``la radice di
+        quell'albero genealogico''. Sonic, quando è passato al 3D, ``si è schiantato
+        contro il muro, e ci sono voluti quindici anni per riprendersi''; e si trascina
+        dietro un'energia ``estremamente anni Novanta'', mentre Mario è senza tempo.
+  \item Ma è anche il vantaggio di Sonic: Mario ``è poco più di un avatar'', una
+        mascotte; Sonic è un \textbf{personaggio}, con molta più personalità. Il suo
+        grande successo oggi è nel \emph{franchising} (serie TV, film, fumetti, che il
+        docente sa essere fatti molto bene, con una lunga storia) e nelle comunità
+        online: ``la quantità di gente che si fa personaggi stile Sonic è
+        allucinante''. Anche se quella mentalità ``non mi prendi, sono più veloce'' è
+        molto anni Novanta.
+\end{itemize}
+
+\subsection{Il film di Mario e la ``giocattolosità''}
+
+Il discorso passa al film di \emph{Super Mario}. Per il docente è ``un prodotto di
+intrattenimento di consumo per famiglie'', molto più vicino a ``un parco di divertimenti
+fatto bene'' che a un film dello Studio Ghibli; ed è uscito in concomitanza con il parco
+a tema di Nintendo.\footnote{\emph{Super Nintendo World} ha aperto in Giappone (Osaka)
+nel 2021 e a Hollywood nel febbraio 2023; \emph{Super Mario Bros. -- Il film} è uscito
+nell'aprile 2023.} Il tono è ``un pochino Marvel'', perché si vuole costruire un
+universo condiviso; lo scopo è dare allo spettatore ``la possibilità di puntare allo
+schermo e dire: \emph{lo riconosco}, quello è il tracciato''. ``Una cosa cinica? Un po'
+sì, secondo me. È un approccio che funziona, perché la gente adora non uscire mai dalla
+propria comfort zone'', come dimostrerebbe la Marvel che, in difficoltà, riporta Robert
+Downey Jr. ``in una maniera così a caso''. Il che non toglie valore al divertimento:
+\begin{quote}
+Una montagna russa non ha il valore di un'opera d'arte come \emph{Delitto e castigo} di
+Dostoevskij. Non vuol dire che non sia divertente, e non vuol dire che non abbia la sua
+scienza, il suo studio, il suo campo artistico barra di design in cui si esprime.
+\end{quote}
+
+\paragraph{Un'azienda di giocattoli.} La chiave di lettura del docente:
+\begin{quote}
+\textbf{Nintendo non è un'azienda che fa videogiochi. Nintendo è un'azienda che fa
+giocattoli e che si è messa a fare videogiochi}, ed è una differenza grossa, che spiega
+molti dei loro atteggiamenti.
+\end{quote}
+Gli indizi, secondo lui, sono molti:
+\begin{itemize}
+  \item \textbf{Shigeru Miyamoto}, che ora si dedica soprattutto ai film di Mario, è
+        famoso anche per essere convinto che nei videogiochi \textbf{la storia non sia
+        particolarmente importante}. Per il docente è uno dei motivi per cui ci sono
+        così pochi giochi di \emph{Metroid}: a Miyamoto ``non interessano granché'', e
+        ogni tanto la serie viene affidata a studi esterni per tenerla in
+        vita.\footnote{È un'interpretazione del docente. È vero che diversi capitoli
+        della serie sono stati sviluppati da studi esterni (Retro Studios per i
+        \emph{Prime}, MercurySteam per \emph{Samus Returns} e \emph{Dread}).}
+  \item L'atteggiamento sul \textbf{copyright}: una volta, rigidissimo, al punto che i
+        video di gameplay dei giochi Nintendo venivano rimossi da YouTube. ``Hanno una
+        visione \textbf{puramente ludica}.''
+  \item Il doppiaggio: nel film Mario non è doppiato dal suo doppiatore storico,
+        Charles Martinet, che gli ha dato la voce per circa trent'anni, ma da una star,
+        \textbf{Chris Pratt}, ``perché stiamo facendo un prodotto di intrattenimento e
+        vogliamo un doppiatore famoso''. Una scelta in controtendenza rispetto a certe
+        tradizioni dei media giapponesi: la doppiatrice di Goku è la stessa da quando
+        Goku era un bambino, e ``per rispetto non l'hanno mai
+        cambiata''.\footnote{Masako Nozawa doppia Goku dal 1986 (il docente dice
+        ``dall'83''); è nata nel 1936.}
+  \item ``Non avrai mai un film di Super Mario con un momento di pathos, di elevata
+        cinematografia: non è quello lo scopo. Lo scopo è fare \textbf{l'estensione di
+        un giocattolo}'', come la serie animata dei Transformers serviva a vendere i
+        giocattoli dei Transformers. Prodotti anche di alto livello e divertenti, ``ma
+        comunque operazioni a fini pienamente commerciali''.
+\end{itemize}
+\emph{Zelda} è un discorso diverso: per il docente è la serie Nintendo con più
+\textbf{impronta autoriale}, e la userà spesso come esempio; ``vedremo cosa succede con
+il film''. Eppure anche lì gli elementi ricorrono come in Mario: il cattivo è sempre
+Ganon (``Ganon maiale non è Ganon super grosso, ok, ma è sempre Ganon''), il
+protagonista è sempre Link, la principessa da salvare è sempre Zelda, con una regola:
+\textbf{Zelda non può mai essere vista combattere}, e se combatte o si trasforma in un
+altro personaggio, o evoca altre creature. ``Io le trovo molto limitanti. Ma sono
+scelte di politica, di cultura aziendale, fatte nell'ottica del prodotto
+videogioco.''\footnote{Uno studente aggiunge che molte di queste scelte servono anche a
+promuovere \emph{Smash Bros.} e i parchi; il docente concorda sul fine commerciale. Un
+passaggio intermedio dello scambio è incomprensibile nella trascrizione
+(``Andromous'').}
+
+\subsection{Gunpei Yokoi e il ``pensiero laterale''}
+
+Da dove viene questa filosofia? Dalla storia dell'azienda, e da una persona.
+\begin{itemize}
+  \item Nintendo nasce nel \textbf{1889} come azienda di \textbf{carte da gioco}; c'è
+        stato perfino un periodo in cui aveva degli alberghi ``a ore''. Con il tempo
+        (``quando c'è stata una criminalizzazione del gioco d'azzardo'', dice il
+        docente) si sposta verso i \textbf{giocattoli}.
+  \item \textbf{Gunpei Yokoi} nasce come \textbf{designer di giocattoli}. È l'inventore
+        del \emph{Game \& Watch} e del \emph{Game Boy} (e del \emph{Game Boy Pocket}),
+        ha lavorato a \emph{Donkey Kong} e \emph{Metroid}, ed è ``la persona che ha
+        insegnato a Miyamoto come si fanno i videogiochi, partendo da come si fanno i
+        giocattoli''. Miyamoto era il suo pupillo.\footnote{Miyamoto fu assunto nel
+        1977 dal presidente Hiroshi Yamauchi e assegnato al reparto di Yokoi, che ne
+        divenne il mentore. Yokoi fu il produttore di \emph{Metroid} e supervisionò lo
+        sviluppo di \emph{Donkey Kong}, ideato da Miyamoto.}
+  \item Yokoi lasciò Nintendo e morì in un incidente stradale mentre lavorava a una
+        console rivale del Game Boy: ``non c'è nessuna teoria cospirazionista, visto che
+        questa roba ogni tanto gira su internet''.\footnote{Yokoi lasciò Nintendo nel
+        1996 e morì nell'ottobre 1997; la sua società, Koto Laboratory, stava
+        progettando per Bandai il \emph{WonderSwan}, uscito nel 1999.} Il docente
+        consiglia di approfondire la sua vita, anche solo con un video.
+\end{itemize}
+La sua filosofia, adottata poi dall'intera Nintendo, si riassume in una frase, che il
+docente ricorda ``più o meno'' come ``\textbf{pensiero laterale con tecnologie
+antiche}'':\footnote{In giapponese \emph{kareta gijutsu no suihei shikō}, di solito
+tradotto ``pensiero laterale con tecnologia sfiorita'' (\emph{lateral thinking with
+withered technology}): tecnologie mature, ben conosciute ed economiche, usate in modi
+nuovi.}
+\begin{quote}
+Non spendiamo soldi, non bruciamo soldi per cercare la punta della tecnologia: cerchiamo
+\textbf{campi ancora inesplorati} del modo di fare giochi e giocattoli, con tecnologie
+che ci costano poco.
+\end{quote}
+È il motivo per cui le console Nintendo sono \textbf{meno potenti} della concorrenza,
+``ed è una scelta intenzionale''. La \textbf{Wii} era ``scarsissima come console'', molti
+giochi non uscivano su Wii perché era troppo debole, eppure ha stravinto la sua
+generazione perché ha inventato i \textbf{controlli di movimento} in senso moderno. La
+\textbf{Switch}, stessa cosa: la prima console che fonde console casalinga e portatile,
+``intuizione geniale'', console debolissima; eppure, se non si metteva il proprio gioco
+su Switch, nonostante la fatica di ottimizzarlo, non si vendeva, perché l'avevano
+comprata centinaia di milioni di persone (``in Giappone, se non mettevi il gioco su
+Switch, non esistevi'').
+
+\paragraph{I nuovi vertici.} La \textbf{Switch 2} mantiene quella filosofia, ma con un
+cambiamento che per il docente è ``un segnale molto, molto notevole''. Dopo la morte di
+\textbf{Satoru Iwata} e l'uscita di \textbf{Reggie Fils-Aimé} dalla presidenza di
+Nintendo of America, per la prima volta Nintendo è guidata non da ex sviluppatori, ma
+da \textbf{uomini d'affari}, ``gente che viene dal mondo degli affari, delle
+banche''.\footnote{Nella trascrizione ``Phil Zane'' e ``Kinzemi'': Reggie Fils-Aimé
+(presidente di Nintendo of America fino al 2019) e Tatsumi Kimishima (presidente di
+Nintendo dal 2015 al 2018, proveniente dal settore bancario); l'attuale presidente,
+Shuntaro Furukawa, viene dall'area amministrativa e finanziaria dell'azienda.} E non è
+un caso, secondo lui, che sia la prima volta che Nintendo pubblica una console con un
+\textbf{numero successivo}: non c'è mai stato un NES 2, ma il Super NES; non un DS 2, ma
+il 3DS, il New 3DS, il 3DS XL, ``perché sono sempre stati molto giocosi su queste cose''.
+La Switch 2 è anche il primo \textbf{aggiornamento iterativo}: non ribalta tutto rispetto
+alla console precedente (qualche aggiustamento, il Joy-Con che diventa un mouse), ma è
+``una Switch 1 più potente, con lo schermo migliore'': la prima console Nintendo che
+\textbf{punta sulla potenza}, pur restando meno potente di una PlayStation 5.
+
+``Tuttavia non siamo qua per parlare di aggiornamenti sull'industria: siamo qua per i
+nodi, per esercitarci, e per dare un'occhiata alle vostre task.'' Ancora dieci minuti
+per riposare la voce, ``perché ho appena parlato tutta la pausa'', e si riprende.
+
+\begin{remark}[Approfondimento: perché questa digressione è utile a un designer]
+Al di là dei giudizi (che il docente stesso presenta come personali), la conversazione
+illustra un'idea che attraversa il corso: le scelte di design non sono mai solo
+estetiche, ma dipendono dalla \textbf{cultura} di chi le prende e dagli
+\textbf{obiettivi} del prodotto. Una console meno potente ``per scelta'', una
+principessa che ``non combatte'', un film ``che non esce dalla comfort zone'' sono
+decisioni coerenti con una visione (il giocattolo, il prodotto per famiglie), come lo
+erano le scelte di gameplay nei capitoli sui \emph{design methods}. Il ``pensiero
+laterale con tecnologie sfiorite'' è, in fondo, un modo di lavorare \textbf{dentro i
+vincoli}, lo stesso tema dei limiti e delle scelte visto all'inizio del corso.
+\end{remark}
+
+% ---------------------------------------------------------------------
+\section{La revisione degli interni arricchiti}
+\label{gd22:sec:revisione}
+
+``Allora, diamo un'occhiata alle task che dovevate fare per stavolta.'' Era il task del
+capitolo~\ref{gd20:sec:task}: un interno \textbf{realistico}, senza fantasy né
+fantascienza, in cui saper indicare gli elementi dell'\textbf{arricchimento}. Lorenzo è
+andato via, ``quindi lo vediamo insieme la prossima volta''. Il docente ribadisce il
+calendario: oggi i materiali; ``la prossima lezione riprendiamo il nostro percorso su
+enrichment, order eccetera, che continua''. Questa è stata anticipata ``così avete
+un'idea iniziale di cosa fare, se volete andare a toccare i materiali delle vostre
+cose''.
+
+\paragraph{Le presenze.} Prima, l'appello: ``oggi siamo più o meno tutti''. Lorenzo è
+segnato presente; Attadia, Etiopia, Ferrara presenti; manca qualcuno, il cui nome la
+trascrizione non restituisce.\footnote{Nella trascrizione ``tranne Maracini'' e
+``maestri di Marocino non ci sono'': il nome non è ricostruibile.}
+
+\subsection{Valerio: l'hangar alla Porco Rosso}
+
+\paragraph{La stanza.} Il primo screenshot è di Valerio.\footnote{Nella trascrizione
+``Rossi Valerio'': è Valerio Rossaro.} All'inizio voleva fare una \textbf{serra}, ma si
+è accorto che era troppo complessa e se la terrà per un progetto futuro. Ha ripiegato
+su un \textbf{aereo} trovato su Fab, ``un po' stile \emph{Porco Rosso}'', con quasi
+tutti gli elementi in un unico pacchetto, e ha aggiunto qualche strumento da lavoro
+trovato sempre su Fab. ``Bella scelta: direi che si sposano molto bene tutte queste
+cose insieme.''
+
+\paragraph{Gli argomenti della lezione.} Per gli \textbf{spazi}, l'elemento principale
+è la \textbf{pedana} sotto l'aereo. Per l'\textbf{arricchimento} ha lavorato sugli
+\textbf{scaffali} sul fondo, costruiti con le varie scatole, e sui due lati della
+stanza; i mobili li ha costruiti lui.
+
+\paragraph{Le mappe sulle pareti.} Valerio fa una domanda: voleva mettere qualche
+\textbf{mappa} o progetto sulle pareti, ma non ha trovato nulla; doveva creare un
+materiale a parte? La risposta è un'applicazione immediata della lezione:
+\begin{quote}
+Il modo più diretto: ti crei un materiale, lo butti su una superficie, e poi lo modifichi
+in base a quello che vi ho fatto vedere. Carichi l'immagine su Unreal come
+\textbf{texture}; ti fai un Texture Sample (o un \textbf{parametro di texture}, vediamo
+tra un attimo cosa sono) in un material; lo metti su un \textbf{piano} e lo
+\emph{stretchi} secondo il bisogno.
+\end{quote}
+Bisognerà lavorare un po' sulle dimensioni, perché l'immagine sarà probabilmente molto
+deformata, ``dato che non abbiamo sistemato le UV''; e si potranno ritoccare metallic,
+roughness eccetera ``per dare l'impressione che sia più o meno come la carta''. ``Non è
+molto elegante, non è esattamente una procedura professionale. Ma una cosa che
+imparerete presto, quando inizierete a fare i vostri giochi, è che \textbf{molto spesso
+si improvvisa}.'' E il docente è più che contento quando gli studenti si mettono a fare
+queste cose, ``perché vuol dire che siete molto lanciati in quello che fate''.
+
+\paragraph{Il giudizio.} ``Fantastico risultato, ottimo lavoro, molto contento di
+questo ambiente.'' Piace l'\textbf{illuminazione}: non è realistica, ma è
+\textbf{verosimile}, e ``l'importante è che sia verosimile''.
+\begin{quote}
+Ricordatevi il discorso delle luci della scorsa volta: volete un certo
+\textbf{contrasto fra zone in ombra e zone illuminate}, perché crea qualcosa di più
+interessante da vedere. Un ampio spettro di luminosità, dal nero al bianco; ma mai nero
+e bianco perfetti, perché sono un pugno in un occhio, pesantissimi, soprattutto il
+bianco. Lasciando zone in ombra e zone in luce si crea un ambiente che si percepisce
+come tridimensionale, e che ha un'atmosfera.
+\end{quote}
+Il consiglio per la prossima volta: mettere le luci \textbf{in corrispondenza delle
+fonti di luce}. La scena sembra suggerire che la luce venga dalle finestre, perché le
+lampade sono spente, ma proprio davanti a una finestra è buio, ``e fa un po' strano''.
+Si possono proiettare luci dall'esterno attraverso le finestre: con la luce
+direzionale, o con singole \textbf{luci rettangolari} orientate in quella direzione.
+
+\subsection{Alberto: l'HDR, le tre ombre, la trim sheet e i battiscopa}
+
+\paragraph{La stanza.} Alberto ha costruito una stanza con un pacchetto di
+arredi:\footnote{La descrizione del contesto è in buona parte incomprensibile nella
+trascrizione (``la stanza di un'azienda che ha preso un pacchetto di mobili...'').}
+entrando, la prima cosa che si nota è il \textbf{tappeto sgargiante} su cui poggia la
+scrivania, pieno di colori, in contrasto con tutto il resto, ``e fa capire che il fulcro
+della stanza è quello''. Poi qualche quadro, e l'\textbf{allineamento}. ``Organizzazione
+degli spazi, ordine, simmetria: va bene, mi piace.''
+
+\paragraph{Le luci, e lo schermo HDR.} La critica principale è sulle \textbf{luci}:
+``sono fortissime, devi tirarti indietro''. Parte del problema può essere lo
+\textbf{schermo HDR} di Alberto: gli screenshot presi con l'HDR attivo appaiono
+sovraesposti sugli schermi normali (``infatti nei giochi te la fanno accendere o
+spegnere, l'HDR''). La richiesta:
+\begin{quote}
+Spegni l'HDR quando fai questo tipo di esercizi, e tira indietro le luci. So che è una
+rottura, e che anche l'immagine a schermo diventa peggiore, ma \textbf{non abbiamo tutti
+uno schermo HDR}. Io, per esempio, non ho mai lavorato con uno schermo HDR, e non credo
+di aver mai visto un'immagine HDR in un contesto lavorativo.
+\end{quote}
+
+\paragraph{Tre ombre.} ``Quante luci hai messo in questo interno? Se guardo qui, vedo
+almeno \textbf{tre ombre diverse}.'' Sono tre lampade in fila, poco distinguibili nella
+foto. Ed ecco una cosa ``di cui non ho parlato la scorsa volta, e la ripeto adesso'':
+\begin{quote}
+Questo ha tre ombre distinte. Quante ombre ha il tuo banco? A malapena si vede. Non devi
+necessariamente disattivare le ombre; è più una tendenza: se fai \textbf{ombre molto
+nette}, molto forti, c'è una sensazione da \textbf{laboratorio}, da \textbf{ospedale}.
+Guarda il pavimento, guarda l'ombra del tuo banco: è un po' \textbf{soffusa}, non è
+perfettamente diritta.
+\end{quote}
+Intorno a quasi tutte le lampade degli interni c'è una \textbf{superficie
+semiopaca} (un paralume, un diffusore), proprio perché le ombre stagliate e nette sono
+``molto, molto aggressive a livello visivo'': danno l'impressione di aver piazzato un
+faro nello scenario e di averlo puntato fortissimo contro le cose. Come regolarle
+meglio si vedrà in altre lezioni.
+
+\paragraph{La trim sheet.} Le \textbf{pareti} hanno un motivo ripetuto. È quella che si
+chiama una \textbf{trim sheet}:
+\begin{definition}[Trim sheet]
+Una \textbf{trim sheet} non è un vero e proprio pattern: è una texture (o un materiale)
+che contiene già \textbf{una serie di sezioni}, di solito gli \textbf{orli} (\emph{trim}
+vuol dire orlo) di certe cose, e che si usa per rivestire modelli 3D ed elementi dello
+scenario.
+\end{definition}
+
+\paragraph{I battiscopa.} Ma la lezione più importante della revisione è un'altra:
+fare attenzione ai dettagli che trasformano un ambiente da \textbf{artificiale} a
+\textbf{verosimile}. Uno di questi sono i \textbf{battiscopa}.
+\begin{quote}
+Se ci fate caso, in questa stanza ma dovunque vi troviate, il \textbf{punto di contatto
+fra la parete e il pavimento non è mai a nudo}, a meno che non siate in un'officina, in
+un posto proprio funzionale.
+\end{quote}
+I motivi sono pratici: lo sporco si accumula negli angoli, nei punti di contatto fra
+superfici che formano un angolo (soffitto e pavimento compresi), e il battiscopa aiuta a
+non rovinarli; ed è il punto che si rovina più in fretta, colpito da piedi, sedie e
+così via. Ne discende una regola generale:
+\begin{quote}
+È molto, molto raro, in un contesto verosimile, vedere \textbf{due superfici che si
+connettono perfettamente senza niente nel punto in cui si connettono}. All'aperto, il
+punto in cui la pavimentazione incontra la parete di un palazzo è dove crescono i ciuffi
+d'erba, o dove si accumula la sporcizia. Gli angoli puri, pulitissimi, sono molto rari.
+\end{quote}
+Il consiglio: creare un battiscopa, oppure \textbf{occupare lo spazio} in modo molto
+deciso. Valerio, per esempio, non ha messo battiscopa, ma ha riempito gli angoli con
+l'ambientazione, e quel ``punto di contatto totalmente piatto'' non si nota.
+\begin{quote}
+Se vi trovate a fare degli ambienti e dite ``continua a sembrare molto artificiale, non
+so come renderlo più verosimile'', questo è un trucco: \textbf{identificate i punti
+d'incontro di superfici che creano angolo, e camuffateli}. O con un battiscopa o, se non
+avete tempo o avete idee diverse, mettendoci davanti qualcosa. C'è chi lo fa senza
+rendersene conto: è una cosa buona da tenere a mente.
+\end{quote}
+Per il resto, ``l'importante, come dico sempre, è notare passi avanti''; piace
+l'organizzazione dello spazio, in particolare l'\emph{order} visibile nelle
+inquadrature.
+
+\subsection{Francesco: rinviato}
+
+Francesco era stato male e aveva chiesto di spostare la consegna: ``ok, perfetto, mi
+ricordo''. La sua stanza si vedrà la volta successiva.
+
+\subsection{Federica: il cineforum western e la nebbia}
+
+\paragraph{La stanza.} Federica ha pensato a lungo a qualcosa che riprendesse tutto
+quello che si era fatto a lezione. Ha trovato un pacchetto con una \textbf{locanda del
+Far West} e ha pensato a un \textbf{pub} che mescola Far West e modernità: ``praticamente
+tutta la base è quel pacchetto'', i dettagli li ha cercati uno per uno. È ``un
+cineforum un po' alternativo'': sotto si mangia un panino e si guarda un film; sopra si
+gioca a biliardino, c'è un divanetto per parlare, si gioca a scacchi. Alle pareti, le
+locandine di classici (\emph{La corazzata Potëmkin}, \emph{Quarto potere})
+cercate su internet e inserite a mano, ``che è quello che mi era stato chiesto
+prima'';\footnote{Nella trascrizione ``Poution King''. Poco dopo il docente cerca di
+ricordare chi gli avesse chiesto di fonti alternative a Fab: ``penso Francesca''.} una
+bandiera della Palestina, una bandiera queer: ``un capannone un po' riarrangiato,
+alternativo''. ``Molto, molto carino.''
+
+\paragraph{Il punto di contatto.} Anche qui si vede il contatto fra parete e pavimento
+di cui si è appena parlato: per camuffare lo stacco forte si può metterci qualcosa
+(cestini, panche, ``quello che volete''), sempre ``con rigore di logica''; oppure usare
+le \textbf{luci} per lasciarci cadere l'\textbf{ombra}. ``È uno dei punti in cui più ti
+dice: questo è un ambiente artificiale.''
+
+\paragraph{Occhio alla nebbia.} La critica principale riguarda le luci, e in
+particolare la \textbf{nebbia}: l'ambiente è ``molto, molto nebbioso''. Bisogna andare a
+toccare l'actor che imposta la \emph{fog} (che non si è ancora visto, e si vedrà con le
+lezioni sulla luce). E qui il docente cita Wes Anderson:\footnote{Nella trascrizione
+``West Anderson''. In \emph{The French Dispatch} (2021) il direttore della rivista,
+Arthur Howitzer Jr., ripete ai suoi giornalisti: \emph{``Just try to make it sound like
+you wrote it that way on purpose''}.}
+\begin{quote}
+Faccio una citazione da \emph{The French Dispatch}: il trucco è \textbf{far sembrare che
+l'hai fatto apposta}. Tu puoi vendere questa cosa come ``è un locale fumoso, ci sono
+stati concerti con il ghiaccio secco, la gente fuma''. Ma io la guardo e dico: questa
+persona si è dimenticata di togliere o di cambiare la nebbia di base. Se volete fare
+questo tipo di cose, dovete assicurarvi che passi il messaggio \textbf{``l'ho fatto
+apposta''}: deve essere fatto con \textbf{intento artistico}.
+\end{quote}
+Nella sua esperienza, ambienti come questo, con la nebbia atmosferica potentissima di
+partenza, diventano ``bellissimi'' quando la si toglie. Federica ha uno screenshot
+senza nebbia, su un altro computer; il docente le chiede di caricarlo, ``perché è molto
+interessante fare questi paragoni''.
+
+\paragraph{Gli oggetti fantasma.} Il docente nota un oggetto misterioso (``non ho capito
+cos'è questo''): non lo sa nemmeno Federica, ``sarà un oggetto dimenticato''. Succede
+con gli asset di Fab: alcuni hanno il \textbf{pivot spostatissimo}, li si mette in scena,
+non li si vede, si pensa di averli tolti, e restano lì.
+
+\paragraph{Il tema.} ``Bello arredamento, bello enrichment, studiato bene.'' Se c'è una
+critica, è sulla \textbf{scelta tematica}, perché mescola molte cose: l'idea di un
+vecchio saloon del Wild West convertito in club di amanti del cinema piace; ma gli
+\textbf{skateboard} sembrano fuori tema, e la \textbf{Gioconda} anche. Federica è
+d'accordo. ``È meglio se ti mantieni su una certa tematica, altrimenti sembra un po' un
+tirare cose a caso.''
+
+\subsection{Antonino: il locale con la pedana}
+
+\paragraph{La stanza.} Antonino ha voluto essere più preciso sugli \textbf{spazi
+impliciti}: c'è un \textbf{gradino} che divide la zona con il tavolo da quella con il
+\textbf{jukebox}, ``un pochino più di svago''. Avrebbe voluto aggiungere altro, ma non
+ci è riuscito.\footnote{Alcuni passaggi della descrizione di Antonino sono
+incomprensibili nella trascrizione (``il tavolo della barca'', ``avrei voluto mettere più
+patte nel tricolore''). Dal commento del docente si capisce che l'ambiente è un locale
+di malavita, ``mafioso''.}
+
+\paragraph{Il giudizio.} Sui \textbf{colori} il lavoro funziona: un forte uso di colori
+caldi, rosso, arancione, marrone. E piace la suddivisione degli spazi:
+\begin{quote}
+Sei la prima persona che vedo che ha fatto uno \textbf{spazio rialzato} nell'ambiente.
+Molto carino, molto interessante (vedo che sei molto orgoglioso anche tu). Divide bene
+uno spazio e lo rende più interessante da osservare.
+\end{quote}
+
+\paragraph{Le critiche.} La prima è che l'ambiente è \textbf{un po' sparso}. Il confronto
+è di nuovo con Valerio, il cui lavoro sulle pareti è ``un ottimo esempio di come si può
+lavorare in un contesto di creazione di livello professionale''. Qui, invece, le zone
+completamente vuote ``fanno molto strano'' e rafforzano l'effetto di contrasto
+artificiale del punto di contatto. ``Devi lasciare \textbf{meno spazio vuoto negativo
+sulle pareti}, altrimenti si nota molto l'artificio.''
+
+La seconda è di nuovo la \textbf{luce}: strutturata bene, ma un po' troppo forte, e in
+una zona molto marcata e \textbf{piatta}, specialmente su una parete, dove rafforza
+l'effetto di vuoto.
+\begin{quote}
+Ricordiamoci: cerchiamo di creare \textbf{ombre}, perché le ombre rendono le cose
+interessanti. Se riusciamo a fare giochi di luce e ombra, come quello che ha fatto
+Valerio, luci sfumate e tutto quanto, creiamo un'atmosfera molto più interessante.
+\end{quote}
+Tanto più che per un ambiente da malavita ``ci stanno molto bene le ombre, un po' noir,
+un po' sordido''. Anche le lampade sono molto forti: si arriva al \textbf{bianco puro},
+che ``ci sta come piccolo accento'', ma in un blocco così grande sullo schermo si sente
+troppo. ``Non è facile, siamo qua per imparare'', e interessa soprattutto a chi vuole
+specializzarsi nel level design.
+
+\paragraph{Una cosa alla volta.} Il docente ammette un limite del percorso: idealmente,
+per fare queste cose, bisognerebbe fare \textbf{tutte le lezioni su questo argomento in
+contemporanea}, ``ma si va per gradi, c'è poco da fare''.
+\begin{quote}
+Non mi interessa che facciate tutti subito perfetto: mi interessa notare una
+\textbf{costante salita del livello medio della classe}.
+\end{quote}
+(E la prossima volta il giro si farà in ordine inverso.)
+
+\subsection{Il confronto senza nebbia}
+
+Nel frattempo Federica è riuscita a caricare lo screenshot senza nebbia, e il docente
+mette le due immagini una accanto all'altra (figura~\ref{gd22:fig:nebbia}).
+\begin{enumerate}
+  \item \textbf{Il contrasto.} La rimozione della nebbia ha \textbf{aumentato la gamma
+        di luminosità}: i chiari sono più chiari e gli scuri più scuri. Sotto lo schermo
+        è molto più scuro, e lo schermo stesso tende di più al bianco.
+        \begin{quote}
+        La nebbia \textbf{riduce il contrasto di luminosità}: i neri diventano grigi, e
+        anche i bianchi diventano grigi.
+        \end{quote}
+        È anche più verosimile: negli interni, anche molto fumosi, non si vede una nebbia
+        fortissima a grande distanza, a meno che la stanza non sia enorme, ci sia un
+        incendio o si sia in un locale di gente che fuma senza mai fermarsi.
+  \item \textbf{I colori.} Una nebbia di questo tipo \textbf{stempera i colori}: li
+        rende desaturati e \textbf{tendenti al blu}, perché la nebbiolina tinge tutto di
+        un po' di azzurro. Senza, i colori spiccano di più, e si passa da colori freddi a
+        colori caldi: ``diventa un ambiente molto più confortevole''.
+        \begin{quote}
+        I \textbf{colori caldi} tendono a dare comfort, a mettere le persone a proprio
+        agio; i \textbf{colori freddi} sono più sterili, più innaturali.
+        \end{quote}
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[gd22lab/.style={font=\scriptsize, align=center}]
+  % scala di luminosità con e senza nebbia
+  \foreach \i in {0,...,9} {
+    \pgfmathsetmacro\v{\i*100/9}
+    \fill[black!\v] (\i*0.7,1.4) rectangle ++(0.7,0.6);
+    \pgfmathsetmacro\w{30+\i*40/9}
+    \fill[blue!8!black!\w] (\i*0.7,0) rectangle ++(0.7,0.6);
+  }
+  \draw (0,1.4) rectangle (7,2.0);
+  \draw (0,0) rectangle (7,0.6);
+  \node[gd22lab, anchor=east] at (-0.15,1.7) {senza nebbia};
+  \node[gd22lab, anchor=east] at (-0.15,0.3) {con nebbia};
+  \node[gd22lab, anchor=west, text width=3.6cm] at (7.2,1.7) {gamma ampia: neri
+    neri, bianchi bianchi; colori caldi e saturi};
+  \node[gd22lab, anchor=west, text width=3.6cm] at (7.2,0.3) {gamma compressa: tutto
+    verso il grigio, tinto d'azzurro; colori freddi e desaturati};
+\end{tikzpicture}
+\caption{Che cosa fa una nebbia troppo forte in un interno: comprime la gamma di
+luminosità (i neri e i bianchi diventano grigi) e tinge tutto di freddo. Ricostruzione
+schematica del confronto fatto in aula.}
+\label{gd22:fig:nebbia}
+\end{figure}
+
+\paragraph{Lo schermo luminoso.} Federica racconta un problema: voleva dare allo
+\textbf{schermo} del cineforum un effetto luminoso, ha provato a cambiare il materiale
+``in mille modi'', ha rinunciato e ha messo una \textbf{luce piatta fredda},
+``appiccicata''. Due note.
+\begin{enumerate}
+  \item La luce fredda è una buona idea: in quel contesto fa \textbf{contrasto con il
+        caldo}, e il contrasto fra colori freddi e caldi la fa spiccare di più.
+  \item Quello che voleva fare è un mix di due cose diverse: l'\textbf{Emissive}, il
+        canale di un materiale che permette di fare un materiale che \textbf{emette}
+        luce e non si limita a rifletterla (``lo vedremo nella prossima lezione sui
+        materiali''); e il \textbf{post-processing}, per ottenere il \textbf{bloom},
+        l'alone di luminosità attorno a un oggetto (``nelle lezioni successive sulla
+        luce''). Altrimenti l'unica cosa che fa la luce è illuminare le pareti e gli
+        oggetti intorno. ``Per ora mettiamo da parte questo obiettivo.''
+\end{enumerate}
+
+\subsection{Francesca: lo studio dell'artista e la luce senza soffitto}
+
+\paragraph{La stanza.} ``Chiedo venia, Francesca, ti ho lasciata per ultima.'' Francesca
+ha giocato molto sulla \textbf{narrazione}: tanti dettagli sparsi che raccontano qualcosa
+della vita della persona che ha aperto quello spazio, un \textbf{artista}. E poi
+l'elemento \textbf{mistero}: cose non dette, cose che si possono riprendere (e un
+cadavere). Soprattutto, il \textbf{contrasto} fra la zona illuminata, che mostra il lato
+``normale'' dell'artista, con quadri abbastanza giocosi (la tela su cui sta dipingendo è
+lontana), e il lato meno illuminato, che ne mostra un aspetto molto più cupo e
+inquietante: \textbf{studi di anatomia} che vanno oltre lo studio artistico, fino a
+rituali, e quadri molto più cupi. Per gli \textbf{spazi impliciti} ha usato dei
+\textbf{cartoni} per delimitare l'area a destra; e il lato ``inquietante, sporco di
+sangue'', dalla porta fino alla seconda tenda, dovrebbe essere un altro spazio
+implicito.
+
+\paragraph{Il pieno.} ``Mi piacciono i quadri, mi piace come hai posizionato tutte queste
+cose.'' L'ambiente è molto riempito, quindi non c'è il problema della parete che tocca il
+pavimento. Il docente precisa che non è una regola fissa, ma una \textbf{linea guida}
+utile in mancanza di reference:
+\begin{quote}
+Guardando gli ambienti reali, di solito \textbf{gli spazi vengono utilizzati il più
+possibile}. È molto raro entrare in una stanza in cui si vedono grosse parti di pareti
+che toccano il pavimento senza che ci sia stata messa una sedia, un armadio o qualcosa
+del genere.
+\end{quote}
+
+\paragraph{C'è un soffitto?} ``Ti faccio una domanda: c'è un soffitto in questa stanza?''
+Sì; ma il docente non capisce da dove venga la luce. Francesca spiega: per non riempire
+la stanza di luci aveva usato la \textbf{luce direzionale} (il sole), togliendo il
+\emph{Cast Shadow} dal soffitto perché la luce entrasse.
+\begin{quote}
+Questo è un problema, perché \textbf{dà l'impressione che il soffitto non ci sia}. Stai
+illuminando l'ambiente in una maniera totalmente inverosimile: io ho dovuto chiederlo a
+te per capire se c'era o no. Le ombre dicono che la luce non entra da questa finestra:
+viene da qua sopra, come se ci fosse un lucernario al posto del soffitto.
+\end{quote}
+Il docente è contento che Francesca sappia dove andare a togliere queste cose; ma ``per
+allenarci a illuminare gli interni, questa roba rompe tantissimo la verosimiglianza'', e
+illuminare gli interni è proprio l'esercizio. Se vuole la luce del sole, la faccia
+\textbf{entrare dalla finestra}, girando la luce direzionale in modo che illumini la
+zona che le interessa. C'è anche un altro effetto collaterale: i quadri appaiono
+illuminati ``di sghembo'', con ombre proiettate in direzioni che nella realtà non si
+vedono mai, ``ed è l'effetto della luce direzionale che stai usando''.
+
+\paragraph{La divisione troppo netta.} L'idea e l'esecuzione sono buone, ma una
+distinzione così netta (qui tutte le cose terrorizzanti, là tutte le cose allegre e
+carine) è \textbf{molto artificiale}. Francesca obietta che i quadri vicino alla
+scrivania sono già più cupi, e che sulla scrivania c'è un libro con ``roba annotata'';
+ma il problema è che lo spazio implicito così squadrato \textbf{rafforza} la sensazione di
+una parte felice separata dal resto. I suggerimenti:
+\begin{itemize}
+  \item rendere lo spazio implicito meno squadrato: invece di occupare tutto il
+        quadrato della stanza, ``un cerchio più o meno attorno'', con i cartoni più
+        sparsi, ``con i bordi sfrangiati'';
+  \item \textbf{collegare tematicamente} le due parti, per esempio con una
+        \textbf{macchia di sangue} che le unisce.\footnote{Segue uno scambio
+        parzialmente incomprensibile (``il schiero con la pizza è esattamente identico
+        dall'altra parte e la pizza si collega al sacco''), in cui il docente sembra
+        notare una simmetria troppo perfetta fra le due metà: ``è un po' artificiale, non
+        è una composizione facile da realizzare''.}
+\end{itemize}
+In compenso, il \textbf{faretto puntato} sul tavolo ``è molto efficace: una bella
+\textbf{luce giustificata}''.\footnote{Nella trascrizione ``il faretto puntato sulla
+tavola Luigi'': l'oggetto illuminato non è ricostruibile con certezza.} ``Mi piace
+l'atmosfera. Buon lavoro, bell'arricchimento in generale: questi sono i miei
+suggerimenti per passare al risultato successivo.''
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.65\textwidth}@{}}
+\toprule
+\textbf{Regola} & \textbf{Dalla revisione} \\
+\midrule
+Luci giustificate & Le luci vanno messe in corrispondenza delle fonti (finestre,
+  lampade); un faretto che illumina qualcosa è una ``luce giustificata'' (Valerio,
+  Francesca) \\
+Contrasto, non estremi & Zone d'ombra e zone di luce; un'ampia gamma di luminosità, ma
+  bianco e nero puri solo come piccoli accenti (Valerio, Antonino) \\
+Ombre morbide & Le ombre nette e multiple danno una sensazione da laboratorio o da
+  ospedale; le lampade degli interni hanno quasi sempre un diffusore (Alberto) \\
+Niente HDR negli screenshot & Le immagini HDR appaiono sovraesposte sugli schermi
+  normali: spegnere l'HDR e tirare indietro le luci (Alberto) \\
+I punti di contatto & Mai due superfici che si incontrano ``a nudo'': battiscopa, oppure
+  oggetti davanti, oppure un'ombra (Alberto, Federica, Antonino) \\
+Pareti piene & Meno spazio negativo vuoto sulle pareti: negli ambienti reali lo spazio
+  viene usato il più possibile (Antonino, Francesca) \\
+La nebbia & Una nebbia forte comprime il contrasto e raffredda i colori; se la si usa,
+  deve sembrare ``fatta apposta'' (Federica) \\
+Un tema & Restare su una tematica, invece di ``tirare cose a caso'' (Federica) \\
+Il soffitto c'è & Non togliere le ombre del soffitto per far entrare il sole: la luce
+  deve entrare dalle finestre (Francesca) \\
+Divisioni non squadrate & Gli spazi impliciti troppo netti diventano artificiali:
+  bordi sfrangiati e collegamenti tematici (Francesca) \\
+\bottomrule
+\end{tabular}
+\caption{Le regole emerse dalla revisione degli interni arricchiti.}
+\label{gd22:tab:revisione}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Le istanze dei materiali e i parametri}
+\label{gd22:sec:istanze}
+
+``Vediamo le ultime cose della lezione sui materiali.'' La domanda di partenza è quella
+lasciata aperta prima della pausa: perché usare \textbf{costanti} invece di modificare
+direttamente il materiale?
+
+\subsection{Master material e instance}
+
+\begin{quote}
+Innanzitutto perché, idealmente, \textbf{non dovreste mai utilizzare un materiale}.
+Dovreste utilizzare \textbf{la instance di un materiale}.
+\end{quote}
+La slide \emph{Instances} (figura~\ref{gd22:fig:master}) lo dice come regola pratica:
+non si dovrebbe usare un \textbf{Master Material} sulle mesh; prima lo si trasforma in
+una \textbf{Material Instance}, poi si usa quella e se ne modificano i parametri. ``Il
+che vuol dire che dobbiamo parlare di \textbf{parametrizzazione} e di
+\textbf{istanziazione}.''
+
+\slidefig{img/GD/gd22-master}{Master Material e Material Instance: di regola, sulle mesh
+non si usa il materiale master, ma una sua istanza, di cui si modificano i
+parametri.}{slide \emph{Materials (Shaders)}}{gd22:fig:master}
+
+\paragraph{Un'istanza diversa da quella degli actor.} Il docente aveva già spiegato
+che, quando si trascina un asset in Unreal, diventa un \textbf{actor}, e un actor è
+un'\textbf{instance}. Per i materiali funziona in modo leggermente diverso: non si sta
+aggiungendo un materiale al livello, lo si sta \textbf{assegnando a una mesh}.
+``Concettualmente è un po' diverso'', e infatti le istanze dei materiali \textbf{vanno
+create a mano}.
+
+\paragraph{Come si crea.} È molto semplice: tasto destro sul materiale (il
+\texttt{TestMaterial} di prima), \textbf{Create Material Instance}. Unreal crea
+un'istanza. Entrambi gli asset sono verdi, ma il verde dell'istanza è
+\textbf{leggermente più scuro} di quello del materiale master, il ``genitore''.
+
+\paragraph{Una nota sulla terminologia.} Nel concetto di ereditarietà della
+programmazione a oggetti (capitolo~\ref{gd13:cap:git-componenti}), una volta questi
+ruoli si chiamavano \emph{master} e \emph{slave}: ``la terminologia è stata cambiata a un
+certo punto, perché era parecchio brutta''. Oggi si parla di \emph{parent} e
+\emph{child}, o, in questo caso, di \textbf{instance}.
+
+\paragraph{Un'altra interfaccia.} Aprendo un'istanza, l'interfaccia è diversa:
+\textbf{non c'è più il grafo} con tutti i nodi. Ci sono \textbf{solo dei parametri}.
+
+\subsection{I parametri}
+
+\begin{definition}[Parametro]
+Un \textbf{parametro} è un valore che si inserisce nel materiale master \textbf{al
+posto di una costante equivalente}, e che si può \textbf{cambiare per ogni istanza}.
+\end{definition}
+
+Con il tasto destro e la parola \emph{parameter} compare una lunga serie di parametri.
+\begin{itemize}
+  \item \textbf{Scalar Parameter}: ``uno scalare, come vi dicevo: un valore'', un solo
+        numero (un float). Il docente lo rinomina (``scalare valore'') e lo collega
+        allo \emph{Specular}; poi, siccome lì si nota poco, alla \emph{Roughness}.
+  \item \textbf{Vector Parameter}: la versione parametro del Constant3Vector (``vettore
+        di base: se non dice niente, si considera a tre''); il docente lo chiama
+        \emph{Color}.
+  \item \textbf{Texture Sample Parameter 2D}: la versione parametro del Texture
+        Sample.
+\end{itemize}
+Nella slide \emph{Parametrization} (figura~\ref{gd22:fig:parametri}) le coppie sono una
+accanto all'altra: a sinistra la costante, a destra il suo parametro.
+\begin{quote}
+Il \textbf{Texture Sample è una costante}: una volta che lo mettiamo dentro, non
+possiamo cambiare la texture. Il \textbf{Texture Parameter} ci permette di cambiarla.
+\end{quote}
+
+\slidefig{img/GD/gd22-parametri}{La parametrizzazione: le costanti e i parametri
+equivalenti (a sinistra); i parametri modificati in una Material Instance, dopo averli
+spuntati (a destra).}{slide \emph{Materials (Shaders)}}{gd22:fig:parametri}
+
+\paragraph{La spunta.} Nell'istanza compare il parametro scalare. Per modificarlo
+bisogna prima \textbf{spuntarlo} (la casella accanto al nome): ``dovete ricordarvi di
+spuntarli, altrimenti non ve li fa modificare'', e restano al valore predefinito. Poi si
+può cambiare il valore come si preferisce.
+
+\paragraph{In tempo reale.} Ed ecco un altro vantaggio: cambiando il valore, la preview
+cambia \textbf{in tempo reale}.
+\begin{quote}
+Se andiamo a cambiare il master, a ogni cambiamento lo deve \textbf{ricompilare}. Se
+creiamo un'istanza, questi cambiamenti sono immediati, perché non deve rifare tutto il
+materiale: deve rifare solo i calcoli che partono da quel valore. È una semplificazione,
+ma è un buon modo per vedere le cose.
+\end{quote}
+
+\paragraph{Il colore come parametro.} Il docente costruisce un esempio completo: il
+parametro vettoriale \emph{Color} passa per un \emph{Desaturation} (lasciato a 0) e un
+\emph{Multiply}, e arriva al \emph{Base Color}. All'inizio è tutto nero, perché il
+parametro vale $(0,0,0)$; messo sul blu, ricompila. Nell'istanza compare la sezione
+\textbf{Global Vector Parameter Values}, con tutti i vettori che sono parametri: si
+spunta il colore, e lo si modifica in tempo reale.
+
+\paragraph{Due legni dallo stesso materiale.} Con queste istanze si può fare, per
+esempio, un \textbf{legno marrone scuro}, con la roughness un po' più alta per renderlo
+più realistico. Poi si \textbf{duplica} l'istanza (copia e incolla), si apre la copia e
+si cambia il colore: ``ho due Material Instance con due colori diversi, tratte dallo
+stesso materiale, senza doverlo andare a rifare, e le posso modificare in tempo
+reale''. Si può anche cambiare la mesh della preview per provarle su forme diverse, e
+crearne quante se ne vogliono.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd22lab/.style={font=\scriptsize, align=center},
+  gd22master/.style={draw, very thick, rounded corners=3pt, fill=green!25,
+                     font=\scriptsize, align=center, minimum width=4.2cm,
+                     minimum height=1.4cm},
+  gd22inst/.style={draw, rounded corners=3pt, fill=green!45!black!25,
+                   font=\scriptsize, align=center, minimum width=2.7cm,
+                   minimum height=1.25cm},
+  gd22arr/.style={-{Stealth}, thick}]
+  \node[gd22master] (m) at (0,0) {\textbf{M\_Book} (master)\\grafo completo:\\
+    Texture Param \emph{Diffuse}, Roughness, \ldots};
+  \node[gd22inst] (i1) at (-4.2,-2.4) {\textbf{MI\_Book\_Red}\\Diffuse:
+    \texttt{T\_Book\_Red}};
+  \node[gd22inst] (i2) at (-1.4,-2.4) {\textbf{MI\_Book\_Blue}\\Diffuse:
+    \texttt{T\_Book\_Blue}};
+  \node[gd22inst] (i3) at (1.4,-2.4) {\textbf{MI\_Book\_Old}\\Diffuse:
+    \texttt{T\_Book\_Old}\\Roughness: 0.8};
+  \node[gd22inst] (i4) at (4.2,-2.4) {\ldots\\quante se ne\\vogliono};
+  \foreach \i in {i1,i2,i3,i4} \draw[gd22arr] (m.south) -- (\i.north);
+  \node[gd22lab, text width=11cm] at (0,-3.75) {Le istanze non hanno grafo, solo i
+    parametri spuntati; cambiarli non richiede di ricompilare il master, e la preview si
+    aggiorna in tempo reale. Un solo materiale da compilare, tante varianti.};
+\end{tikzpicture}
+\caption{Un materiale master e le sue istanze, sul modello dei libri del pacchetto
+Scanlabs mostrato a lezione: tutti i libri condividono lo stesso materiale, e ciascuna
+istanza cambia solo la texture del colore (e, volendo, altri parametri). I nomi degli
+asset sono di esempio. Ricostruzione schematica.}
+\label{gd22:fig:istanze}
+\end{figure}
+
+\subsection{Perché conviene}
+
+\paragraph{Gli alberi e i libri.} ``Se avete mai visto alberi in Unreal, quello che
+succede è che hanno tutti \textbf{lo stesso materiale}, con un texture parameter che
+cambia a seconda del tipo di albero.'' Lo stesso vale per i materiali del pacchetto
+\textbf{Scanlabs} (figura~\ref{gd22:fig:istanze}): fra i materiali di base ce n'è uno che
+``non lavora per instance'', ma gli altri sono istanze. C'è il materiale di base del
+\textbf{libro}, applicato ``a robe casuali'', e uno dei parametri che variano è proprio la
+texture:
+\begin{quote}
+Tutti i libri del pacchetto Scanlabs hanno un \textbf{materiale master di base}, che è il
+libro. Per cambiare il tipo di libro, l'unica cosa che fanno è cambiare la
+\textbf{texture diffuse} che ti dice che libro è.
+\end{quote}
+È un vantaggio enorme, per due motivi:
+\begin{itemize}
+  \item \textbf{tecnico}, per l'engine: è molto più leggero processare le cose in
+        istanza, non bisogna ricompilare molti materiali diversi, e mettere a schermo
+        materiali diversi costringe a più \textbf{draw call} (``ma non ci interessa
+        il lato tecnico'');\footnote{Una \emph{draw call} è una richiesta della CPU alla
+        GPU di disegnare un gruppo di triangoli con un certo stato (shader, texture,
+        parametri); materiali diversi rompono il raggruppamento e moltiplicano le
+        richieste. Le istanze condividono lo shader compilato del master: cambiano solo
+        i valori dei parametri.}
+  \item \textbf{pratico}, per noi: velocità. ``Facciamo un materiale e poi ci applichiamo
+        più texture a seconda delle necessità.''
+\end{itemize}
+``Come vi dicevo, non ci interessa l'ottimizzazione; ma iniziamo a entrare nell'ottica
+che \textbf{il modo corretto di lavorare è fare il master material, e poi fare instance
+da quel master}, modificando i parametri.'' Si possono cambiare roughness, specular e
+così via, per creare \textbf{variazioni diverse} di materiali dello stesso tipo.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.24\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{Costante} & \textbf{Parametro equivalente} & \textbf{Che cosa si cambia
+  nell'istanza} \\
+\midrule
+Constant & Scalar Parameter & Un numero: roughness, metallic, quantità di
+  desaturazione, intensità \ldots \\
+Constant3Vector & Vector Parameter & Un colore (o un vettore): la tinta di un legno,
+  di una vernice \ldots \\
+Texture Sample & Texture Sample Parameter 2D & Una texture: la copertina di un libro,
+  la corteccia di un albero, la mappa su una parete \ldots \\
+\bottomrule
+\end{tabular}
+\caption{Le costanti e i parametri equivalenti. Nell'istanza un parametro va prima
+\textbf{spuntato}, altrimenti resta al valore predefinito.}
+\label{gd22:tab:parametri}
+\end{table}
+
+\begin{remark}[Approfondimento: i parametri secondo Romero e Sewell]
+Nel capitolo 5 di \emph{Blueprints Visual Scripting for Unreal Engine 5}, Marcos Romero e
+Brenden Sewell costruiscono un primo materiale con gli stessi passi della lezione: un
+materiale creato dal Content Browser (con il prefisso \texttt{M\_}, in una cartella
+\emph{Materials} ``per tenere ordinata la gerarchia del progetto''), aperto nel Material
+Editor, che ``condivide molte caratteristiche e convenzioni con i Blueprint''. Il loro
+nodo per il colore non è una costante ma direttamente un \textbf{VectorParameter},
+chiamato \emph{Color}, collegato al Base Color; per dare ``un po' di sostanza'' al
+materiale aggiungono due \textbf{ScalarParameter}, \emph{Metallic} e \emph{Roughness},
+entrambi a $0.1$, ``perché vogliamo che gli effetti aggiuntivi siano sottili''. Poi
+mostrano il passo successivo: un Blueprint che, con il nodo \emph{Set Material}, cambia
+il materiale di un oggetto \textbf{durante il gioco} (un bersaglio che diventa rosso quando
+viene colpito). È il ponte fra le due metà del corso: i materiali, che finora si
+assegnano a mano nell'editor, possono essere cambiati dalla logica di gioco, e i loro
+parametri possono essere modificati a runtime con le \emph{dynamic material instances}.
+\end{remark}
+
+% ---------------------------------------------------------------------
+\section{Il task: una settimana libera}
+\label{gd22:sec:task}
+
+``Mancano cinque minuti: perfetto.'' Per la prossima lezione il docente \textbf{non dà un
+task}, o meglio ne dà uno libero.
+\begin{quote}
+La prossima lezione è libera. Potete scegliere se \textbf{prendervi una settimana per
+riposare}, oppure se \textbf{recuperare una task che non avete consegnato}. (Fantastico:
+sei stato male nel momento migliore; hai avuto un crash del computer nel momento
+migliore.) Oppure, se volete esercitarvi, potete \textbf{creare un ambiente} che
+preferite, tutto quello che volete; o, se c'è qualcosa che non vi è piaciuto di un
+ambiente che avete fatto in passato, \textbf{potete rifarlo}. In quel caso voglio che mi
+spieghiate \textbf{cosa avete cambiato}, cosa avete migliorato.
+\end{quote}
+La regola di fondo: si può riposare e non fare niente \textbf{se si sono consegnati tutti
+i task}; chi ne ha saltato uno, per qualunque motivo, ``è il momento per tornare indietro
+a sistemarlo''. Chi ha fatto tutto può fare ciò che vuole, senza limiti: ``se avete sempre
+voluto fare un parcheggio all'aperto, è la vostra occasione''. In ogni caso, ciò che si fa
+va mostrato e raccontato, con gli screenshot, ``così possiamo vederlo insieme''.
+
+La slide (figura~\ref{gd22:fig:task}) dice le stesse cose: \emph{``Catch up on stuff you
+missed''}. Chi ha saltato un task torna indietro e lo fa; se faceva parte di una serie,
+prende ciò che avrebbe dovuto fare e \textbf{si concentra sull'obiettivo} (aggiungere i
+prop come si deve, sistemare l'illuminazione, creare un ambiente con gli elementi su cui
+ci si doveva esercitare); e dovrà mostrare il lavoro. Chi non ha saltato nessun task è
+libero di fare qualunque cosa e mostrarla come \textbf{progetto bonus}: \emph{``Take
+advantage of this to study something you're interested in.''}
+
+\slidefig{img/GD/gd22-task}{Il task per la lezione successiva: recuperare i task
+mancati, oppure un progetto bonus libero.}{slide \emph{Materials
+(Shaders)}}{gd22:fig:task}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.6\textwidth}@{}}
+\toprule
+\textbf{Situazione} & \textbf{Richiesta} \\
+\midrule
+Ho saltato uno o più task & Recuperarli. Se facevano parte di una serie, concentrarsi
+  sull'obiettivo (prop aggiunti bene, illuminazione, gli elementi da esercitare) e
+  mostrare il risultato \\
+Ho consegnato tutto & Libertà totale: riposare, oppure un progetto bonus (un ambiente
+  qualsiasi, o lo studio di qualcosa che interessa) \\
+Voglio rifare un vecchio ambiente & Si può: spiegando che cosa si è cambiato e
+  migliorato \\
+In ogni caso & Mostrare ciò che si è fatto, con screenshot, e parlarne a lezione \\
+Facoltativo & Mettere mano ai materiali dei propri ambienti con quanto visto oggi
+  (ricolorare con un'istanza, ritoccare roughness e metallic) \\
+\bottomrule
+\end{tabular}
+\caption{Il task, in sintesi.}
+\label{gd22:tab:task}
+\end{table}
+
+\paragraph{La chiusura.} ``C'è qualche domanda, qualche curiosità, qualcosa da
+chiarificare?'' Silenzio. ``Wow, sono un professore fantastico: non c'è mai qualcuno che
+mi chiede qualcosa alla fine della lezione.'' Poi i saluti, anche ``alle persone da
+casa'': ``buon lavoro, barra riposo, barra recupero''. E un promemoria: ``questa lezione
+continuerà''.
+
+% ---------------------------------------------------------------------
+\section{Che cosa resta del pacchetto di slide}
+\label{gd22:sec:seguito}
+
+Il pacchetto \emph{Materials (Shaders)} non finisce con il task. La ventesima slide è un
+fotogramma con la scritta \emph{``To Be Continued''}, e da lì comincia il materiale della
+lezione successiva sui materiali, che il docente ha già anticipato più volte in aula
+(l'Emissive per lo schermo di Federica, il Normal, il Lerp del materiale
+fantascientifico). Se ne dà qui solo l'indice, perché sarà oggetto del capitolo
+corrispondente (figura~\ref{gd22:fig:seguito}):
+\begin{itemize}
+  \item \emph{Welcome back}: un ripasso, ricolorando la \textbf{sedia} dello Starter
+        Content con una Material Instance, facendo attenzione alla \textbf{temperatura
+        del colore}, e ancora un po' di RGB;
+  \item l'\textbf{Emissive}: un ingresso a colori come il Base Color, ma i valori RGB
+        \textbf{sopra 1.0 ``brillano''}; si regola l'intensità con un Multiply; influenza
+        il \emph{bloom} del post-processing e interagisce con Lumen, pur non essendo una
+        sorgente di luce come quelle viste finora;
+  \item il \textbf{Normal}: un ingresso a colori in cui il vettore RGB è usato come
+        \textbf{direzione}, per definire le normali della superficie e dare
+        l'impressione di più dettagli senza aumentare i poligoni (per ora, usando una
+        \emph{normal map} e senza crearle da sé);
+  \item i \textbf{nodi di base da conoscere}: le operazioni matematiche, la Constant
+        (``RGB $=$ vettore a 3''), il Texture Parameter e il \textbf{Texture Coordinate}
+        (``pensatelo come il livello di zoom di una texture'', come visto nella
+        sezione~\ref{gd22:sec:uv});
+  \item il \textbf{Lerp}, che miscela A e B secondo un valore \emph{alpha} fra 0 e 1,
+        ``una delle funzioni più potenti nella programmazione dei
+        giochi'';\footnote{La formula è $\mathrm{Lerp}(A, B, \alpha) = (1-\alpha)\,A +
+        \alpha\,B$: con $\alpha = 0$ si ottiene A, con $\alpha = 1$ si ottiene B, e
+        l'esempio grafico della slide ($\mathrm{Lerp}(0, 100, 0.25) = 25$) è corretto.
+        L'esempio testuale ``alpha $= 0.3$ dà A al 30\% e B al 70\%'' va invece letto al
+        contrario: con $\alpha = 0.3$ si ha il 70\% di A e il 30\% di B.}
+  \item le \textbf{texture maschera} (\texttt{T\_Ceramic\_Tile\_M} dello Starter
+        Content, che impacchetta informazioni nei canali), un esercizio guidato che
+        mescola un legno e delle piastrelle con Multiply, \emph{Mask} e \emph{Append},
+        e una domanda finale: \emph{come si fa una scacchiera?};
+  \item un nuovo task: un ambiente a scelta \textbf{da zero}, che usi il più possibile
+        di ciò che si è visto, con un'\textbf{applicazione intelligente delle luci} e la
+        \textbf{ricolorazione} di prop o elementi creando o modificando i loro materiali.
+\end{itemize}
+
+\slidefig{img/GD/gd22-seguito}{Il seguito: ``To Be Continued'' e i nodi di base che la
+lezione successiva riprenderà.}{slide \emph{Materials (Shaders)}}{gd22:fig:seguito}
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item Un \textbf{materiale} è un insieme di informazioni sulla superficie di una mesh
+        (colore, riflessi, imperfezioni, trasparenza, effetti), ed è \textbf{codice}
+        eseguito sulla GPU, puramente visivo. Materiali e \textbf{shader}, per i nostri
+        scopi, sono la stessa cosa: vanno \textbf{compilati} per l'hardware su cui
+        girano (su console si precompilano, su PC si aspetta).
+  \item Un materiale si assegna dal pannello Details della mesh: trascinandolo, dal menu
+        a tendina, o con la freccia ``usa la selezione''; nel Content Browser i materiali
+        sono \textbf{verdi} (le istanze di un verde più scuro). Si crea con tasto destro,
+        \emph{Material}; l'asterisco segnala che non è salvato.
+  \item Il \textbf{Material Editor} funziona come i Blueprint, ma i nodi sono
+        \textbf{operazioni su numeri}; tutto sfocia nel \textbf{nodo di uscita}, e
+        un'uscita non collegata non porta da nessuna parte. Ogni modifica al materiale
+        richiede di ricompilarlo.
+  \item Negli shader i colori vanno \textbf{da 0 a 1}, non da 0 a 255. Un colore è un
+        \textbf{vettore} a tre elementi (RGB $\leftrightarrow$ XYZ); $(0,0,0)$ è il nero,
+        $(1,1,1)$ il bianco, tre canali uguali sono un grigio; un numero singolo dove
+        serve un colore diventa un grigio.
+  \item Per tingere una texture si \textbf{moltiplica} (i valori scendono); sommare
+        spinge verso il \textbf{bianco}, sottrarre verso il nero, e i valori fuori da
+        0--1 vengono tagliati (tranne l'Emissive). Lo stesso risultato si può ottenere in
+        molti modi: l'importante è ragionare sui colori matematicamente.
+  \item I calcoli sono fatti \textbf{per ogni pixel} (fragment): si ragiona in termini
+        di \textbf{processi}, non di numeri. Le \textbf{UV} dicono quale punto della
+        texture leggere; il \textbf{tiling} del Texture Coordinate ne regola lo zoom (0.5
+        maglie più larghe, 2 più piccole).
+  \item Nel \textbf{PBR}, \emph{Base Color} è solo il colore; \emph{Metallic} dice se è
+        metallo (nella realtà sì o no), \emph{Roughness} quanto è ruvida (0 lucida, 1
+        \emph{matte}), \emph{Specular} quanto è riflettente. I valori dipendono l'uno
+        dall'altro: se uno non basta, si guardano gli altri. Dietro ogni pin vuoto c'è
+        una \textbf{costante}, che si può estrarre e usare in altri calcoli.
+  \item Una texture collegata a Metallic o Roughness è una \textbf{maschera}: dice per
+        ogni pixel quanto applicare. Le texture \textbf{impacchettate} contengono
+        maschere diverse nei diversi canali.
+  \item Non si usa il \textbf{master material} sulle mesh: si crea una \textbf{Material
+        Instance} e se ne cambiano i \textbf{parametri} (Scalar, Vector, Texture
+        Parameter), dopo averli spuntati. Le modifiche sono in tempo reale, il materiale
+        si compila una volta sola, e un solo master (il libro, l'albero) genera tante
+        varianti.
+  \item Dalla revisione: luci giustificate e contrastate, ombre morbide, niente HDR
+        negli screenshot, \textbf{mai due superfici che si incontrano a nudo}
+        (battiscopa o oggetti davanti), pareti piene, nebbia solo se ``fatta apposta'',
+        un tema coerente, il sole che entra dalle finestre e non da un soffitto
+        ``bucato''.
+  \item Task: una settimana libera per recuperare i task mancati (concentrandosi
+        sull'obiettivo) o, per chi è in pari, un progetto bonus a piacere, da mostrare e
+        spiegare.
+\end{itemize}
