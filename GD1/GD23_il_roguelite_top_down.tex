@@ -1,0 +1,1959 @@
+% =====================================================================
+%  Capitolo 23 — Il roguelite top-down: il task di gruppo, la
+%  telecamera dall'alto, il mouse nel mondo (Line Trace), i nemici con
+%  l'ereditarietà, il pathfinding (Nav Mesh), l'Enhanced Input, i
+%  proiettili e la barra della vita sui nemici (la sesta lezione di
+%  programmazione con i Blueprint di Unreal Engine)
+%  (Game Design, primo anno)
+%  Fonte: trascrizione della lezione GD23 (Game Design, primo anno),
+%  sesta lezione di programmazione, diretta prosecuzione dei capitoli
+%  7, 12, 13, 16 e 19 (stesso docente: quello che racconta di stare
+%  sviluppando un roguelite). Lezione in aula, con una studentessa
+%  (Federica) collegata da remoto che esce presto perché non sta bene,
+%  e uno studente (Lorenzo) che arriva a lezione iniziata. È l'ultima
+%  lezione prima delle vacanze di Natale: la prima metà costruisce
+%  insieme alla classe le basi del task di programmazione più
+%  importante dell'anno (un roguelite top-down a coppie, da consegnare
+%  il 16 gennaio), la seconda metà è lavoro in classe sul progetto, con
+%  il docente che gira fra i banchi.
+%  Contenuti, nell'ordine della lezione: il task (roguelite 2D
+%  dall'alto, WASD, almeno tre tipi di nemici, abilità in direzione del
+%  mouse, punteggio e high score salvato, gruppi di due, GitHub e
+%  valutazione individuale sui push, l'immagine di riferimento "senza
+%  Ubisoft"); il 2D "vero" e il 2,5D (i giochi 2D fatti in 3D);
+%  repository, .gitignore, stessa versione dell'engine, il progetto in
+%  terza persona; la telecamera dall'alto (lo Spring Arm e a che cosa
+%  serve, la rotazione assoluta, il codice del Look da togliere); il
+%  cursore del mouse (Show Mouse Cursor); dal mouse al mondo (Convert
+%  Mouse Location to World Space, Draw Debug Sphere, Line Trace By
+%  Channel, direzione per distanza più posizione, i trace nei giochi:
+%  hitscan, granate, esplosioni dietro un palo; Break Hit Result e le
+%  ossa); il personaggio che guarda il mouse (Set World Rotation sulla
+%  mesh, Find Look at Rotation, solo lo Yaw, i -90 gradi); la parentesi
+%  su Unreal 5.9 e i fork; i nemici con l'ereditarietà (BP_Player,
+%  BP_EnemyBase, tre nemici, la Game Mode, il cubo in testa); i nemici
+%  che inseguono (Simple Move to Actor ogni due secondi, Get Controller,
+%  Auto Possess AI, Nav Mesh Bounds Volume, il tasto P, il labirinto, la
+%  mappa che cambia durante il gioco, Behavior Tree e State Tree
+%  rimandati all'anno prossimo); l'Enhanced Input fatto bene (Input
+%  Action e Input Mapping Context, IA_Shoot, Pressed, il tasto del
+%  mouse e il grilletto del controller, perché è meglio); i proiettili
+%  (hitscan e projectile, Overwatch, Projectile Movement, Hit e
+%  Overlap, lo spawn point, la rotazione giusta, il danno nel
+%  proiettile, il componente nel padre); la barra della vita sui nemici
+%  (Widget Blueprint, Widget Component, Draw Size, Space Screen, Get
+%  Widget e cast); le domande e i problemi in classe (componenti e
+%  funzioni, sprite e sprite sheet, la tolleranza sui 45 gradi e lo
+%  Spring Arm che ritorna, il mouse che perde il focus e Set Input Mode
+%  Game and UI, il BeginPlay del padre e Call to Parent Function, i
+%  float per le statistiche e i power-up, i giochi "alla Genshin"); la
+%  chiusura.
+%  Integrazioni dai libri "Blueprints Visual Scripting for Unreal Engine
+%  5" (Marcos Romero e Brenden Sewell: capitoli 3, 6, 9 e 14) e "21st
+%  Century Game Design" (Chris Bateman e Richard Boon: il genere
+%  "dungeon hack" e i rogue-like), segnalate come approfondimenti e
+%  tenute distinte dalla lezione. Rimandi ai capitoli 13 (Git,
+%  ereditarietà, vecchio input system), 16 (salvataggi) e 19 (widget,
+%  input mode, Widget Component), che questa lezione riprende.
+%
+%  Pacchetti richiesti nel preambolo del libro (già presenti nel
+%  main.tex): \usepackage{booktabs}, \usepackage{amsmath},
+%  \usepackage{enumitem}, \usepackage{tikz} con
+%    \usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,
+%      arrows.meta,positioning,calc,fit}
+%  (le librerie vanno caricate nel preambolo, non nel capitolo).
+%  Tutte le etichette di questo capitolo hanno il prefisso "gd23:"
+%  (gd23:sec:..., gd23:fig:..., gd23:tab:...) e tutti gli stili TikZ
+%  "propri" il prefisso "gd23", per non collidere con gli altri
+%  capitoli. I grafi Blueprint usano le macro di bp-tikz.tex (la piccola
+%  libreria in tasks/gd7-blueprint/), incluse qui sotto così che il
+%  capitolo sia autosufficiente; sono protette da un controllo, quindi
+%  se un altro capitolo le ha già definite non vengono ridefinite.
+%
+%  Nota sulla fonte: la trascrizione automatica è buona nelle
+%  spiegazioni fatte a tutta la classe (il task, la telecamera, il
+%  trace, la rotazione, l'ereditarietà, il pathfinding, l'input, i
+%  proiettili, la barra della vita, il Call to Parent Function), ma è
+%  rovinata in molti punti: la creazione dei repository all'inizio e,
+%  soprattutto, la lunga seconda metà in cui la classe lavora da sola e
+%  il docente gira fra i banchi. Lì il riconoscimento vocale ha
+%  riempito i silenzi con frasi in loop o inventate ("Sono andato",
+%  "Non si può fare", "Vai su", "Non mi ha fatto", "Non è possibile",
+%  "Non è vero", "il problema è che", "Non si sa cosa", "Forse è stato
+%  fatto", "Lui mi ha fatto un po' di tempo", "Spaventati", "un
+%  componente che è", "Ho trovato il suo fascino con Kai", "è vero che
+%  è vero", "Sì, ha visto", "Se hai visto il video, non lo so", "È una
+%  cosa che non è stata chiusa", "si può dire", "mi ha detto", "in
+%  grado di essere", "Eh, no", "Papa Luisa", "la moglie", frasi su
+%  carceri, preti, castelli e pizze): sono artefatti, omessi. Delle
+%  risposte individuali agli studenti si ricostruisce solo ciò il cui
+%  senso è certo; il resto è segnalato in nota o taciuto. Molti nomi
+%  sono storpiati ("Arria", "Aria", "Ariga" per Unreal; "ubisfera"
+%  quasi certamente per Ubisoft; "I-score" per high score; "Pro mouse
+%  cursor", "Tronaud cursor" per Show Mouse Cursor; "the project mouse"
+%  e "word space" per Convert Mouse Location to World Space; "C'è the
+%  bug, trovi the bug sphere" per Draw Debug Sphere; "traceline by
+%  channel", "tracellani" per Line Trace By Channel; "to flow at" per
+%  To Float; "findLookEditRotation" per Find Look at Rotation; "lo yo"
+%  per lo Yaw; "bon" per bone; "terzo person character", "third
+%  person" per BP_ThirdPersonCharacter; "VP Enemy", "VPN mi1" per
+%  BP_Enemy, BP_Enemy1; "Simple2Act", "Simple Move Water" per Simple
+%  Move to Actor; "Giver 3 State" per Behavior Tree e State Tree; "nav
+%  mesh bounce volume" per Nav Mesh Bounds Volume; "spunare",
+%  "spollino" per spawnare; "Ancrat" per Junkrat; "laイン 3" per line
+%  trace; "il projector" per il projectile; "sin come so spawn point"
+%  per una Scene Component usata come spawn point; "Eld Barra",
+%  "headbarras", "Wikipedia classica" per HealthBar e Widget Class;
+%  "venticchie" per gli eventi; "Wooter in Wales" per Wuthering Waves;
+%  "flotte", "flosso" per float): dove il riferimento è ricostruibile
+%  con buona sicurezza lo si riporta nella forma corretta; dove non lo
+%  è ("Comando Giga Sbattone", "quelli di Intake", "May"), lo si
+%  segnala in nota invece di indovinare. Non ci sono slide: le figure
+%  sono ricostruzioni schematiche dei grafi costruiti a lezione e dei
+%  concetti, non screenshot.
+% =====================================================================
+
+% --- Macro per i grafi Blueprint (da tasks/gd7-blueprint/bp-tikz.tex) --
+% Richiedono TikZ e la libreria calc, già caricati nel preambolo.
+\ifcsname bpnode\endcsname\else
+\pgfdeclarelayer{bpbg}
+\pgfdeclarelayer{bpcomment}
+\pgfdeclarelayer{bpwire}
+\pgfsetlayers{bpbg,bpcomment,bpwire,main}
+
+% --- colori dell'editor ----------------------------------------------
+\definecolor{bpBg}{HTML}{262626}
+\definecolor{bpGridFine}{HTML}{2E2E2E}
+\definecolor{bpGridBold}{HTML}{1A1A1A}
+\definecolor{bpBody}{HTML}{141414}
+\definecolor{bpOutline}{HTML}{060606}
+\definecolor{bpText}{HTML}{F0F0F0}
+\definecolor{bpSub}{HTML}{B4B4B4}
+\definecolor{bpValBg}{HTML}{0C0C0C}
+\definecolor{bpValBorder}{HTML}{5A5A5A}
+
+% header dei nodi
+\definecolor{bpHEvent}{HTML}{8E1B1B}   % eventi (rosso)
+\definecolor{bpHFunc}{HTML}{1F5A8C}    % funzioni con esecuzione (blu)
+\definecolor{bpHPure}{HTML}{3F7A2E}    % funzioni pure, senza esecuzione (verde)
+\definecolor{bpHCast}{HTML}{14706F}    % cast (verde acqua)
+\definecolor{bpHFlow}{HTML}{5C5C5C}    % controllo del flusso, macro (grigio)
+\definecolor{bpHVar}{HTML}{3A3A3A}     % SET di una variabile
+
+% pin e fili, un colore per tipo di dato (come nell'editor)
+\definecolor{bpPinexec}{HTML}{FFFFFF}
+\definecolor{bpPinbool}{HTML}{A00000}
+\definecolor{bpPinint}{HTML}{1FE3AF}
+\definecolor{bpPinfloat}{HTML}{9DF53D}
+\definecolor{bpPinstr}{HTML}{F72BD3}
+\definecolor{bpPinname}{HTML}{C98AF7}
+\definecolor{bpPintext}{HTML}{E2779A}
+\definecolor{bpPinvec}{HTML}{F8C624}
+\definecolor{bpPinrot}{HTML}{A0B3FC}
+\definecolor{bpPintrans}{HTML}{F77A10}
+\definecolor{bpPinobj}{HTML}{19A7F2}
+\definecolor{bpPinclass}{HTML}{7B2BC4}
+\definecolor{bpPinsoft}{HTML}{98F2FF}
+\definecolor{bpPinstruct}{HTML}{1458C8}
+\definecolor{bpPinwild}{HTML}{8A8A8A}
+\definecolor{bpPinenum}{HTML}{0D7A6B}
+\definecolor{bpPinskip}{HTML}{141414}
+
+\def\bpRow{0.42}
+\def\bpExecStr{exec}
+\def\bpSkipStr{skip}
+\def\bpCompactStr{compact}
+
+\tikzset{
+  bpTitle/.style={text=bpText, font=\sffamily\scriptsize\bfseries,
+                  inner sep=0pt, align=left},
+  bpTitleC/.style={text=bpSub, font=\sffamily\large\bfseries, inner sep=0pt},
+  bpLabel/.style={text=bpText, font=\sffamily\tiny, inner sep=0pt},
+  bpNoteSty/.style={text=bpSub, font=\sffamily\tiny\itshape, align=left,
+                    inner sep=1pt},
+}
+
+\newcommand{\bpval}[1]{{\setlength{\fboxsep}{0.8pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{bpValBorder}{bpValBg}{\textcolor{bpText}{\,#1\,}}}}
+\newcommand{\bpsub}[1]{{\color{bpSub}\tiny\itshape\mdseries #1}}
+
+% conta gli elementi non vuoti di una lista "tipo/etichetta, ..."
+\newcommand{\bpcountlist}[1]{%
+  \gdef\bpres{0}%
+  \foreach \bpt/\bpl in {#1}{%
+    \ifx\bpt\empty\else
+      \pgfmathtruncatemacro\bptmp{\bpres+1}\global\let\bpres\bptmp
+    \fi}}
+
+% disegna un pin: tipo, x, y
+\newcommand{\bpXpin}[3]{%
+  \edef\bpPT{#1}%
+  \ifx\bpPT\bpExecStr
+    \fill[bpPinexec] (#2-0.085,#3+0.085) -- (#2+0.02,#3+0.085)
+       -- (#2+0.105,#3) -- (#2+0.02,#3-0.085) -- (#2-0.085,#3-0.085) -- cycle;
+  \else\ifx\bpPT\bpSkipStr
+  \else
+    \fill[bpPin#1] (#2,#3) circle (0.07);
+    \draw[bpPin#1!60!black, line width=0.3pt] (#2,#3) circle (0.07);
+  \fi\fi}
+
+% il nodo generico
+\newcommand{\bpnode}[8][1]{%
+  \bpcountlist{#7}\edef\bpNin{\bpres}%
+  \bpcountlist{#8}\edef\bpNout{\bpres}%
+  \pgfmathsetmacro\bpRows{max(\bpNin,\bpNout,1)}%
+  \edef\bpHC{#4}%
+  \ifx\bpHC\bpCompactStr
+    \def\bpHead{0.06}%
+  \else
+    \pgfmathsetmacro\bpHead{0.14+0.34*#1}%
+  \fi
+  \pgfmathsetmacro\bpH{\bpHead+\bpRows*\bpRow+0.12}%
+  \begin{scope}[shift={(#3)}]
+    \fill[black, opacity=0.45, rounded corners=4pt]
+         (0.07,-0.07) rectangle ++(#6,-\bpH);
+    \fill[bpBody, rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+    \ifx\bpHC\bpCompactStr
+      \node[bpTitleC] at ({#6-0.52},{-\bpH/2}) {#5};
+    \else
+      \begin{scope}
+        \clip[rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+        \shade[left color=#4, right color=#4!30!bpBody]
+              (0,0) rectangle (#6,-\bpHead);
+      \end{scope}
+      \node[bpTitle, anchor=west] at (0.14,{-\bpHead/2}) {#5};
+    \fi
+    \draw[bpOutline, line width=0.6pt, rounded corners=4pt]
+         (0,0) rectangle (#6,-\bpH);
+    \coordinate (#2-c)  at ({#6/2},{-\bpH/2});
+    \coordinate (#2-n)  at ({#6/2},0);
+    \coordinate (#2-s)  at ({#6/2},-\bpH);
+    \coordinate (#2-w)  at (0,{-\bpH/2});
+    \coordinate (#2-e)  at (#6,{-\bpH/2});
+    \coordinate (#2-sw) at (0,-\bpH);
+    \coordinate (#2-ne) at (#6,0);
+    \foreach \bpt/\bpl [count=\bpk] in {#7}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{0.17}{\bpy}%
+        \coordinate (#2-i\bpk) at (0.17,\bpy);
+        \node[bpLabel, anchor=west] at (0.33,\bpy) {\bpl};
+      \fi}%
+    \foreach \bpt/\bpl [count=\bpk] in {#8}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{#6-0.17}{\bpy}%
+        \coordinate (#2-o\bpk) at (#6-0.17,\bpy);
+        \node[bpLabel, anchor=east] at (#6-0.33,\bpy) {\bpl};
+      \fi}%
+  \end{scope}}
+
+% il GET di una variabile: una "pillola" con un'uscita
+\newcommand{\bpget}[5]{%
+  \begin{scope}[shift={(#2)}]
+    \fill[black, opacity=0.45, rounded corners=6pt]
+         (0.06,-0.06) rectangle ++(#5,-0.46);
+    \begin{scope}
+      \clip[rounded corners=6pt] (0,0) rectangle (#5,-0.46);
+      \shade[left color=bpPin#3!40!bpBody, right color=bpBody]
+            (0,0) rectangle (#5,-0.46);
+    \end{scope}
+    \draw[bpOutline, line width=0.6pt, rounded corners=6pt]
+         (0,0) rectangle (#5,-0.46);
+    \node[bpTitle, anchor=west] at (0.14,-0.23) {#4};
+    \bpXpin{#3}{#5-0.17}{-0.23}%
+    \coordinate (#1-o1) at (#5-0.17,-0.23);
+    \coordinate (#1-n) at ({#5/2},0);
+    \coordinate (#1-s) at ({#5/2},-0.46);
+  \end{scope}}
+
+% un filo (sotto i nodi)
+\newcommand{\bpwire}[3]{%
+  \begin{pgfonlayer}{bpwire}
+    \edef\bpWT{#1}%
+    \ifx\bpWT\bpExecStr\def\bpWW{1.15pt}\else\def\bpWW{0.95pt}\fi
+    \draw[bpPin#1, line width=\bpWW]
+      let \p1=(#2), \p2=(#3),
+          \n1={ifthenelse(\x2<\x1, 45pt, max(12pt, abs(\x2-\x1)*0.45))} in
+      (#2) .. controls +(\n1,0) and +(-\n1,0) .. (#3);
+  \end{pgfonlayer}}
+
+% riquadro di commento
+\newcommand{\bpcomment}[3]{%
+  \begin{pgfonlayer}{bpcomment}
+    \fill[white, opacity=0.07, rounded corners=3pt] (#1) rectangle (#2);
+    \draw[white!45!bpBg, rounded corners=3pt, line width=0.4pt] (#1) rectangle (#2);
+    \begin{scope}
+      \clip[rounded corners=3pt] (#1) rectangle (#2);
+      \path (#1) coordinate (bpcA) (#2) coordinate (bpcB);
+      \path ($(bpcA)+(0,-0.42)$) coordinate (bpcH);
+      \fill[white, opacity=0.10] (bpcA) rectangle (bpcB |- bpcH);
+    \end{scope}
+    \node[text=bpText, font=\sffamily\scriptsize\bfseries, anchor=north west,
+          inner sep=3pt] at (#1) {#3};
+  \end{pgfonlayer}}
+
+\newcommand{\bpnote}[2]{\node[bpNoteSty, anchor=north west] at (#1) {#2};}
+
+% l'ambiente grafo
+\newenvironment{bpgraph}[1][]{%
+  \begin{tikzpicture}[#1]}{%
+  \begin{pgfonlayer}{bpbg}
+    \path (current bounding box.south west) ++(-0.35,-0.35) coordinate (bpSW);
+    \path (current bounding box.north east) ++(0.35,0.35) coordinate (bpNE);
+    \fill[bpBg] (bpSW) rectangle (bpNE);
+    \begin{scope}
+      \clip (bpSW) rectangle (bpNE);
+      \draw[bpGridFine, line width=0.3pt, step=0.25] (bpSW) grid (bpNE);
+      \draw[bpGridBold, line width=0.5pt, step=2] (bpSW) grid (bpNE);
+    \end{scope}
+  \end{pgfonlayer}
+  \end{tikzpicture}}
+\fi
+
+\chapter[Il roguelite top-down: mouse, nemici e proiettili]{Il roguelite
+top-down: la telecamera dall'alto, il mouse nel mondo, i nemici e i
+proiettili}
+\label{gd23:cap:roguelite}
+
+Dopo le interfacce del capitolo~\ref{gd19:cap:interfacce}, la \textbf{sesta
+lezione di programmazione} con i Blueprint, con lo stesso docente dei
+capitoli~\ref{gd7:cap:blueprint}, \ref{gd12:cap:array-timeline},
+\ref{gd13:cap:git-componenti}, \ref{gd16:cap:salvataggi}
+e~\ref{gd19:cap:interfacce}, cambia passo. Non è più una lezione su un
+argomento (gli array, i salvataggi, i widget), ma l'avvio di un
+\textbf{progetto}: ``quest'oggi cominceremo un progetto''. Tutto ciò che si
+fa in aula è ``finalizzato al task che dovrete fare durante le vacanze'', che
+il docente presenta subito con il peso che merita: ``è il task, diciamo, un po'
+più importante di programmazione di quest'anno. Quindi molto importante.''
+
+Il progetto è un \textbf{roguelite top-down} in due persone, e la lezione ne
+costruisce insieme alla classe le fondamenta: le parti ``un attimino più
+complesse'', che il docente preferisce far fare in aula ``perché sennò sarebbe
+un po' difficile da fare a casa''. Molti pezzi sono già noti: Git e
+l'ereditarietà (capitolo~\ref{gd13:cap:git-componenti}), il salvataggio
+(capitolo~\ref{gd16:cap:salvataggi}), i widget e l'input mode
+(capitolo~\ref{gd19:cap:interfacce}). Altri sono nuovi e, avverte il docente,
+torneranno spesso: il \textbf{Line Trace}, il \textbf{Find Look at Rotation},
+il \textbf{pathfinding} con la Nav Mesh, l'\textbf{Enhanced Input}, i
+\textbf{proiettili}.
+
+La struttura della lezione, e quindi del capitolo, è questa:
+\begin{enumerate}
+  \item il \textbf{task} delle vacanze: che cosa si chiede, come si lavora,
+        come si viene valutati (sezione~\ref{gd23:sec:task});
+  \item una parentesi sul \textbf{2D} e sul \textbf{2,5D}
+        (sezione~\ref{gd23:sec:2d});
+  \item il \textbf{repository} e il progetto di partenza
+        (sezione~\ref{gd23:sec:repo});
+  \item la \textbf{telecamera dall'alto}: lo Spring Arm, la rotazione assoluta
+        (sezione~\ref{gd23:sec:camera});
+  \item il \textbf{cursore} e il \textbf{mouse nel mondo}: Convert Mouse
+        Location to World Space e il \textbf{Line Trace}
+        (sezioni~\ref{gd23:sec:cursore} e~\ref{gd23:sec:trace});
+  \item il personaggio che \textbf{guarda il mouse}: Find Look at Rotation
+        (sezione~\ref{gd23:sec:rotazione});
+  \item una parentesi su \textbf{Unreal 5.9} (sezione~\ref{gd23:sec:ue59});
+  \item i \textbf{nemici} con l'\textbf{ereditarietà}
+        (sezione~\ref{gd23:sec:ereditarieta});
+  \item i nemici che \textbf{inseguono}: Simple Move to Actor e la
+        \textbf{Nav Mesh} (sezione~\ref{gd23:sec:ia});
+  \item l'\textbf{Enhanced Input}, ``fatto bene''
+        (sezione~\ref{gd23:sec:input});
+  \item i \textbf{proiettili}: hitscan e projectile
+        (sezione~\ref{gd23:sec:proiettili});
+  \item la \textbf{barra della vita} sopra i nemici
+        (sezione~\ref{gd23:sec:barra});
+  \item le domande e i problemi del lavoro in classe, il \textbf{Call to
+        Parent Function} e la chiusura (sezioni~\ref{gd23:sec:domande}
+        e~\ref{gd23:sec:chiusura}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Il task delle vacanze: un roguelite top-down}
+\label{gd23:sec:task}
+
+\subsection{``Non panicate''}
+
+Il docente condivide la consegna sul Discord del corso (nel canale della
+classe) e mette le mani avanti: ``non panicate subito se vi sembra
+particolarmente complesso, perché ho fiducia in voi, ed è un task di gruppo''.
+Vedendo qualche faccia preoccupata (``cosa c'è che ti preoccupa?''), mostra
+anche un'\textbf{immagine di riferimento} di quello che si aspetta, ``così mi
+andate meno nel panico'': un gioco semplicissimo, visto dall'alto, con forme
+elementari.
+\begin{quote}
+Io mi aspetto questa roba qua. Non un roguelike fatto con Ubisoft, non serve
+che fate dei personaggi incredibili.\footnote{Nella trascrizione ``fatto con
+ubisfera'': quasi certamente ``con Ubisoft'', cioè con i mezzi di un grande
+studio tripla A. Poco dopo il docente aggiunge ``quindi confondatevi'', che
+nel contesto vale probabilmente ``tranquillizzatevi''.}
+\end{quote}
+Il punto non è la grafica: è la \textbf{programmazione}. I personaggi possono
+restare i manichini del template, le stanze dei blocchi grigi.
+
+\subsection{Che cosa si chiede}
+
+I requisiti, letti dal docente uno per uno, sono riassunti nella
+tabella~\ref{gd23:tab:requisiti}.
+\begin{itemize}
+  \item \textbf{Un roguelite 2D visto dall'alto}, con il movimento in
+        \textbf{WASD}: ``in qua è abbastanza facile''.
+  \item \textbf{Dei nemici}, ``di tipi un po' diversi'': ``alcuni possono essere
+        più veloci, alcuni più lenti, alcuni magari saltano, alcuni no''. A
+        voce il docente dice prima ``almeno di due tipi''; più avanti, mentre
+        costruisce la gerarchia dei nemici, ricorda che ``all'interno del task
+        vi ho detto che ci devono essere \textbf{almeno tre tipi} di nemici'', ed è
+        quello che si fa in aula (sezione~\ref{gd23:sec:ereditarieta}).
+  \item \textbf{Delle abilità}: ``sparare, lanciare cose'', proiettili ``o quello
+        che è''. Rispondendo a una domanda verso la fine, il docente precisa che
+        possono essere ``granate o anche soltanto lanciare qualcosa o anche
+        sparare'': l'importante è che siano \textbf{in direzione del mouse}.
+  \item \textbf{Uno score} che aumenta uccidendo i nemici, e un \textbf{high
+        score} (``il punteggio più alto di tutti quanti'') che resta salvato
+        \textbf{anche al riavvio} del gioco: è l'applicazione diretta dei
+        salvataggi del capitolo~\ref{gd16:cap:salvataggi}.
+  \item \textbf{La consegna il 16}: ``quindi avete più di un mese'', con in mezzo
+        altre due lezioni, più questa, in cui ``vi aiuterò, perché creeremo il
+        setup di base''. Verso la fine della lezione la data viene confermata:
+        il \textbf{16 gennaio}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{3.4cm}p{6.2cm}p{4.4cm}}
+\toprule
+\textbf{Requisito} & \textbf{Che cosa vuol dire} & \textbf{Dove si vede}\\
+\midrule
+Visuale top-down & telecamera dall'alto, personaggio che si muove in WASD
+(e con lo stick del controller) & sezione~\ref{gd23:sec:camera}\\
+Abilità verso il mouse & sparare, lanciare, granate: sempre nella direzione
+del cursore & sezioni~\ref{gd23:sec:trace}, \ref{gd23:sec:rotazione},
+\ref{gd23:sec:proiettili}\\
+Almeno tre tipi di nemici & più veloci, più lenti, che saltano\dots, tutti
+figli di un nemico base & sezioni~\ref{gd23:sec:ereditarieta}
+e~\ref{gd23:sec:ia}\\
+Score & aumenta uccidendo i nemici & ---\\
+High score salvato & il record resta anche chiudendo e riaprendo il gioco &
+capitolo~\ref{gd16:cap:salvataggi}\\
+Lavoro in coppia su GitHub & repository con il docente invitato; si guarda
+l'ultimo push & sezione~\ref{gd23:sec:repo}\\
+Consegna & 16 gennaio & ---\\
+\bottomrule
+\end{tabular}
+\caption{Il task delle vacanze: i requisiti del roguelite, come li legge il
+docente, e dove il capitolo ne costruisce le basi.}
+\label{gd23:tab:requisiti}
+\end{table}
+
+\subsection{Come si lavora: coppie, GitHub, push}
+
+I \textbf{gruppi sono di due} e li ha già fatti il docente, che li condivide
+subito dopo la consegna (``poi con Valerio'', risponde a chi chiede con chi
+sia). Si lavora su \textbf{GitHub}, come era stato annunciato nel
+capitolo~\ref{gd13:cap:git-componenti}: ``non dovrete farmi la consegna, ma
+semplicemente guarderò su Git l'\textbf{ultimo push}''. Per questo ogni coppia
+deve \textbf{invitare il docente} sul proprio repository (la mail per l'invito
+la rimanda in chat). E, per chi è in aula, un consiglio pratico: ``quelli che
+sono qui e sono gentili si mettono vicini, così diventa più facile''.
+
+\paragraph{La valutazione è anche individuale.} A metà dei preparativi il
+docente si interrompe per una ``cosa super importante'':
+\begin{quote}
+Anche se il progetto è a coppie, è possibile che valuti anche singolarmente le
+persone, in base alla qualità di lavoro che svolgeranno, in base alla quantità
+di lavoro che svolgeranno sull'engine. Quindi, se uno fa tutto e l'altro non fa
+niente, uno prenderà ``passato'', l'altro no. Sappiatelo. Io controllerò i
+singoli push.
+\end{quote}
+È il rovescio della medaglia del lavorare su Git: ogni commit ha un autore, e la
+storia del repository dice chi ha fatto che cosa (si veda il
+capitolo~\ref{gd13:cap:git-componenti}, sezione~\ref{gd13:sec:collaboratori}).
+Chi non ha ancora comunicato il proprio nome utente deve scrivere al docente su
+Discord ``il vostro nome e il nome di Discord'', così sa a chi corrisponde ogni
+account.
+
+\paragraph{Approfondimento: roguelike e roguelite.} Il docente usa le due parole
+quasi come sinonimi (``di base sarà un roguelike''), e nella pratica corrente
+del settore spesso lo sono. Chris Bateman e Richard Boon (\emph{21st Century
+Game Design}) fanno risalire il genere a \emph{Rogue} (1980) e lo chiamano
+\emph{dungeon hack}: ``l'elemento chiave è costituito da ambienti generati a
+caso (dungeon fatti di stanze e passaggi) e da tesori e mostri generati da
+tabelle e liste''; il giocatore ha un solo personaggio, attraversa i livelli,
+combatte e diventa più forte grazie all'esperienza e all'equipaggiamento.
+Osservano anche che questi elementi possono essere innestati in altri generi
+per allungarne la vita, e si chiedono che cosa succederebbe applicandoli, per
+esempio, a un gioco di corse. Il suffisso \emph{-lite} si è diffuso dopo il
+loro libro per indicare i giochi che prendono dal modello solo una parte (le
+partite brevi e ripetute, la casualità, la morte che riporta all'inizio),
+spesso con qualche progresso che resta fra una partita e l'altra. Nel task di
+questo capitolo ciò che ``resta'' è proprio l'\textbf{high score}.
+
+% ---------------------------------------------------------------------
+\section{Una parentesi: il 2D e il 2,5D}
+\label{gd23:sec:2d}
+
+Mentre gli studenti creano i repository, una domanda sul ``2D'' della consegna
+porta a una precisazione utile. Il gioco richiesto, nei fatti, sarà un
+\textbf{3D con la telecamera sopra}:
+\begin{quote}
+I 2D fatti in 3D, tipo questo: questo qua è un 3D con la telecamera sopra. Sono
+2,5D. Ma il 2D vero quasi non esiste più.
+\end{quote}
+Il docente distingue fra gli strumenti: su \textbf{RPG Maker} e su
+\textbf{Godot} un 2D ``vero'' si può fare, ``però su Unreal e Unity no''.
+Tutti i giochi 2D che si vedono fatti con quei motori hanno elementi 2D
+(immagini piatte, sprite), ``però sono in uno spazio 3D''. Il gioco appare 2D,
+``ma fisicamente sono in uno spazio 3D''.\footnote{L'affermazione va intesa nel
+senso pratico in cui la usa il docente: Unreal e Unity non hanno un motore di
+rendering separato per il 2D, e anche le loro scene ``2D'' (con Paper2D in
+Unreal, con gli strumenti 2D in Unity) vivono in un mondo tridimensionale
+guardato da una telecamera, spesso ortografica.}
+
+Il docente ne parla per esperienza: ``io ne ho fatti, di giochi 2D fatti
+così'', e mostra alcuni titoli a cui ha lavorato o sta lavorando, fra cui uno
+``full 2D, ma in realtà 3D'', in uscita a febbraio, e il DLC di un altro gioco
+realizzato in collaborazione con un altro studio.\footnote{La trascrizione
+dei titoli è irrecuperabile (``Comando Giga Sbattone'', ``quelli di Intake'',
+``E box''); si omettono i nomi invece di indovinarli. Di uno dei giochi il
+docente dice che ``è fatto su Unreal, so che non sembra''.}
+
+% ---------------------------------------------------------------------
+\section{Il repository e il progetto di partenza}
+\label{gd23:sec:repo}
+
+\subsection{Prima il repository}
+
+``Direi di cominciare con il repository, così poi potete fare le cose più
+rapidamente.'' Un repository \textbf{per coppia} (``uno per ogni tipo,
+chiaramente''); il nome può essere quello del progetto o semplicemente quello
+del task, mentre il progetto di Unreal va chiamato con il nome del progetto.
+Due raccomandazioni, ripetute:
+\begin{itemize}
+  \item \textbf{il \texttt{.gitignore}}, ``perché se sbagliate quello lì, dovete
+        rifare il repository''; ed è ``sempre quello di Unreal'' (il modello
+        offerto da GitHub alla creazione del repository, si veda la
+        tabella~\ref{gd13:tab:gitignore});
+  \item \textbf{la stessa versione dell'engine} per entrambi i membri della
+        coppia: il docente apre la \textbf{5.8}, e chiede di fare attenzione,
+        ``perché sennò chiaramente non funziona'' (un progetto aperto con una
+        versione più recente viene convertito, e l'altro non riesce più ad
+        aprirlo).
+\end{itemize}
+
+\subsection{Il progetto: terza persona}
+
+Intanto si crea ``un \textbf{progetto in terza persona} standard, perché
+partiremo da lì''. Il template in terza persona ha già tutto ciò che serve
+come punto di partenza: un personaggio con mesh e animazioni, il movimento in
+WASD (che funziona anche con il controller, grazie allo stick), il salto, una
+Game Mode che lo fa comparire.
+
+\subsection{Ripassino: il progetto dentro il repository}
+
+``Vi ricordate come mettere il progetto su GitHub? No. Ok, facciamo un
+ripassino rapido.'' La procedura è quella del
+capitolo~\ref{gd13:cap:git-componenti} (sezione~\ref{gd13:sec:setup}):
+\begin{enumerate}
+  \item su \textbf{GitHub Desktop}, \emph{File $\rightarrow$ Clone repository},
+        si seleziona il repository e si fa \emph{Clone};
+  \item si apre la cartella del repository, ancora vuota (a parte i file di
+        Git e il \texttt{.gitignore});
+  \item si \textbf{taglia e incolla dentro il contenuto} della cartella del
+        progetto.
+\end{enumerate}
+Il terzo punto ha una trappola, che il docente sottolinea:
+\begin{quote}
+Mi raccomando, quando lo fate: devo selezionare tutto quanto questo e fare
+semplicemente taglia e incolla di qua. Non mettere questa cartella del progetto
+per intero qui dentro, ma il suo contenuto, se no il \texttt{.gitignore} non
+funziona.
+\end{quote}
+Il \texttt{.gitignore} di Unreal elenca percorsi come \texttt{Binaries/},
+\texttt{Intermediate/}, \texttt{Saved/} e \texttt{DerivedDataCache/}
+\emph{relativi alla cartella in cui si trova}: se il progetto finisce in una
+sottocartella, quei percorsi non corrispondono più e Git cerca di caricare
+gigabyte di file generati. Fatto questo, ``con il progetto chiuso'' lo si
+riapre dalla nuova posizione, e da lì si possono fare ``tranquillamente i vari
+push''.
+
+\paragraph{Clonare il progetto del compagno.} Per il secondo membro della
+coppia, una volta accettato l'invito, basta \emph{Clone repository},
+selezionare quello del compagno e clonarlo. Poi il consiglio di metodo:
+``\textbf{lavorate sui vostri branch}. Non fate collisioni poi strane di
+conflitti. Cercate di fare un lavoro fatto bene'' (i branch sono nel
+capitolo~\ref{gd13:cap:git-componenti}, sezione~\ref{gd13:sec:branch}).
+
+\paragraph{Lo schermo registrato.} A uno studente che chiede se la lezione
+venga registrata, il docente conferma: sta condividendo e registrando lo
+schermo. ``Perfetto, grazie'', risponde lo studente, che spiega di usare molto
+le registrazioni per studiare a casa.
+
+% ---------------------------------------------------------------------
+\section{La telecamera dall'alto}
+\label{gd23:sec:camera}
+
+\subsection{Che cosa fareste?}
+
+Il docente preme Play: ``questo è il nostro gioco con il nostro player. Cosa
+fareste per renderlo un gioco top-down?'' La risposta della classe è quella
+giusta: \textbf{la telecamera}, da spostare in alto. Il docente la porta sopra
+il personaggio (posizione a zero sugli assi orizzontali) e la ruota di
+\textbf{$-90$ gradi} sul pitch, in modo che guardi in basso. ``Effettivamente è
+top-down. Funziona, tendenzialmente'': ma appena si muove il mouse la visuale
+impazzisce. ``Chiaramente dobbiamo risolvere questa cosa qui.''
+
+\subsection{Lo Spring Arm: a che cosa serve, e perché toglierlo}
+
+La prima cosa da togliere è il \textbf{Camera Boom}, il componente
+\textbf{Spring Arm} a cui nel template è attaccata la telecamera. Prima di
+cancellarlo, il docente spiega che cosa fa, perché è un'idea che tornerà:
+\begin{quote}
+Serve semplicemente per fare in modo che la telecamera non si compenetri con il
+terreno. Il camera boom semplicemente traccia una linea da dove parte a dove gli
+diciamo. E se qui in mezzo non trova nulla, mette l'oggetto che c'è child lì
+alla fine, mentre se trova qualcosa, lo fa apparire prima.
+\end{quote}
+La prova: rimessa la telecamera com'era e premuto Play, basta guardare verso il
+basso perché la telecamera, invece di entrare nel pavimento, si
+\textbf{avvicini} al personaggio. Lo Spring Arm ``spazzola'' lo spazio fra il
+personaggio e la telecamera e la accorcia quando incontra un ostacolo
+(figura~\ref{gd23:fig:springarm}). In un gioco visto dall'alto, con la
+telecamera fissa sopra la scena, ``tutta questa meccanica non ci serve'': si
+stacca la camera dal Camera Boom, la si attacca direttamente al personaggio e
+il Camera Boom si può cancellare.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd23pers/.style={draw, fill=gray!25, rounded corners=3pt, minimum width=0.6cm,
+                   minimum height=1.4cm},
+  gd23cam/.style={draw, fill=blue!15, minimum width=0.7cm, minimum height=0.45cm},
+  gd23muro/.style={fill=brown!35, draw=brown!60!black},
+  font=\small]
+  % --- senza ostacoli
+  \begin{scope}
+    \fill[gray!15] (-0.5,0) rectangle (5.2,-0.25);
+    \node[gd23pers, anchor=south] (p1) at (0.4,0) {};
+    \node[gd23cam] (c1) at (4.3,2.0) {cam};
+    \draw[thick, dashed, red!70!black] (0.4,1.1) -- (c1.west);
+    \node[align=center, font=\footnotesize] at (2.4,-0.8)
+         {nessun ostacolo:\\la telecamera sta in fondo al braccio};
+  \end{scope}
+  % --- con ostacolo
+  \begin{scope}[xshift=7cm]
+    \fill[gray!15] (-0.5,0) rectangle (5.2,-0.25);
+    \node[gd23pers, anchor=south] (p2) at (0.4,0) {};
+    \fill[gd23muro] (2.6,0) rectangle (3.0,2.4);
+    \node[gd23cam, opacity=0.35] at (4.3,2.0) {cam};
+    \draw[thick, dashed, red!70!black] (0.4,1.1) -- (4.3,2.0);
+    \node[gd23cam] at (2.1,1.5) {cam};
+    \draw[-{Latex}, thick] (3.7,1.9) -- (2.65,1.65);
+    \node[align=center, font=\footnotesize] at (2.4,-0.8)
+         {la linea incontra il muro:\\la telecamera viene messa prima};
+  \end{scope}
+\end{tikzpicture}
+\caption{Che cosa fa lo Spring Arm (il ``Camera Boom'' del template): traccia
+una linea dal personaggio al punto in cui dovrebbe stare la telecamera; se
+la linea non tocca nulla la telecamera sta in fondo, se tocca qualcosa viene
+avvicinata, così non entra nei muri o nel terreno. In un top-down con la
+telecamera fissa non serve.}
+\label{gd23:fig:springarm}
+\end{figure}
+
+La camera, ora figlia diretta del personaggio, si rimette sopra: rotazione a
+$-90$ e un po' più in alto, ``facciamolo più 500'' sull'asse Z. Il risultato
+``qualcosina fa'', ma c'è ancora un difetto evidente: la visuale \textbf{ruota
+insieme al personaggio}, ``cosa non proprio comodissima''.
+
+\subsection{La rotazione assoluta}
+
+Il motivo è generale, e il docente lo enuncia come regola:
+\begin{quote}
+Per qualsiasi componente che mettete su Unreal dentro un Actor, prende la
+posizione, rotazione e scala sempre relativa all'oggetto stesso.
+\end{quote}
+La telecamera è figlia del personaggio, e quindi ne eredita la rotazione: se il
+personaggio si gira, la telecamera si gira con lui. La soluzione è nel pannello
+Details della telecamera: accanto a \textbf{Rotation} si può scegliere di non
+usare più la rotazione relativa al genitore, ma quella \textbf{relativa al
+mondo} (\emph{World}, cioè assoluta). ``Così rimarrà fisso: se anche il
+personaggio gira, rimarrà sempre nella stessa direzione, perché prende le
+coordinate del mondo e non più del personaggio.''\footnote{Nel menu a tendina
+accanto a Location, Rotation e Scale di ogni componente si sceglie fra
+\emph{Relative} e \emph{World}. Si può fare lo stesso per la sola posizione: con
+Location relativa e Rotation assoluta, la telecamera segue il personaggio ma
+non ne copia le rotazioni, che è esattamente ciò che serve a un top-down.}
+
+``E già così è un gioco completamente diverso.'' Rimane del codice inutile:
+nel Blueprint del personaggio c'è tutta la parte del \textbf{controllo della
+telecamera} con il mouse (l'evento dell'azione \emph{Look}), che ora non serve
+più: ``non vi causa nessun problema se la tenete, però non vedo perché tenerla,
+tanto non serve a niente''. Con questo, il primo punto del task (visuale
+top-down, movimento in WASD) è fatto: ``questo qua era quello chiaramente più
+facile''.
+
+% ---------------------------------------------------------------------
+\section{Il cursore del mouse}
+\label{gd23:sec:cursore}
+
+Il punto successivo è ``la parte un po' più complessa'': le abilità vanno
+\textbf{indirizzate nella direzione del mouse}. ``Se io voglio sparare, deve
+girarsi e sparare lì.'' Prima di tutto, però, il mouse bisogna vederlo.
+
+(In questo momento Federica, collegata da remoto, avverte che deve lasciare la
+lezione perché non sta bene; il docente le segna l'assenza e le augura di
+rimettersi.)
+
+``Come facciamo a far vedere il mouse? Vediamo se qualcuno se lo ricorda.''
+Qualcuno se lo ricorda, dal capitolo~\ref{gd19:cap:interfacce}
+(sezione~\ref{gd19:sec:input}): \textbf{Set Show Mouse Cursor}, a vero, sul
+\textbf{Player Controller}, collegato al \textbf{BeginPlay}. Come allora, se il
+nodo non compare è perché il menu è \emph{Context Sensitive}: va tirato fuori
+trascinando dal Get Player Controller. A differenza del menu del
+capitolo~\ref{gd19:cap:interfacce}, qui non si cambia l'input mode: ``vedete
+che il mouse non mi scompare, però posso continuare a controllare il personaggio
+sotto'' (figura~\ref{gd23:fig:cursore}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.75\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{gpc}{0,-1.6}{bpHPure}{Get Player Controller}{3.4}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{sm}{4.4,0}{bpHVar}{SET Show Mouse Cursor}{3.9}{exec/, bool/Show Mouse Cursor \bpval{\checkmark}, obj/Target}{exec/}
+  \bpwire{exec}{bp-o1}{sm-i1}
+  \bpwire{obj}{gpc-o1}{sm-i3}
+\end{bpgraph}}
+\caption{Il cursore sempre visibile, nel Blueprint del giocatore. L'input resta
+al gioco: si vede il mouse e intanto ci si muove con WASD.}
+\label{gd23:fig:cursore}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Dal mouse al mondo: il Line Trace}
+\label{gd23:sec:trace}
+
+\subsection{Il problema}
+
+Il cursore sta sullo \textbf{schermo}, in due dimensioni; il personaggio, i
+nemici e il pavimento stanno nel \textbf{mondo}, in tre. Per far guardare e
+sparare il personaggio verso il mouse serve sapere \emph{quale punto del
+pavimento} c'è sotto il cursore. Tutto si fa sull'\textbf{Event Tick}, ``così
+lo aggiorniamo tutti quanti i frame'', con ``un paio di nodi, non dico
+complicati, però che non abbiamo mai visto''.
+
+\subsection{Convert Mouse Location to World Space}
+
+Il primo è \textbf{Convert Mouse Location to World Space}, che va collegato al
+Player Controller. ``Questo qua praticamente ci dice dove sarebbe il mouse se
+fosse nello spazio.'' Restituisce due vettori: una \textbf{World Location}, il
+punto del mondo che corrisponde al cursore sul piano dello schermo, e una
+\textbf{World Direction}, la direzione in cui ``guarda'' quel punto, cioè la
+direzione che va dalla telecamera dentro la scena passando per il cursore.
+
+\paragraph{Vederlo con un Draw Debug Sphere.} Per mostrare che cosa produce,
+il docente collega la World Location a un \textbf{Draw Debug Sphere}, ``che non
+dovete fare, ma è soltanto per mostrarvelo'', con raggio 10 e durata 100
+secondi. Muovendo il mouse durante il gioco compaiono tante sferette:
+``quindi lui vede dove sarebbe il mouse se fosse nel mondo''. Ma sono tutte
+appiccicate davanti alla telecamera, non sul pavimento. Per arrivare al
+pavimento serve il nodo successivo, ``che si utilizzerà tantissimo''.
+
+\subsection{Line Trace By Channel}
+
+\begin{quote}
+Questo nodo qua si usa per un sacco di cose. Che sarebbe il Line Trace By
+Channel. Ce ne sono tanti, ma va benissimo By Channel.
+\end{quote}
+Un \textbf{Line Trace} traccia una linea invisibile fra un punto di
+\textbf{Start} e un punto di \textbf{End} e restituisce il \textbf{primo
+oggetto} che la linea colpisce, con tutte le informazioni sull'impatto. Qui
+deve partire dal mouse e arrivare fino a terra, ``in modo che possiamo vedere
+dove sta puntando il player sul piano, quello che c'è sotto di noi''.
+
+\paragraph{Il primo tentativo sbagliato.} Collegando la World Location allo
+Start e lasciando l'End a zero, la linea va ``da dove c'è il mouse a 0,0,0 nel
+mondo''. Per vederlo, il docente imposta il \emph{Draw Debug Type} su
+\textbf{For Duration}: la linea compare, e dopo aver mosso il mouse un po' in
+giro e mostrato la scena dall'esterno si vede un fascio di linee che partono
+tutte da dove stava il cursore e convergono nell'origine della mappa, ``perché
+cerca di puntare sempre al centro del mondo''. Non è quello che serve: la linea
+deve proseguire \emph{nella direzione} del mouse.
+
+\paragraph{Direzione per distanza, più posizione.} La soluzione è un piccolo
+passaggio di matematica dei vettori che, avverte il docente, ``lo vedremo più
+di una volta, soprattutto in prima persona'':
+\begin{quote}
+Prendiamo la direction e la moltiplichiamo per un bel po', perché sarebbe troppo
+corta, se no. La moltiplichiamo per un numero bello grosso, non è importante
+quanto, e lo sommiamo alla posizione.
+\end{quote}
+In formula, con $\vec{P}$ la World Location, $\hat{d}$ la World Direction (un
+vettore di lunghezza~1) e $L$ la distanza massima:
+\[
+  \text{Start} = \vec{P}, \qquad \text{End} = \vec{P} + L\,\hat{d}.
+\]
+La direzione da sola è lunga un'unità, cioè un centimetro: moltiplicarla per
+$L$ la allunga fino a $L$ centimetri, e sommarla alla posizione la fa
+\textbf{partire} dal punto del mouse invece che dall'origine
+(figura~\ref{gd23:fig:raggio}). ``Matematicamente un pochettino complesso, ma
+in realtà neanche troppo.''
+
+\paragraph{Il trucco del To Float.} Nell'editor, moltiplicare un vettore per un
+numero richiede un passaggio che non è ovvio: ``se non sapete come convertire
+questo valore, basta fare tasto destro, \textbf{To Float}'' sul secondo pin del
+Multiply (che di default è un vettore) e scriverci ``un valore bello alto, che
+sarebbe la distanza al quale massimo volete che arrivi''.\footnote{Il nodo
+\emph{Multiply} con un vettore in ingresso offre anche il secondo pin come
+vettore; con il clic destro sul pin lo si converte in \emph{float} (o
+\emph{integer}), così che il vettore venga moltiplicato per un solo numero.
+In inglese l'opzione si chiama \emph{Convert Pin}; la trascrizione la rende con
+``to flow at''.}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % pavimento
+  \fill[gray!18] (-0.5,0) -- (8.5,0) -- (9.5,0.8) -- (0.5,0.8) -- cycle;
+  \node[font=\footnotesize, gray!50!black] at (8.6,0.35) {pavimento};
+  % telecamera
+  \node[draw, fill=blue!15, minimum width=0.8cm, minimum height=0.5cm] (cam) at (1.5,5.2) {cam};
+  % piano dello schermo
+  \draw[thick, blue!50!black] (0.6,4.1) -- (3.6,4.1);
+  \node[font=\footnotesize, blue!50!black, anchor=east] at (0.6,4.1) {schermo};
+  % punto del mouse
+  \fill[orange] (2.3,4.1) circle (2.2pt);
+  \node[font=\footnotesize, anchor=south west] at (2.35,4.1) {$\vec{P}$ (World Location)};
+  % direzione
+  \draw[-{Latex}, very thick, orange!80!black] (2.3,4.1) -- (2.75,3.45);
+  \node[font=\footnotesize, anchor=west] at (2.8,3.6) {$\hat{d}$ (World Direction)};
+  % raggio
+  \draw[thick, dashed, red!70!black] (2.75,3.45) -- (4.95,0.4);
+  \draw[thick, green!50!black] (4.95,0.4) -- (6.2,-1.35);
+  \fill[red] (4.95,0.4) circle (2.4pt);
+  \node[font=\footnotesize, anchor=west, align=left] at (5.2,1.4)
+       {Hit Location:\\il punto del pavimento\\sotto il cursore};
+  \fill (6.2,-1.35) circle (1.6pt);
+  \node[font=\footnotesize, anchor=west] at (6.3,-1.35) {End $= \vec{P} + L\,\hat{d}$};
+  % personaggio
+  \node[draw, fill=gray!40, rounded corners=2pt, minimum width=0.45cm,
+        minimum height=0.9cm, anchor=south] (pg) at (2.0,0.35) {};
+  \draw[-{Latex}, thick, purple] (2.25,0.8) -- (4.75,0.45);
+  \node[font=\footnotesize, purple, anchor=north] at (3.4,0.3) {Find Look at Rotation};
+\end{tikzpicture}
+\caption{Dal mouse al pavimento. Convert Mouse Location to World Space dà il
+punto $\vec{P}$ e la direzione $\hat{d}$; il Line Trace va da $\vec{P}$ a
+$\vec{P} + L\,\hat{d}$ e si ferma sul primo oggetto che incontra (il
+pavimento): quello è il punto verso cui il personaggio deve guardare e
+sparare. Nel debug, la linea è rossa fino all'impatto e verde dopo.}
+\label{gd23:fig:raggio}
+\end{figure}
+
+Con questo, premendo Play, il pallino rosso del debug compare esattamente
+\textbf{sotto il cursore}, sul pavimento: ``è proprio nel mondo. Quindi io se dico
+voglio che guardi qua, può guardare qua; se gli voglio dire spara qui, può
+sparare lì.'' Il debug della linea, osserva il docente, ha un dettaglio utile:
+la linea è \textbf{rossa finché non tocca nulla} e diventa \textbf{verde} dopo
+il punto d'impatto. Per ora lo si può lasciare acceso.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{tick}{0,0}{bpHEvent}{Event Tick}{2.6}{}{exec/, float/Delta Seconds}
+  \bpnode{gpc}{0,-1.9}{bpHPure}{Get Player Controller}{3.4}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{cm}{4.2,0}{bpHFunc}{Convert Mouse Location to World Space}{5.0}{exec/, obj/Player}{exec/, vec/World Location, vec/World Direction, bool/Return Value}
+  \bpnode{mul}{10.0,-2.4}{bpHPure}{Multiply}{2.6}{vec/, float/\bpval{10000.0}}{vec/}
+  \bpnode{add}{13.4,-2.4}{bpHPure}{Add}{2.2}{vec/, vec/}{vec/}
+  \bpnode{lt}{16.6,0}{bpHFunc}{Line Trace By Channel}{4.6}{exec/, vec/Start, vec/End, enum/Trace Channel \bpval{Visibility}, bool/Trace Complex, enum/Draw Debug Type \bpval{For One Frame}, bool/Ignore Self \bpval{\checkmark}}{exec/, struct/Out Hit, bool/Return Value}
+  \bpwire{exec}{tick-o1}{cm-i1}
+  \bpwire{obj}{gpc-o1}{cm-i2}
+  \bpwire{exec}{cm-o1}{lt-i1}
+  \bpwire{vec}{cm-o2}{lt-i2}
+  \bpwire{vec}{cm-o3}{mul-i1}
+  \bpwire{vec}{mul-o1}{add-i1}
+  \bpwire{vec}{cm-o2}{add-i2}
+  \bpwire{vec}{add-o1}{lt-i3}
+  \bpnote{9.8,-4.0}{``un numero bello grosso'': la distanza massima\\(secondo pin convertito in float)}
+\end{bpgraph}}
+\caption{Il mouse nel mondo, sull'Event Tick del giocatore: il trace parte dal
+punto del cursore e prosegue per $10\,000$ unità nella sua direzione. Il
+risultato (l'\emph{Out Hit}) contiene il punto del pavimento sotto il mouse.}
+\label{gd23:fig:trace}
+\end{figure}
+
+\subsection{I trace nei giochi}
+
+``Se avete dubbi su queste piccole righe di codice, ditemelo. Tuttavia, questo
+piccolo trick serve molto spesso.'' Il docente elenca dove si incontrano i trace:
+\begin{itemize}
+  \item i \textbf{laser} e i \textbf{proiettili}, ``fondamentalmente'' (lo si
+        riprende nella sezione~\ref{gd23:sec:proiettili});
+  \item le \textbf{granate}: ``quando lanciate una granata su un gioco, c'è sempre
+        un trace line che, dal punto della granata, guarda dov'è la granata, dove
+        siete voi. Se in mezzo la linea non colpisce niente, vi fa danno,
+        altrimenti no. Questa è la roba standard'';
+  \item da qui un fenomeno che i giocatori conoscono bene: ``c'è un'esplosione
+        gigantesca, vi mettete dietro un palo e vi salvate''. Succede, per
+        esempio, su \emph{Overwatch}: ``dal punto dell'esplosione tracciano una
+        linea fino al player; se c'è qualcosa in mezzo non fa danno, altrimenti
+        sì. E si fa con un trace line.''
+\end{itemize}
+``Questo qua è fondamentale.''
+
+\subsection{Che cosa c'è nell'Out Hit}
+
+L'uscita \textbf{Out Hit} del trace è una \emph{struttura} che contiene tutte le
+informazioni dell'impatto. Per leggerla, si fa \textbf{tasto destro
+$\rightarrow$ Split Struct Pin} (oppure si usa il nodo \textbf{Break Hit
+Result}): ``ti escono tutte''.
+\begin{quote}
+Queste qua sono tutte le informazioni dell'impatto: si è impattato contro cosa,
+che materiale aveva, che bone aveva. Tipo quando tirate le frecce, che si
+incastrano poi sulle braccia e vi rimangono lì: è perché prende il bone e si
+attacca al bone, la freccia, tendenzialmente.
+\end{quote}
+Per il roguelite serve un solo campo: \textbf{Location} (o \emph{Impact
+Point}), il punto in cui la linea ha toccato il pavimento.
+
+\paragraph{Approfondimento: i parametri del trace.} Romero e Sewell
+(\emph{Blueprints Visual Scripting for Unreal Engine 5}, capitolo~14)
+descrivono così gli ingressi del Line Trace By Channel: \emph{Start} ed
+\emph{End} definiscono il segmento; \emph{Trace Channel} (Visibility o Camera)
+è il canale di collisione, e il trace considera solo gli oggetti che lo
+bloccano; \emph{Trace Complex}, se vero, fa il test sulla mesh vera e non sulle
+forme di collisione semplificate (più preciso, più costoso); \emph{Actors to
+Ignore} è un array di attori da escludere; \emph{Draw Debug Type} disegna la
+linea, come ha fatto il docente; \emph{Ignore Self} esclude il Blueprint che
+chiama il trace. Esiste anche un \emph{Multi} Line Trace, che restituisce un
+array con tutti gli oggetti attraversati invece del solo primo, e una famiglia
+di trace \emph{By Object Type}, che filtrano per tipo di oggetto invece che per
+canale. Fra i campi della struttura \emph{Hit Result} i due autori citano
+\emph{Location}, \emph{Normal} (la direzione della superficie colpita),
+\emph{Hit Actor} e \emph{Hit Component}. Per il nostro caso, \emph{Ignore Self}
+è importante: senza, il trace potrebbe fermarsi sulla capsula del personaggio
+invece che sul pavimento.
+
+% ---------------------------------------------------------------------
+\section{Il personaggio guarda il mouse}
+\label{gd23:sec:rotazione}
+
+\subsection{Ruotare la mesh, non l'Actor}
+
+``L'altra parte un attimino complessa di questa prima sezione è fare in modo che
+il player guardi effettivamente dove abbiamo il cursore.'' Non si ruota tutto
+l'Actor, ``perché sennò si sballerebbe anche la camera, eccetera'': si ruota
+solo la \textbf{mesh} del personaggio, con un \textbf{Set World Rotation}
+collegato dopo il trace. Per capire che cosa fa, il docente gli dà un valore
+fisso, 45 gradi: ``guarderebbe sempre di lì'', e infatti il manichino resta
+girato in quella direzione qualunque cosa si faccia.
+
+\subsection{Find Look at Rotation}
+
+Il valore giusto lo calcola un nodo che il docente presenta come
+``\textbf{super importante} per torrette che vi guardano, per tutto quanto ciò
+che vi segue, fondamentalmente'':
+\begin{quote}
+Find Look at Rotation. Gli date punto di inizio, punto di fine, e vi guarda in
+quella direzione lì: vi dà quella rotazione lì.
+\end{quote}
+\begin{itemize}
+  \item \textbf{Start}: il personaggio stesso, ``quindi facilissimo: ci basta fare
+        \textbf{Get Actor Location}'';
+  \item \textbf{Target}: il punto toccato dal trace, la \textbf{Location} (Hit
+        Location) dell'Out Hit, ``che ce l'abbiamo qui dentro''.
+\end{itemize}
+``E così già circa funziona.'' Circa: il personaggio guarda più o meno verso il
+mouse, ma si inclina in modo strano.
+
+\subsection{Solo lo Yaw}
+
+``Ipotesi sul perché faccia questa roba strana?'' La spiegazione: il
+personaggio sta in piedi, il punto sotto il mouse è sul pavimento, più in
+basso. La rotazione che punta dal centro del personaggio a quel punto è
+\emph{inclinata verso il basso}, ``e il modo migliore è inclinarsi, quindi fa
+così''. In più ``gira su tutti quanti gli assi, cosa che non serve,
+chiaramente''. Al personaggio basta girare su se stesso: si prende solo la
+componente \textbf{Z} della rotazione, lo \textbf{Yaw}, e si lasciano a zero
+Roll e Pitch (con lo \emph{Split Struct Pin} sulla rotazione, o con un
+\emph{Break Rotator} e un \emph{Make Rotator}). ``E in questo modo già gira
+soltanto più su se stesso.''
+
+\subsection{I $-90$ gradi}
+
+``C'è ancora un piccolo bug, ma lo risolviamo in fretta'': il personaggio guarda
+sempre \textbf{90 gradi più in là} di dove dovrebbe. ``Perché la mesh è pensata
+per essere girata a 90 gradi.'' Nel template, la mesh dentro il Blueprint è
+ruotata di $-90$ gradi sullo Yaw rispetto all'Actor, perché il modello è stato
+esportato guardando lungo un altro asse; impostandone la rotazione nel mondo si
+perde quella correzione, e bisogna rimetterla a mano. ``Facciamo un più qua e
+ci mettiamo 90 gradi e via. No, scusate, un meno 90 gradi.'' Il grafo completo è nella
+figura~\ref{gd23:fig:guarda}.
+\begin{quote}
+E così guarda effettivamente sempre il mouse. La parte più difficile, che era
+quella di far guardare il personaggio dove c'è il mouse, l'abbiamo risolta.
+\end{quote}
+``Chiaramente ci sono altri modi per fare questo, però questo è quello più
+comodo che ho pensato di fare.''
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{lt}{0,0}{bpHFunc}{Line Trace By Channel}{3.6}{exec/, vec/Start, vec/End}{exec/, struct/Out Hit, bool/Return Value}
+  \bpnode{brk}{4.4,-2.0}{bpHPure}{Break Hit Result}{3.2}{struct/Hit}{vec/Location, vec/Impact Point, obj/Hit Actor}
+  \bpnode{gal}{4.4,-4.4}{bpHPure}{Get Actor Location}{3.2}{obj/Target \bpval{self}}{vec/Return Value}
+  \bpnode{flr}{8.6,-2.6}{bpHPure}{Find Look at Rotation}{3.6}{vec/Start, vec/Target}{rot/Return Value}
+  \bpnode{brr}{13.0,-2.6}{bpHPure}{Break Rotator}{2.6}{rot/}{float/Roll, float/Pitch, float/Yaw}
+  \bpnode{sub}{16.4,-3.4}{bpHPure}{Subtract}{2.4}{float/, float/\bpval{90.0}}{float/}
+  \bpnode{mkr}{19.6,-2.6}{bpHPure}{Make Rotator}{2.8}{float/X (Roll) \bpval{0}, float/Y (Pitch) \bpval{0}, float/Z (Yaw)}{rot/}
+  \bpget{mesh}{19.6,0.9}{obj}{Mesh}{1.6}
+  \bpnode{swr}{23.4,0}{bpHFunc}{Set World Rotation}{3.6}{exec/, obj/Target, rot/New Rotation}{exec/}
+  \bpwire{exec}{lt-o1}{swr-i1}
+  \bpwire{struct}{lt-o2}{brk-i1}
+  \bpwire{vec}{brk-o1}{flr-i2}
+  \bpwire{vec}{gal-o1}{flr-i1}
+  \bpwire{rot}{flr-o1}{brr-i1}
+  \bpwire{float}{brr-o3}{sub-i1}
+  \bpwire{float}{sub-o1}{mkr-i3}
+  \bpwire{obj}{mesh-o1}{swr-i2}
+  \bpwire{rot}{mkr-o1}{swr-i3}
+\end{bpgraph}}
+\caption{Il personaggio che guarda il mouse: dal trace si prende il punto
+d'impatto, Find Look at Rotation calcola la rotazione dal personaggio a quel
+punto, se ne tiene solo lo Yaw (meno 90 gradi, perché la mesh del template è
+girata) e la si applica alla mesh. La telecamera, con la rotazione assoluta,
+non si muove.}
+\label{gd23:fig:guarda}
+\end{figure}
+
+\paragraph{Per chi è arrivato dopo.} A questo punto arriva Lorenzo, e il docente
+gli riassume la situazione: il task a coppie è sul canale Discord della classe;
+bisogna creare il repository (con il \texttt{.gitignore}) e il progetto,
+invitare il docente e il compagno; oggi si lavora sulle basi.
+
+% ---------------------------------------------------------------------
+\section{Una parentesi: Unreal 5.9 e i fork}
+\label{gd23:sec:ue59}
+
+Mentre la classe si rimette in pari, il docente dà una notizia: ``ieri è uscita
+ufficialmente la \textbf{5.9}, versione nuova di Unreal''. Fra le novità cita
+qualcosa ``di buono'' legato al browser, ma soprattutto un cambiamento che
+``non è una modifica nell'engine, ma nelle condizioni'': secondo il docente, ora
+le condizioni d'uso permettono di \textbf{fare il fork di Unreal}, ``quindi
+potete fare un branch di Unreal vostro e pubblicarlo online, se volete farvi il
+vostro engine custom. Prima non si poteva.''
+
+Ne nasce un breve scambio con gli studenti. Uno chiede se il passaggio alla
+nuova versione sia automatico (``sì, senza doverlo staccare'', ma ``c'è una
+procedura di installazione''). Un altro ricorda di aver letto che ci sarebbe una
+clausola per cui Epic può prendere le modifiche fatte su un fork e integrarle
+nell'engine; il docente non lo esclude, e osserva che si può comunque fare un
+fork e tenerselo per sé.\footnote{Le affermazioni sulla licenza sono riportate
+come dette a lezione e non sono state verificate su una fonte ufficiale. Il
+codice sorgente di Unreal è accessibile su GitHub dal 2014 a chi accetta la
+licenza, e il fork \emph{privato} è sempre stato possibile; le condizioni per
+\emph{pubblicare} modifiche al motore vanno controllate nell'EULA in vigore e
+nel suo registro delle modifiche, sul sito di Unreal Engine.} Non ci sono
+conseguenze per il task: la coppia deve solo usare \textbf{la stessa
+versione}.
+
+% ---------------------------------------------------------------------
+\section{I nemici, con l'ereditarietà}
+\label{gd23:sec:ereditarieta}
+
+\subsection{Tre copie del personaggio non bastano}
+
+``Direi che è arrivato il momento di passare al prossimo step, cioè i nemici.''
+Non si è ancora vista l'intelligenza artificiale, ``quindi vediamo proprio le
+basi per cercare di creare qualcosa di interessante''. Il docente trascina tre
+copie del personaggio nella scena e preme Play: ``potrei dire che questi qua
+sono tre nemici''. E infatti ci sono, ``tra l'altro guardano il mio mouse,
+tutti loro'', perché ``chiaramente sono il personaggio base''. Funziona circa,
+``ma in realtà non è proprio ottimale''.
+
+Il ragionamento che segue è lo stesso del capitolo~\ref{gd13:cap:git-componenti}
+(sezione~\ref{gd13:sec:ereditarieta}), applicato a un caso concreto: nemici e
+giocatore sono diversi, ma hanno molte cose in comune. ``Il mio personaggio ha
+già la mesh, ha già la camminata, il movimento, eccetera. Sarebbe ottimo poter
+fare delle varianti di questo personaggio qua per i nemici, e poi una variante
+che è il player.'' E qui ``rientra l'idea dell'\textbf{ereditarietà}''.
+
+\subsection{La gerarchia}
+
+Il \textbf{BP\_ThirdPersonCharacter} diventa un personaggio
+\textbf{astratto}: ``non sarà più il nostro personaggio nella scena''. Da lui,
+con \textbf{tasto destro $\rightarrow$ Create Child Blueprint Class}, si
+creano i figli:
+\begin{itemize}
+  \item \textbf{BP\_Player}: ``esattamente uguale a questo, non cambia niente. È
+        precisamente lo stesso, ma al posto che avere il codice duplicato
+        dentro, se modifico l'originale, si modifica anche questo qua''. E
+        viceversa no: ``le modifiche di questo si applicheranno a questo, ma le
+        modifiche di questo non si applicheranno a questo'';
+  \item \textbf{BP\_EnemyBase} (dapprima chiamato \emph{BP\_Enemy}), il nemico
+        generico;
+  \item e, da BP\_EnemyBase, i tre nemici veri: \textbf{BP\_Enemy1},
+        \textbf{BP\_Enemy2} e \textbf{BP\_Enemy3} (``sfruttando l'ereditarietà,
+        possiamo fare diversi nemici'').
+\end{itemize}
+A una studentessa che chiede se i tre nemici si creino ``direttamente'', il
+docente ripete la procedura: tasto destro, Create Child, per il nemico
+generico; poi da questo, tre figli separati. ``In realtà questo e questo qua
+non verranno mai messi nella scena'': il personaggio in terza persona è
+astratto per tutti, il nemico base è astratto per i nemici; in scena vanno solo
+i nemici singoli e il giocatore (figura~\ref{gd23:fig:gerarchia}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd23cls/.style={draw, rounded corners=3pt, minimum width=2.6cm,
+                  minimum height=0.8cm, align=center, font=\small},
+  gd23abs/.style={gd23cls, fill=gray!15, dashed},
+  gd23conc/.style={gd23cls, fill=blue!12},
+  gd23eng/.style={gd23cls, fill=white, draw=gray, text=gray!60!black},
+  gd23note/.style={font=\scriptsize, align=left, text width=4.2cm},
+  >={Latex}]
+  \node[gd23eng] (char) at (0,0) {Character\\\scriptsize(dell'engine)};
+  \node[gd23abs] (tpc) at (0,-1.6) {BP\_ThirdPersonCharacter\\\scriptsize mesh, movimento, telecamera};
+  \node[gd23conc] (pl) at (-3.4,-3.4) {BP\_Player\\\scriptsize mouse, trace, sparo};
+  \node[gd23abs] (eb) at (3.4,-3.4) {BP\_EnemyBase\\\scriptsize inseguimento, barra della vita};
+  \node[gd23conc] (e1) at (0.6,-5.3) {BP\_Enemy1\\\scriptsize veloce};
+  \node[gd23conc] (e2) at (3.4,-5.3) {BP\_Enemy2\\\scriptsize lento};
+  \node[gd23conc] (e3) at (6.2,-5.3) {BP\_Enemy3\\\scriptsize salta};
+  \draw[->] (tpc) -- (char);
+  \draw[->] (pl.north) |- ($(tpc.south)+(0,-0.35)$) -- (tpc.south);
+  \draw[->] (eb.north) |- ($(tpc.south)+(0,-0.35)$);
+  \draw[->] (e1.north) |- ($(eb.south)+(0,-0.35)$) -- (eb.south);
+  \draw[->] (e2.north) -- (eb.south);
+  \draw[->] (e3.north) |- ($(eb.south)+(0,-0.35)$);
+  \node[gd23note, anchor=west] at (3.0,-0.8)
+       {tratteggiate: classi astratte,\\mai messe in scena;\\azzurre: quelle che vanno in scena};
+\end{tikzpicture}
+\caption{La gerarchia costruita a lezione. Le frecce vanno dal figlio al
+padre: ciò che sta in un livello vale per tutti quelli sotto, mai per quelli
+sopra. Le caratteristiche in piccolo sono esempi di dove va messo ciascun
+pezzo di codice.}
+\label{gd23:fig:gerarchia}
+\end{figure}
+
+\paragraph{Dove si mette che cosa.} La regola, con gli esempi del docente:
+\begin{quote}
+Io ho creato una gerarchia, quindi tutto quanto ciò che c'è nei livelli
+superiori andrà portato nei livelli successivi, ma quelli successivi chiaramente
+non a quelli superiori. Quindi, se dovessi fare che tutti quanti i nemici hanno
+la barra della vita sopra, lo metterei nell'enemy, quello base chiaramente. Se
+invece il nemico 3 salta costantemente, lo metterei in questo qua specifico. Se
+la mesh di base non è più questa qua, ma è un'altra, la cambio qua e si applica
+sia al player che ai nemici.
+\end{quote}
+
+\paragraph{Vedere la gerarchia.} In alto a destra nell'editor di un Blueprint
+c'è scritto il \textbf{Parent Class}, ``chi è quello da cui prende le
+informazioni'', e cliccandolo lo si apre: BP\_Enemy1 deriva da BP\_EnemyBase,
+``che deriva dal Third Person Character, che deriva da Character''.
+
+\subsection{Spostare il codice nel giocatore}
+
+I tre nemici in scena ``si comportano esattamente come prima'': guardano ancora
+il mouse. Ovvio: tutto il lavoro del mouse e del trace sta nel personaggio in
+terza persona, e quindi lo ereditano tutti. ``Ci serve, ma sul player, non sui
+nemici. Non avrebbe senso.'' Si seleziona il codice nel
+BP\_ThirdPersonCharacter, \textbf{Ctrl+X}, e lo si incolla nel
+\textbf{BP\_Player}. (Se lo si lasciasse nel padre, osserva il docente, oltre a
+far seguire il mouse a tutti i nemici ``mi triggererebbe il mouse tre volte'':
+non cambierebbe niente, ``tuttavia non è bello''.)
+
+Uno studente chiede se allora il Third Person Character si possa cancellare.
+``No, no, no'': tutto il resto del suo codice (il movimento, che vale per tutti)
+e i suoi componenti (la mesh, la capsula, la telecamera) servono ancora,
+``fanno parte del Third Person Character. Quindi serve.''
+
+\subsection{La Game Mode: chi è il giocatore?}
+
+Premendo Play, però, il giocatore non funziona più. ``Semplicemente perché il
+gioco sta ancora spawnando questo qua come player: non sa chiaramente che è
+questo qua il nostro player nuovo.'' Il personaggio controllato dal giocatore
+lo fa comparire la \textbf{Game Mode}: nella \textbf{BP\_ThirdPersonGameMode} si
+cambia il \textbf{Default Pawn Class} in \textbf{BP\_Player}. ``E ora
+effettivamente ho il player con questa funzionalità e tre nemici, che non si
+comportano più come il player.''
+
+\subsection{La prova del cubo}
+
+Per chi ha ancora dubbi, un esperimento ``comodo per capire un attimino il
+funzionamento'':
+\begin{itemize}
+  \item un \textbf{cubo} in testa al BP\_ThirdPersonCharacter: ce l'hanno
+        \textbf{tutti}, giocatore e nemici;
+  \item spostato su \textbf{BP\_EnemyBase}: ce l'hanno \textbf{tutti i nemici},
+        ma non il giocatore (``scusate, devo compilare qua'': le modifiche al
+        padre si vedono nei figli dopo la compilazione);
+  \item spostato su un nemico singolo: ce l'ha \textbf{solo quello}.
+\end{itemize}
+``Quindi è comodo per strutturare un attimino il tutto.'' Lo stesso vale per il
+codice: ``se io sono sul player, viene eseguito questo, e poi viene eseguito
+anche il codice che c'è nel parent, pure se non si vede''. Con un'eccezione
+importante che il docente scoprirà con la classe più avanti, per gli eventi
+come il BeginPlay (sezione~\ref{gd23:sec:parent}).
+
+\paragraph{Approfondimento: ereditare e sovrascrivere.} Romero e Sewell
+(capitolo~3) spiegano l'ereditarietà con un esempio parallelo a quello del
+docente: una classe base \emph{Weapon} con tutto ciò che è comune alle armi, e i
+figli \emph{Shock Rifle} e \emph{Rocket Launcher}. Il vantaggio principale,
+scrivono, è che una funzione definita nel padre (\emph{Fire}) può essere
+\emph{sovrascritta} (\emph{override}) nei figli con implementazioni diverse: il
+fucile spara un raggio, il lanciarazzi un razzo. E aggiungono un secondo
+vantaggio, che nel roguelite tornerà utile: un'istanza di Shock Rifle ``è''
+anche un Weapon, quindi una funzione che accetta un Weapon accetta qualunque
+figlio. Allo stesso modo, un proiettile che colpisce qualcosa può chiedersi
+``è un BP\_EnemyBase?'' con un solo cast, e il cast riesce per tutti e tre i
+nemici.
+
+% ---------------------------------------------------------------------
+\section{I nemici che inseguono: Simple Move e Nav Mesh}
+\label{gd23:sec:ia}
+
+\subsection{Simple Move to Actor}
+
+``Ci piacerebbe che chiaramente questi nemici si muovessero.'' In Unreal ``c'è
+già un sistema di \textbf{pathfinding}'': i personaggi sanno già muoversi e
+possono cercare una strada verso un obiettivo. Per usarlo basta un nodo,
+\textbf{Simple Move to Actor}: ``loro prendono dove sono e raggiungono
+l'obiettivo. Facile.'' Lo si mette nel \textbf{BP\_EnemyBase}, così vale per
+tutti i nemici (``se lo volessimo mettere solo su uno, lo metteremmo solo su
+quello'').
+\begin{itemize}
+  \item \textbf{Controller}: ``non il nostro controller, ma il loro, perché
+        anche loro hanno un controller''. Basta un \textbf{Get Controller}.
+  \item \textbf{Goal}: il giocatore, con \textbf{Get Player Character}. ``E
+        quindi così proveranno sempre a raggiungerci.''
+\end{itemize}
+Il docente lo fa ripetere \textbf{ogni due secondi} (``così lo attaccano
+sempre''), con un timer in loop sul BeginPlay, rimandando la spiegazione
+dettagliata: ``poi ve lo spiegherò bene come funziona''. Il comportamento che
+ne risulta: il nemico ``non prende neanche le coordinate, lo continua a
+seguire''; e se lo raggiunge, riparte dopo due secondi, perché il comando
+viene rinnovato ``ogni due secondi, non quando finisce''
+(figura~\ref{gd23:fig:insegui}).
+
+Esiste anche \textbf{Simple Move to Location}, che invece ``prende le
+coordinate e vanno lì, in quel punto specifico''.
+
+A una domanda su che cosa succeda ``al contatto'' con il giocatore, il docente
+risponde che è parte del task: ``vi fate una box, o un attacco, o quello che
+volete''. E sull'IA in generale: ``lo approfondiremo l'anno prossimo con i
+\textbf{Behavior Tree}, gli \textbf{State Tree}, eccetera''.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{tm}{3.6,0}{bpHFunc}{Set Timer by Event}{3.6}{exec/, wild/Event, float/Time \bpval{2.0}, bool/Looping \bpval{\checkmark}}{exec/, struct/Return Value}
+  \bpnode{ce}{0,-3.0}{bpHEvent}{Custom Event: Insegui}{3.6}{}{exec/}
+  \bpnode{gc}{4.4,-4.6}{bpHPure}{Get Controller}{2.8}{obj/Target \bpval{self}}{obj/Return Value}
+  \bpnode{gpc}{4.4,-6.0}{bpHPure}{Get Player Character}{3.4}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{sm}{9.0,-3.0}{bpHFunc}{Simple Move to Actor}{3.6}{exec/, obj/Controller, obj/Goal}{exec/}
+  \bpwire{exec}{bp-o1}{tm-i1}
+  \bpwire{exec}{ce-o1}{sm-i1}
+  \bpwire{obj}{gc-o1}{sm-i2}
+  \bpwire{obj}{gpc-o1}{sm-i3}
+  \bpnote{3.7,-2.0}{l'evento Insegui è collegato al pin Event del timer}
+\end{bpgraph}}
+\caption{L'inseguimento, nel BP\_EnemyBase: ogni due secondi il nemico chiede
+al proprio controller di raggiungere il giocatore. Senza la Nav Mesh e senza
+l'Auto Possess AI giusto, il nodo non fa nulla.}
+\label{gd23:fig:insegui}
+\end{figure}
+
+\subsection{Due cose senza cui non funziona}
+
+``Mancano ancora un paio di step, ma sono abbastanza rapidi.''
+
+\paragraph{Auto Possess AI.} ``Prima cosa da ricordare, se no questo sistema
+non funziona'': per impostazione predefinita, il controller dell'IA viene
+assegnato ai personaggi \emph{spawnati} durante il gioco, ma non a quelli
+\emph{già messi in scena}. Nel BP\_EnemyBase, in \textbf{Class Defaults}, si
+cerca \emph{possess} e si imposta \textbf{Auto Possess AI} su \textbf{Placed in
+World or Spawned}: ``e così siamo a posto. Così hanno già l'IA che funziona, sia
+che li spawniate, sia che sono già in scena.''
+
+\paragraph{La mappa: Nav Mesh Bounds Volume.} ``Ultima cosa che gli serve per
+funzionare è effettivamente la mappa di gioco.''
+\begin{quote}
+Loro chiaramente non hanno una vista: non sanno che c'è una scalinata che
+possono salire, fare il giro, eccetera. C'è un componente che, messo in scena,
+gli dà tutte quante queste informazioni. Si chiama Nav Mesh Bounds Volume.
+\end{quote}
+Lo si trascina nella scena (dal menu dei volumi) e lo si \textbf{ingrandisce}
+finché copre tutta la mappa. Premendo \textbf{P} nella viewport si vede in verde
+l'area in cui i personaggi possono camminare. ``E così ora loro conoscono tutti
+quanti i percorsi possibili.''
+
+\paragraph{La prova.} Premendo Play i nemici raggiungono il giocatore
+``seguendo effettivamente il percorso. Non saltano mai, quindi fanno il giro
+lungo, però mi seguono sempre.'' Ed è ``comodissimo'': ``se mettete tra voi e
+loro un labirinto, fanno tutto quanto il labirinto per raggiungervi''. Il
+docente approfitta per alzare un po' la telecamera, che era troppo vicina.
+
+\subsection{La mappa è quella dell'inizio}
+
+Un limite da conoscere: la navigazione viene calcolata \textbf{prima} che il
+gioco parta. ``Essendo che loro conoscono la mappa per come è quando parte, se
+modificate la mappa durante il gioco vanno contro i muri, eccetera.'' Un cubo
+spawnato dal giocatore a metà partita, per esempio: ``loro non lo vedono''. Uno
+studente chiede se la mappa venga ``inizializzata prima'': ``sì, esattamente''.
+Il docente accenna che ``c'è un modo per fissarlo'', con qualche riserva
+(``non proprio, quasi, circa, più o meno'').\footnote{Il modo a cui allude è
+quasi certamente la generazione dinamica della navigazione: in \emph{Project
+Settings $\rightarrow$ Navigation Mesh}, l'opzione \emph{Runtime Generation}
+può essere impostata su \emph{Dynamic}, e la Nav Mesh viene ricalcolata
+attorno agli oggetti che si muovono o compaiono, a un costo in prestazioni. Per
+un roguelite a stanze generate a caso è un'impostazione da conoscere.}
+
+Il docente aiuta poi uno studente il cui personaggio ``si è buttato giù'': non
+aveva spostato il codice dal Third Person Character al Player.
+
+\paragraph{Approfondimento: la Nav Mesh e l'IA ``vera'' nel libro.} Romero e
+Sewell (capitolo~9) costruiscono un nemico con la stessa Nav Mesh (``per creare
+un comportamento che permetta ai nemici di attraversare il livello, serve una
+mappa dell'ambiente che l'IA sappia leggere: questa mappa è un asset chiamato
+NavMesh, abbreviazione di Navigation Mesh''), con la stessa verifica del tasto
+\textbf{P} e la superficie verde sui pavimenti. Poi vanno oltre il Simple Move:
+il loro nemico è fatto di quattro asset che lavorano insieme. Il
+\emph{Character}, il corpo; l'\emph{AI Controller}, ``il collegamento fra il
+personaggio e il Behavior Tree''; il \emph{Behavior Tree}, ``la sorgente della
+logica decisionale'', che stabilisce in quali condizioni il nemico fa che cosa
+(pattugliare, inseguire, attaccare); la \emph{Blackboard}, il contenitore dei
+dati su cui si decide (chi è il bersaglio, dove l'ha visto). È quello che il
+docente ha rimandato all'anno prossimo: per il task, il Simple Move to Actor
+basta.
+
+% ---------------------------------------------------------------------
+\section{L'Enhanced Input, fatto bene}
+\label{gd23:sec:input}
+
+\subsection{Il sistema nuovo}
+
+``Vi do anche le informazioni per fare gli input fatti bene, perché per ora li
+abbiamo sempre visti, però diciamo quelli brutti: ora li facciamo fatti bene,
+come li dovreste fare per un progetto serio.'' Nel
+capitolo~\ref{gd13:cap:git-componenti} (sezione~\ref{gd13:sec:input}) il
+docente aveva mostrato il vecchio sistema, con gli Action e gli Axis Mappings
+nelle Project Settings, rimandando il nuovo perché ``è un casino''. Ora è il
+momento dell'\textbf{Enhanced Input}, che il template in terza persona usa già:
+i suoi file sono nella cartella \emph{Input} del template.
+
+È diviso in due parti, ``due separati'':
+\begin{itemize}
+  \item le \textbf{Input Action} (prefisso \texttt{IA\_}) sono ``le mosse
+        singole'': saltare, muoversi, guardare, sparare;
+  \item gli \textbf{Input Mapping Context} (prefisso \texttt{IMC\_}) sono ``il
+        gruppo'': associano le azioni ai tasti, ``così potete aggiungerli a
+        gruppi sul vostro personaggio''.
+\end{itemize}
+Il template ha già le azioni di base (\emph{IA\_Jump}, \emph{IA\_Move},
+\emph{IA\_Look}) e il contesto \emph{IMC\_Default}.
+
+\subsection{Una nuova azione: IA\_Shoot}
+
+``Quello che dobbiamo andare a fare è crearne una nuova per sparare.''
+\begin{enumerate}
+  \item Tasto destro nel Content Browser $\rightarrow$ \emph{Input}
+        $\rightarrow$ \textbf{Input Action}, chiamata \textbf{IA\_Shoot}
+        (``IA sta per Input Action: queste si chiamano così'').
+  \item Il \textbf{Value Type}: ``questo valore qua è un valore del click,
+        quindi o clicco o non clicco: quindi \textbf{boolean}'' (nell'editor si
+        chiama \emph{Digital (bool)}). ``Perché altrimenti, se fosse tipo un
+        joystick, sarebbe float. Mi raccomando.''
+  \item I \textbf{Triggers}: quando scatta l'azione? Si aggiunge
+        \textbf{Pressed}: ``quando noi premiamo un tasto, triggererà questo
+        evento qua''. Le alternative esistono, ``perché chiaramente potremmo
+        anche volere cose tipo che non si triggeri quando lo premo, ma quando lo
+        rilascio, o quando lo tengo premuto mi dà tanti frame di input''.
+\end{enumerate}
+``Facile, facile.''
+
+\subsection{Il Mapping Context: il tasto}
+
+L'azione da sola non ha tasti: vanno assegnati nel contesto. Si apre
+\textbf{IMC\_Default}: nella lista \emph{Mappings} ci sono tutte le azioni già
+presenti, ``salta, muoviti, guarda'' (\emph{IA\_Look}, ``che non utilizziamo
+più: tra l'altro potremmo anche cancellarlo''). Con il \textbf{+} si aggiunge
+\textbf{IA\_Shoot} e le si assegna il tasto: il \textbf{tasto sinistro del
+mouse}.
+
+Per il controller si aggiunge un secondo tasto alla stessa azione. Il docente
+mostra come fa il salto (\emph{Gamepad Face Button Bottom}, ``il tasto
+sotto''), e osserva che i tasti \emph{Gamepad} sono generici: ``funziona su
+qualsiasi'' controller. Per sparare sceglie il \textbf{grilletto destro}
+(\emph{Gamepad Right Trigger}): ``quando premerete quel tasto sul controller,
+vi sparerà''.
+
+\subsection{L'evento nel Blueprint}
+
+Nel BP\_Player si cerca \textbf{IA\_Shoot} e si aggiunge il suo evento, che ha
+l'uscita \textbf{Triggered}: ``quando viene chiamato, in questo caso quando
+premiamo il tasto, perché gli abbiamo messo Pressed''. Con un Print String
+attaccato, a ogni clic compare la scritta: ``vedete che è buono''
+(figura~\ref{gd23:fig:shoot}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  gd23box/.style={draw, rounded corners=3pt, align=left, font=\small,
+                  inner sep=5pt},
+  >={Latex}]
+  \node[gd23box, fill=orange!12] (ia) at (0,0)
+       {\textbf{IA\_Shoot} (Input Action)\\
+        Value Type: Digital (bool)\\
+        Triggers: Pressed};
+  \node[gd23box, fill=green!10] (imc) at (7.6,0)
+       {\textbf{IMC\_Default} (Input Mapping Context)\\
+        IA\_Jump: Space Bar, Gamepad Face Button Bottom\\
+        IA\_Move: W A S D, Gamepad Left Thumbstick\\
+        \textbf{IA\_Shoot: Left Mouse Button,}\\
+        \textbf{\phantom{IA\_Shoot: }Gamepad Right Trigger}};
+  \node[gd23box, fill=blue!10] (bp) at (3.8,-2.7)
+       {\textbf{BP\_Player}\\
+        evento \emph{EnhancedInputAction IA\_Shoot} $\rightarrow$
+        Triggered $\rightarrow$ spara};
+  \draw[->, thick] (ia) -- (imc) node[midway, above, font=\scriptsize] {entra in};
+  \draw[->, thick] (imc.south) -- (bp.north east);
+  \draw[->, thick] (ia.south) -- (bp.north west);
+\end{tikzpicture}
+\caption{L'Enhanced Input in tre pezzi: l'azione dice \emph{che cosa} e
+\emph{quando} (premuto, rilasciato, tenuto); il contesto dice \emph{con quali
+tasti}; il personaggio riceve l'evento dell'azione, senza sapere quale tasto
+l'abbia generato.}
+\label{gd23:fig:shoot}
+\end{figure}
+
+\subsection{Perché è meglio}
+
+``Questo sistema qui nuovo di input è un pochettino più complesso. Però vi
+permette di strutturare meglio il gioco.'' Due vantaggi concreti:
+\begin{itemize}
+  \item il \textbf{rebind} dei tasti, ``se ce l'avete nelle impostazioni'': il
+        gioco parla di azioni, e i tasti si possono cambiare senza toccare il
+        codice;
+  \item il \textbf{cambio di possesso}: ``se controllo il personaggio, e poi la
+        macchina, poi l'aeroplano, posso modificare in modo rapido questi vari
+        input'', togliendo un contesto e aggiungendone un altro.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{3.2cm}p{5.2cm}p{5.4cm}}
+\toprule
+ & \textbf{Vecchio sistema} (cap.~\ref{gd13:cap:git-componenti}) &
+\textbf{Enhanced Input} (questa lezione)\\
+\midrule
+Dove si definisce & Project Settings $\rightarrow$ Input (deprecato) & asset
+nel Content Browser: Input Action e Input Mapping Context\\
+Azione con tasto & Action Mapping (premuto / rilasciato) & Input Action con
+Value Type \emph{Digital (bool)}\\
+Valori continui & Axis Mapping, con la scala ($W=1$, $S=-1$) & Input Action
+con Value Type \emph{Axis1D}, \emph{Axis2D}\dots\\
+Quando scatta & uscite Pressed e Released dell'evento & \emph{Triggers}
+dell'azione: Pressed, Released, Hold\dots\\
+Tasti & nella lista delle Project Settings & nel Mapping Context, più tasti
+per azione\\
+Cambiare controlli & a mano, nel codice & aggiungendo o togliendo un Mapping
+Context; rebind dalle impostazioni\\
+\bottomrule
+\end{tabular}
+\caption{Vecchio e nuovo input system a confronto (la tabella del vecchio è
+la~\ref{gd13:tab:input}).}
+\label{gd23:tab:input}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{I proiettili: hitscan e projectile}
+\label{gd23:sec:proiettili}
+
+\subsection{La consegna in aula}
+
+``Vi chiederei a questo punto di fare il sistema di shoot, quindi che
+effettivamente spara qualcosa.'' È il primo pezzo che la classe deve costruire
+da sola, con alcune indicazioni.
+
+\paragraph{Il Projectile Movement.} ``Non vi ho mai spiegato, ma c'è sugli
+Actor, chiaramente non sul player, ma sui proiettili, il \textbf{Projectile
+Movement}. Se vi serve, che lancia.'' È un componente che, aggiunto a un
+Actor, lo fa muovere da solo come un proiettile: parte con una velocità,
+prosegue, eventualmente cade per la gravità e rimbalza.
+
+\subsection{Due modi di sparare}
+
+\begin{quote}
+Vi ricordo che tutti quanti i giochi, quando sparate, ce ne sono di due tipi:
+ci sono gli spari hitscan e projectile. Se avete giocato a tanti FPS, li
+conoscerete.
+\end{quote}
+\begin{itemize}
+  \item Gli \textbf{hitscan} ``non sono neanche dei proiettili nella scena'':
+        è un \textbf{line trace} dall'arma al bersaglio, ``se ti colpisco bene,
+        se no no''. Il colpo è istantaneo. ``Viene fatto solitamente con i
+        cecchini, per dire, proiettili molto, molto rapidi.''
+  \item I \textbf{projectile} ``spawnano i proiettili'': un oggetto vero ``va da
+        qui fino a lì e poi si distrugge''. Ha una velocità, può essere schivato,
+        si vede arrivare.
+\end{itemize}
+Il docente mostra un video di gameplay di \emph{Overwatch}: Junkrat ``spara dei
+proiettili, perché infatti fa pum-pum-pum, e spara dei proiettili che vanno da
+qui a lì''; Widowmaker, la cecchina, invece è hitscan: ``non esistono veramente
+questi proiettili che partono: sono tanti line trace che fanno pa-pa-pam''.%
+\footnote{La trascrizione cita fra gli hitscan anche ``May''. Se si tratta di
+Mei, l'esempio non è corretto: le armi di Mei sparano proiettili veri (il getto
+congelante a corto raggio e le stalattiti, che hanno un tempo di volo). Nel
+video il docente indica ``lui'', un personaggio maschile: il nome resta
+incerto.} ``Quindi gestite di conseguenza i vostri sistemi.'' Per il
+roguelite, un proiettile visibile che vola verso il punto sotto il mouse è la
+scelta naturale; un'arma hitscan si costruisce invece con lo stesso trace della
+sezione~\ref{gd23:sec:trace}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{2.8cm}p{5.5cm}p{5.5cm}}
+\toprule
+ & \textbf{Hitscan} & \textbf{Projectile}\\
+\midrule
+Che cos'è & un line trace: il colpo arriva subito & un Actor che viene
+spawnato e vola\\
+Nella scena & non c'è nessun oggetto & c'è un oggetto, con mesh e
+collisione\\
+Si schiva? & no, conta solo la mira & sì, ha un tempo di volo\\
+In Unreal & Line Trace By Channel e Break Hit Result & Spawn Actor, Projectile
+Movement, evento di Hit o di Overlap\\
+Esempi a lezione & cecchini; Widowmaker in Overwatch & Junkrat in Overwatch;
+le abilità del roguelite\\
+\bottomrule
+\end{tabular}
+\caption{I due tipi di sparo spiegati dal docente.}
+\label{gd23:tab:spari}
+\end{table}
+
+\subsection{Hit e Overlap}
+
+Girando fra i banchi, il docente risponde a una domanda sugli eventi di
+collisione del proiettile:
+\begin{quote}
+Hit è quando un oggetto fisico ne colpisce un altro fisico. In questo caso
+l'overlap è se qualcosa si sovrappone, ma non colpisce fisicamente. Quindi, per
+esempio, le box di trigger sono l'overlap, perché non è che ci si schianta
+contro; mentre se fossero muri sarebbe Hit.
+\end{quote}
+Un proiettile che deve fermarsi contro i muri e i nemici userà l'evento
+\textbf{On Component Hit} (con la collisione impostata su \emph{Block}); uno
+che deve attraversare i nemici e ferirli tutti userà \textbf{On Component Begin
+Overlap} (con la collisione su \emph{Overlap}).
+
+Sul Projectile Movement il docente aggiunge un'avvertenza pratica: se il
+proiettile non si muove, va controllata la mesh.\footnote{A lezione: ``se
+mettete il projectile movement, la mesh deve essere con il simulate physics,
+perché altrimenti non si muove''. In generale il Projectile Movement muove il
+componente \emph{radice} dell'Actor (lo \emph{Updated Component}) senza bisogno
+della simulazione fisica, che anzi entra in conflitto con esso; il caso tipico
+in cui ``non si muove'' è quello di una mesh che non è la radice, o di una
+velocità iniziale a zero. Conviene quindi mettere come radice la mesh o una
+sfera di collisione, e regolare \emph{Initial Speed} e \emph{Max Speed}.}
+
+\subsection{Da dove parte: lo spawn point}
+
+Un problema ricorrente in classe: il proiettile compare dentro il personaggio
+e ci si \emph{compenetra}. ``Se volete far spawnare le cose e avete problemi
+che vi si compenetrano con il vostro personaggio e non vi piace, potete mettere
+un componente \textbf{Scene} come \textbf{spawn point}.'' Una Scene Component
+``non fa niente'': è solo un punto con posizione e rotazione. La si mette
+davanti al personaggio (figlia della mesh, così ruota con lei verso il mouse)
+e, al momento dello sparo, se ne legge la posizione con \textbf{Get World
+Location}. ``Se no, ci fai un sacco di matematica incredibile.''
+
+\paragraph{La rotazione giusta.} A uno studente il cui proiettile parte
+``verso l'alto'' il docente indica l'errore: stava cercando di ricavare la
+rotazione dalla posizione. ``Fai semplicemente \textbf{Get World Rotation} dal
+componente'': la rotazione della mesh (o dello spawn point), che guarda già
+verso il mouse (figura~\ref{gd23:fig:spara}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ev}{0,0}{bpHEvent}{EnhancedInputAction IA\_Shoot}{4.6}{}{exec/Triggered, exec/Started, exec/Completed}
+  \bpget{sp}{2.0,-3.0}{obj}{SpawnPoint}{2.2}
+  \bpnode{gwl}{5.4,-2.4}{bpHPure}{Get World Location}{3.2}{obj/Target}{vec/Return Value}
+  \bpnode{gwr}{5.4,-4.0}{bpHPure}{Get World Rotation}{3.2}{obj/Target}{rot/Return Value}
+  \bpnode{mt}{9.6,-2.8}{bpHPure}{Make Transform}{3.0}{vec/Location, rot/Rotation, vec/Scale \bpval{1,1,1}}{trans/Return Value}
+  \bpnode{sa}{13.6,0}{bpHFunc}{SpawnActor BP\_Projectile}{4.2}{exec/, class/Class \bpval{BP\_Projectile}, trans/Spawn Transform, enum/Collision Handling}{exec/, obj/Return Value}
+  \bpwire{exec}{ev-o1}{sa-i1}
+  \bpwire{obj}{sp-o1}{gwl-i1}
+  \bpwire{obj}{sp-o1}{gwr-i1}
+  \bpwire{vec}{gwl-o1}{mt-i1}
+  \bpwire{rot}{gwr-o1}{mt-i2}
+  \bpwire{trans}{mt-o1}{sa-i3}
+\end{bpgraph}}
+\caption{Lo sparo nel BP\_Player: alla pressione del tasto si spawna il
+proiettile nella posizione e con la rotazione dello spawn point (una Scene
+Component figlia della mesh, che guarda già verso il mouse). Il resto lo fa il
+Projectile Movement del proiettile.}
+\label{gd23:fig:spara}
+\end{figure}
+
+\subsection{Il danno sta nel proiettile}
+
+Un'altra correzione, a uno studente che gestiva il danno dal personaggio: ``non
+devi farlo da lì, devi farlo \textbf{dal proiettile}''. È il proiettile che sa
+quando ha colpito qualcosa e che cosa ha colpito: è lui che, nel suo evento di
+Hit o di Overlap, controlla se l'altro è un nemico (con un cast a
+BP\_EnemyBase), gli toglie vita e si distrugge.
+
+\subsection{Il sistema di sparo in un componente}
+
+A chi chiede dove sia meglio mettere il codice dello sparo, se nella Game Mode
+o altrove, il docente risponde che andrebbe creato ``all'interno di un
+\textbf{componente}, che magari mettete sul personaggio padre, da cui derivano
+sia i nemici che il player: quello sarebbe il top''. La Game Mode non è il
+posto giusto: ``in Game Mode ce n'è solo uno'', mentre a sparare possono essere
+il giocatore e cinque nemici. Un Actor Component (capitolo~\ref{gd13:cap:git-componenti},
+sezione~\ref{gd13:sec:componenti}) con una funzione \emph{Spara} si attacca a
+chiunque debba sparare, e unisce i due strumenti della lezione: componenti ed
+ereditarietà.
+
+\paragraph{Approfondimento: regolare il proiettile.} Romero e Sewell
+(capitolo~6) mostrano le variabili del Projectile Movement che contano di più.
+\emph{Initial Speed} è la velocità con cui il proiettile nasce, \emph{Max
+Speed} quella massima che può raggiungere se gli si applica altra forza (un
+razzo che accende i motori dopo il lancio); per un proiettile d'arma, dicono,
+ha senso che la velocità iniziale sia già la massima, e la portano da $3000$ a
+$6000$. \emph{Projectile Gravity Scale} regola quanto la gravità lo fa cadere:
+la abbassano da $1{,}0$ a $0{,}1$ ``così il proiettile sembra molto leggero''.
+E tolgono la spunta a \emph{Should Bounce}, perché un proiettile che rimbalza
+``come una pallina di gomma'' non sembra un colpo d'arma; poi collegano la
+distruzione dell'Actor a ogni collisione. Per una granata del roguelite si
+farà il contrario: gravità piena, rimbalzi accesi, e l'esplosione (con il
+trace del palo) dopo un timer.
+
+% ---------------------------------------------------------------------
+\section{La barra della vita sopra i nemici}
+\label{gd23:sec:barra}
+
+\subsection{Il widget}
+
+Verso la fine della parte guidata, il docente torna alla cattedra ``per farvi
+vedere una cosa importante'': la \textbf{barra della vita dei nemici}, ``non
+completa, ma perlomeno che si veda''. Si parte da un widget, come nel
+capitolo~\ref{gd19:cap:interfacce} (sezione~\ref{gd19:sec:vita}):
+\emph{User Interface $\rightarrow$ Widget Blueprint}, chiamato
+\textbf{HealthBar}. Dentro, una \textbf{Progress Bar}, ``proprio come quella del
+personaggio''. Una precisazione: ``se serve soltanto la barra, puoi anche
+metterla così''; se ci sono più elementi ``serve il Canvas Panel, o la Vertical,
+o l'Horizontal Box, o quello che è''. Il codice per aggiornarla il docente non
+lo fa: ``è soltanto per farvelo vedere''.
+
+\subsection{Il Widget Component}
+
+Nel \textbf{BP\_EnemyBase} (così ce l'hanno tutti i nemici) si aggiunge un
+componente \textbf{Widget} (\emph{Add $\rightarrow$ Widget}), e nel suo campo
+\textbf{Widget Class} si sceglie \textbf{HealthBar}. Lo si mette sopra la testa
+del nemico e gli si danno le dimensioni nel \textbf{Draw Size}: ``tipo 100 per
+25, una cosa così circa''.
+
+\paragraph{World e Screen.} Così com'è, la barra è un pannello piatto
+nella scena, orientato come il nemico. ``Se volete già farla così va bene, ma
+tendenzialmente non si fa così'': si imposta lo \textbf{Space} su
+\textbf{Screen}. ``In questo modo non è più direzionata nella scena, ma guarderà
+sempre noi, fondamentalmente'': la barra viene disegnata sullo schermo, sempre
+frontale e della stessa dimensione, nel punto in cui si trova il nemico. Era
+il Widget Component accennato alla fine del capitolo~\ref{gd19:cap:interfacce}
+(sezione~\ref{gd19:sec:widget-component}), dove serviva per i monitor nel
+mondo; qui lo si usa in modalità Screen.
+
+\subsection{Arrivare al widget dal nemico}
+
+``L'ultima cosa, se no ve la dimentico'': per modificare la barra (impostarne
+la percentuale quando il nemico viene colpito) bisogna raggiungere il widget
+vero e proprio, ``e qua vi faccio tutti quanti gli step, perché so che ve lo
+dimenticherete'':
+\begin{quote}
+Questo widget qua è il widget component, questo è il widget che c'è nel widget
+component, e questo qua è per controllare che sia quello.
+\end{quote}
+Cioè: dal componente (\emph{Widget}) si chiama \textbf{Get Widget}, che
+restituisce il widget generico che il componente sta mostrando; poi un
+\textbf{Cast to HealthBar} lo trasforma nel widget specifico, con la sua
+Progress Bar (figura~\ref{gd23:fig:barra}). Un dettaglio che manda in
+confusione uno studente: il componente nel pannello si chiama \emph{Widget}, non
+\emph{Widget Component}, ``si chiama Widget e basta''.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ev}{0,0}{bpHEvent}{Event AnyDamage}{2.8}{}{exec/, float/Damage}
+  \bpget{wc}{0,-2.4}{obj}{Widget}{1.6}
+  \bpnode{gw}{2.6,-2.0}{bpHPure}{Get Widget}{2.4}{obj/Target}{obj/Return Value}
+  \bpnode{cast}{6.0,0}{bpHCast}{Cast To HealthBar}{3.4}{exec/, obj/Object}{exec/, exec/Cast Failed, obj/As Health Bar}
+  \bpnode{sp}{10.4,0}{bpHFunc}{Set Percent}{3.2}{exec/, obj/Target (Progress Bar), float/In Percent}{exec/}
+  \bpwire{exec}{ev-o1}{cast-i1}
+  \bpwire{obj}{wc-o1}{gw-i1}
+  \bpwire{obj}{gw-o1}{cast-i2}
+  \bpwire{exec}{cast-o1}{sp-i1}
+  \bpnote{10.4,-2.0}{In Percent = Vita / VitaMassima (fra 0 e 1);\\la Progress Bar si prende da As Health Bar}
+\end{bpgraph}}
+\caption{Dal nemico alla sua barra: il componente Widget, Get Widget per il
+widget che mostra, e il cast a HealthBar per raggiungerne la Progress Bar.
+L'evento e il calcolo della percentuale sono un esempio: a lezione il docente
+mostra solo la catena Get Widget e cast.}
+\label{gd23:fig:barra}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Il lavoro in classe: domande e problemi}
+\label{gd23:sec:domande}
+
+La seconda metà della lezione è lavoro sul progetto, con il docente che gira
+fra i banchi. La registrazione di questa parte è in gran parte rovinata; quello
+che si ricostruisce con sicurezza è raccolto qui.
+
+\subsection{I componenti possono avere funzioni?}
+
+Una studentessa chiede che cosa siano esattamente i componenti. ``I componenti
+sono delle cose che si aggiungono'' a un Actor: ``la mesh è un componente, la
+capsula è un componente''; la camera, la freccia, il movimento del personaggio:
+``sono tutti quanti componenti''. E i componenti \textbf{possono avere delle
+funzioni}, ``piccoli pezzi di codice'' che li fanno lavorare: è la ragione per
+cui il sistema di sparo starebbe bene in un componente
+(sezione~\ref{gd23:sec:proiettili}).
+
+\subsection{Sprite e sprite sheet}
+
+Un'altra domanda riguarda gli \textbf{sprite}, in vista di una grafica 2D per il
+task.
+\begin{quote}
+Gli sprite sono delle immagini. Però tendenzialmente non sono immagini intere:
+sono porzioni di immagini. E tanti sprite in sequenza fanno l'animazione.
+\end{quote}
+Un'immagine grande che contiene tanti fotogrammi (lo \emph{sprite sheet}) viene
+ritagliata in sprite; una sequenza di sprite mostrati uno dopo l'altro è
+un'animazione (in Unreal, con Paper2D, si chiama \emph{Flipbook}). Il docente
+ricorda che anche uno dei giochi mostrati all'inizio è fatto ``esattamente
+così'', e che esistono software che impacchettano i fotogrammi nello sprite
+sheet nel modo più ottimizzato possibile. ``Il più importante è che devono
+essere consistenti'': stesse dimensioni, stesso stile, stessa scala.
+
+\subsection{Quanto ``top-down''? La tolleranza dei 45 gradi}
+
+Una coppia vorrebbe una telecamera inclinata invece che perfettamente
+verticale. Il docente concede ``qualche grado di tolleranza'': \textbf{sotto i
+45 gradi} va ancora bene come top-down. In questo caso, però, ``mi serve di
+nuovo il camera man'': lo \textbf{Spring Arm} tolto all'inizio torna utile,
+perché con una telecamera inclinata i muri possono di nuovo mettersi in mezzo.
+La ricetta che il docente detta allo studente:
+\begin{itemize}
+  \item lo Spring Arm figlio del personaggio, con la camera figlia dello Spring
+        Arm, e la posizione della camera \textbf{a 0,0,0} rispetto al braccio
+        (``la posizione della camera deve essere quella a 000'');
+  \item la lunghezza del braccio (\emph{Target Arm Length}) a circa
+        \textbf{500}, ``così va un pochettino più distante'';
+  \item l'inclinazione data alla \textbf{rotazione dello Spring Arm}, non alla
+        camera, e gli \emph{offset} (\emph{Target Offset}, \emph{Socket Offset})
+        per centrare l'inquadratura;
+  \item anche qui, la rotazione in \textbf{World}, perché il braccio non giri
+        con il personaggio.
+\end{itemize}
+
+\subsection{Il mouse che perde il focus: Set Input Mode Game and UI}
+
+Il problema più ostinato della giornata: il progetto di uno studente
+``perde il focus del mouse'' durante il gioco, ``perché infatti qua si refresha:
+toglie il mouse dall'engine e poi lo rimette''. Dopo aver cercato qualche
+codice strano (``secondo me c'è un qualche Set Widget strano''), il docente gli
+suggerisce di lavorare sul resto (``secondo me, se fai la build funziona'') e
+torna più tardi con la soluzione:
+\begin{quote}
+Unreal ha tre modalità: la modalità UI Only, Game and UI, o solo Game. Per
+qualche motivo si buggava, quindi gli specifichi che ti serve sia il gioco che
+la UI, perché il nostro mouse viene considerato come UI. Quindi lo metti qui e
+sei a posto. Fallo con questa spunta qui staccata. Mi raccomando.
+\end{quote}
+Sono i tre modi di input del capitolo~\ref{gd19:cap:interfacce}
+(sezione~\ref{gd19:sec:input}). Nel roguelite, dove si gioca con la tastiera e
+si mira con il cursore, \textbf{Set Input Mode Game and UI} sul BeginPlay del
+giocatore, subito dopo lo Show Mouse Cursor, evita che il cursore venga
+``catturato'' e rilasciato a ogni clic.\footnote{La ``spunta'' da togliere è
+con ogni probabilità \emph{Hide Cursor During Capture}, il booleano del nodo Set
+Input Mode Game and UI che nasconde il cursore mentre si tiene premuto un tasto
+del mouse: in un gioco in cui si spara cliccando, il cursore deve restare
+visibile.}
+
+\subsection{Il BeginPlay del padre: Call to Parent Function}
+\label{gd23:sec:parent}
+
+``Effettivamente potrebbero capitare bug come è capitato a lui.'' A uno studente
+il codice del BeginPlay del Third Person Character ha smesso di funzionare, e
+il docente ne spiega il motivo a tutti, con un esperimento:
+\begin{itemize}
+  \item un \textbf{Print String} ``Third Person'' sul BeginPlay del
+        BP\_ThirdPersonCharacter, e un Print String ``Player'' sul BeginPlay del
+        BP\_Player;
+  \item Play: ``mi stampa soltanto il player''.
+  \item Se il BP\_Player \emph{non} avesse un suo BeginPlay, stamperebbe ``Third
+        Person''.
+\end{itemize}
+\begin{quote}
+Quando voi andate a fare il BeginPlay sul player, il BeginPlay del Third Person
+Character si disattiva. Per farli andare entrambi dovete fare tasto destro,
+Call Parent Function. In questo modo chiama prima questo BeginPlay, che sarebbe
+quello del parent, e poi questo qua. E quindi li chiama entrambi.
+\end{quote}
+Mettere un evento nel figlio significa \textbf{sovrascriverlo}
+(\emph{override}), non aggiungerlo: ciò che il padre faceva in quell'evento
+viene saltato, a meno di chiamarlo esplicitamente con il nodo \textbf{Parent:
+BeginPlay} (dal menu contestuale dell'evento, \emph{Add Call to Parent
+Function}), collegato all'inizio (figura~\ref{gd23:fig:parent}). ``Questa roba
+qua funziona su tutti quanti gli eventi'': ``c'è sempre il Call to Parent
+Function, perché altrimenti sovrascrive con il child, non aggiunge.'' È la
+precisazione che mancava alla regola della
+sezione~\ref{gd23:sec:ereditarieta} (``viene eseguito anche il codice che c'è
+nel parent''): vale per tutto ciò che il figlio non ridefinisce.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.85\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{par}{3.6,0}{bpHFunc}{Parent: BeginPlay}{3.0}{exec/}{exec/}
+  \bpnode{ps}{7.4,0}{bpHFunc}{Print String}{2.8}{exec/, str/In String \bpval{Player}}{exec/}
+  \bpwire{exec}{bp-o1}{par-i1}
+  \bpwire{exec}{par-o1}{ps-i1}
+  \bpnote{3.6,-1.4}{esegue il BeginPlay del BP\_ThirdPersonCharacter\\(che stampa ``Third Person''), poi prosegue qui}
+\end{bpgraph}}
+\caption{Nel BP\_Player, il BeginPlay sovrascrive quello del padre. Con il
+nodo \emph{Parent: BeginPlay} si eseguono entrambi: prima il padre, poi il
+figlio. Senza, si vedrebbe solo ``Player''.}
+\label{gd23:fig:parent}
+\end{figure}
+
+\subsection{Statistiche e power-up: i float}
+
+A una domanda sul tipo di variabile per le statistiche (vita, danno, velocità),
+il docente risponde che ``tendenzialmente, tutti i giochi moderni sono quasi
+tutti con i float'', anche quando a schermo i numeri appaiono interi (era la
+stessa scelta della barra della vita del capitolo~\ref{gd19:cap:interfacce}). Il
+motivo sono i \textbf{power-up}, che lavorano spesso in \textbf{percentuale}:
+un bonus che dà il 50\% di velocità in più, una riduzione del danno del 50\%,
+un potenziamento che aggiunge il 3\% a ogni raccolta. Con gli interi, le
+percentuali si arrotondano e si perdono; con i float si combinano senza
+problemi.
+
+\subsection{``Fate il Genshin Impact?''}
+
+Una coppia vuole fare un gioco nello stile di \emph{Genshin Impact}. ``Va bene,
+mi va bene se fate il Genshin Impact, tranquilli'', risponde il docente, che
+cita anche \emph{Wuthering Waves} come gioco simile e confessa di aver giocato a
+Genshin ``per un po', poi basta''. Purché i requisiti del task (visuale
+dall'alto, nemici, abilità verso il mouse, punteggio) ci siano, lo stile è
+libero.
+
+\subsection{Le abilità, ancora}
+
+Infine, a chi chiede che cosa contino come ``abilità'', il docente rilegge la
+consegna: ``delle abilità possono essere granate, o anche soltanto lanciare
+qualcosa, o anche sparare, ma può essere di qualunque tipo: basta che sia in
+direzione del mouse''.
+
+% ---------------------------------------------------------------------
+\section{La chiusura}
+\label{gd23:sec:chiusura}
+
+La lezione si chiude con la classe al lavoro e il docente che passa da una
+coppia all'altra: chi non aveva ancora messo il BP\_Player nella Game Mode, chi
+aveva dimenticato l'Auto Possess AI o la Nav Mesh, chi aveva il proiettile che
+partiva in alto, chi il mouse che si perdeva. ``C'è qualche punto particolare
+del task che vi preoccupa?'' Le basi ci sono tutte: la telecamera dall'alto, il
+punto sotto il mouse, il personaggio che lo guarda, una gerarchia di nemici
+che inseguono, un input per sparare, l'idea del proiettile e la barra della vita.
+Il resto (i tre tipi di nemici diversi, le abilità, il danno, lo score, l'high
+score salvato) è il lavoro delle vacanze, con due lezioni in mezzo per le
+domande e la consegna su GitHub \textbf{entro il 16 gennaio}. ``Direi che la
+lezione posso anche chiuderla qui. Ci rivediamo tra un po'.''
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item Il \textbf{task delle vacanze} è il più importante di programmazione
+        dell'anno: un \textbf{roguelite top-down} in coppia, con movimento in
+        WASD, \textbf{almeno tre tipi di nemici}, \textbf{abilità in direzione
+        del mouse}, uno \textbf{score} e un \textbf{high score salvato} anche
+        al riavvio. Consegna: l'ultimo push su GitHub entro il \textbf{16
+        gennaio}. La grafica non conta.
+  \item Si lavora su \textbf{GitHub}, con il docente invitato e il
+        \texttt{.gitignore} di Unreal. La valutazione può essere
+        \textbf{individuale}: il docente controlla i singoli push.
+  \item Nel repository si incolla il \textbf{contenuto} della cartella del
+        progetto, non la cartella; entrambi i membri usano \textbf{la stessa
+        versione} dell'engine; ognuno lavora sul proprio \textbf{branch}.
+  \item Il ``2D'' in Unreal e Unity è quasi sempre \textbf{2,5D}: elementi
+        piatti in uno spazio 3D, guardati da una telecamera.
+  \item Telecamera dall'alto: camera sopra il personaggio a $-90$ gradi, senza
+        \textbf{Spring Arm} (che serve a non far entrare la telecamera nei
+        muri tracciando una linea), con la \textbf{rotazione in World} perché
+        non giri con il personaggio. Il codice del Look si può togliere.
+  \item Ogni componente prende posizione, rotazione e scala
+        \textbf{relative} al genitore, a meno di impostarle in World.
+  \item Il cursore: \textbf{Set Show Mouse Cursor} dal Player Controller sul
+        BeginPlay. Se il mouse perde il focus, \textbf{Set Input Mode Game and
+        UI}.
+  \item Il mouse nel mondo: \textbf{Convert Mouse Location to World Space}
+        (posizione e direzione), poi un \textbf{Line Trace By Channel} da
+        $\vec{P}$ a $\vec{P} + L\,\hat{d}$ (direzione per un numero grande, più
+        la posizione). L'Out Hit, con \textbf{Split Struct Pin} o Break Hit
+        Result, dà il punto d'impatto, l'Actor, il materiale, l'osso.
+  \item I trace sono ovunque: hitscan, laser, \textbf{granate} ed esplosioni
+        (il palo che salva dall'esplosione), frecce che si attaccano alle ossa.
+  \item Il personaggio guarda il mouse: \textbf{Find Look at Rotation} da Get
+        Actor Location al punto del trace, \textbf{solo lo Yaw}, meno 90 gradi
+        per la mesh del template, applicato con \textbf{Set World Rotation}
+        alla \textbf{mesh}, non all'Actor.
+  \item Nemici con l'\textbf{ereditarietà}: BP\_ThirdPersonCharacter (astratto)
+        $\rightarrow$ BP\_Player e BP\_EnemyBase (astratto) $\rightarrow$
+        BP\_Enemy1, 2, 3. Il codice del mouse va nel \textbf{BP\_Player}; la
+        \textbf{Game Mode} deve usare BP\_Player come Default Pawn Class.
+  \item Mettere un evento nel figlio lo \textbf{sovrascrive}: per eseguire
+        anche quello del padre serve \textbf{Call to Parent Function}
+        (\emph{Parent: BeginPlay}).
+  \item Inseguimento: \textbf{Simple Move to Actor} (Controller: Get
+        Controller; Goal: Get Player Character), qui ripetuto ogni due secondi;
+        \textbf{Auto Possess AI} su \emph{Placed in World or Spawned}; un
+        \textbf{Nav Mesh Bounds Volume} che copra la mappa (tasto \textbf{P}
+        per vederla). La Nav Mesh è calcolata all'inizio, a meno della
+        generazione dinamica. Behavior Tree e State Tree: l'anno prossimo.
+  \item \textbf{Enhanced Input}: \textbf{Input Action} (IA\_Shoot, bool,
+        trigger Pressed) e \textbf{Input Mapping Context} (IMC\_Default: tasto
+        sinistro del mouse, grilletto destro). Permette rebind e cambi di
+        controllo (personaggio, auto, aereo).
+  \item Due tipi di sparo: \textbf{hitscan} (un line trace, istantaneo: i
+        cecchini) e \textbf{projectile} (un Actor con \textbf{Projectile
+        Movement} che vola: Junkrat). \textbf{Hit} per gli urti fisici,
+        \textbf{Overlap} per le sovrapposizioni.
+  \item Il proiettile parte da uno \textbf{spawn point} (una Scene Component),
+        con la \textbf{Get World Rotation} del componente; il \textbf{danno} lo
+        gestisce il \textbf{proiettile}; il sistema di sparo starebbe meglio in
+        un \textbf{componente} sul personaggio padre.
+  \item Barra della vita dei nemici: un Widget Blueprint con una Progress Bar,
+        un componente \textbf{Widget} nel BP\_EnemyBase con \textbf{Draw Size}
+        circa $100\times25$ e \textbf{Space Screen}; per modificarla, \textbf{Get
+        Widget} e \textbf{Cast to HealthBar}.
+  \item Statistiche in \textbf{float}, per i power-up in percentuale. Sprite:
+        porzioni di uno sprite sheet, in sequenza fanno l'animazione.
+        Telecamera inclinata: tollerata sotto i \textbf{45 gradi}, con lo
+        Spring Arm.
+\end{itemize}
