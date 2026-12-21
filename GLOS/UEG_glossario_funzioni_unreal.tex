@@ -4,9 +4,13 @@
 %  di Unreal Engine incontrati nel corso, in ordine alfabetico, con una
 %  descrizione e i capitoli in cui compaiono.
 %  Fonti: le tabelle dei nodi dei capitoli UE2--UE16, i grafi descritti
-%  in GD7, GD11, GD12, GD13, GD16, GD19, GD22, GD23, il documento
+%  in GD7, GD11, GD12, GD13, GD16, GD19, GD22, GD23, GD27, il documento
 %  "Diventare ninja dei Blueprint" (cartella blueprint_ninja/) e le
 %  lezioni di rafforzo V3.1 e V3.2.
+%  La sezione "I concetti di programmazione" (glos:sec:concetti, voci
+%  glos:con:...) spiega le idee che stanno sotto i nodi (referenza,
+%  cast, ereditarietà, interfaccia, binding, Construction Script...),
+%  a partire dalle lezioni di programmazione.
 %  Pacchetti richiesti: longtable e booktabs (nel preambolo).
 %  Capitolo "vivo": per aggiungere un nodo, inserire una riga nella
 %  tabella giusta rispettando l'ordine alfabetico e la colonna "Dove".
@@ -14,7 +18,7 @@
 % =====================================================================
 
 \chapter[Glossario delle funzioni di Unreal Engine]{Glossario delle funzioni di Unreal
-Engine: nodi, classi, impostazioni e scorciatoie}
+Engine: concetti, nodi, classi, impostazioni e scorciatoie}
 \label{cap:glossario-unreal}
 
 Questo capitolo raccoglie in un solo posto \textbf{tutte le funzioni di Unreal Engine
@@ -24,10 +28,18 @@ nodo è spiegato nel suo contesto, ma serve da \textbf{indice rapido}: quando in
 grafo compare un nodo di cui non si ricorda lo scopo, lo si cerca qui, si legge che
 cosa fa e si va al capitolo in cui è stato usato.
 
+Prima delle tabelle, una sezione più teorica spiega i \textbf{concetti di
+programmazione} che stanno sotto i nodi e che tornano in tutte le lezioni: la
+referenza e il cast, l'ereditarietà e i componenti, le interfacce, il
+\textbf{binding}, il Construction Script e il ciclo di vita degli oggetti
+(sezione~\ref{glos:sec:concetti}).
+
 \section{Come leggere il glossario}
 \label{glos:sec:lettura}
 
-Le voci sono divise in cinque tabelle, ognuna in \textbf{ordine alfabetico}:
+La sezione~\ref{glos:sec:concetti} spiega i concetti di programmazione, in ordine
+di costruzione (ogni voce usa solo quelle che la precedono). Le voci vere e
+proprie sono divise in cinque tabelle, ognuna in \textbf{ordine alfabetico}:
 \begin{enumerate}
   \item nodi, eventi e funzioni dei Blueprint (tabella~\ref{glos:tab:nodi});
   \item nodi del Material Editor (tabella~\ref{glos:tab:materiali});
@@ -59,7 +71,7 @@ spline e decal \\
 GD$n$ & \emph{Game Design}, capitolo $n$: GD7 eventi, nodi e variabili; GD11 blockout,
 coordinate e luci; GD12 array, timeline e il primo platformer; GD13 Git, componenti ed
 ereditarietà; GD16 i salvataggi; GD19 le interfacce; GD22 i materiali; GD23 il
-roguelite top-down \\
+roguelite top-down; GD27 Blueprint Interface, bind e Construction Script \\
 V3.1, V3.2 & \emph{Video consigliati}, lezioni di rafforzo: \emph{Expedition 33} e
 \emph{Drunken Goddess Reflux} \\
 BN & il documento a parte \emph{Diventare ninja dei Blueprint} (cartella
@@ -81,6 +93,391 @@ Tre avvertenze valgono per tutte le voci.
         che cresce) producono un movimento solo se eseguite \textbf{a ogni frame}; il
         resto, quando possibile, va legato agli eventi e non al Tick.
 \end{itemize}
+
+% ---------------------------------------------------------------------
+\section{I concetti di programmazione}
+\label{glos:sec:concetti}
+
+Le tabelle che seguono dicono \emph{che cosa fa} ogni nodo. Questa sezione
+spiega invece le \textbf{idee} che stanno sotto i nodi: i concetti di
+programmazione che tornano in tutte le lezioni, dal primo Branch al
+Construction Script. Ogni voce dà una definizione, la collega ai nodi del
+glossario e indica i capitoli in cui il concetto è stato visto all'opera. Le
+voci sono in ordine di ``costruzione'': ciascuna usa solo quelle che la
+precedono.
+
+\subsection{Classe, istanza, oggetto}
+\label{glos:con:classe}
+
+Una \textbf{classe} è un progetto: descrive che componenti, che variabili e che
+comportamento avrà ogni oggetto di quel tipo. Un \textbf{Blueprint Class} è una
+classe. Un'\textbf{istanza} (o \textbf{oggetto}) è una copia concreta della
+classe, che esiste nel livello o in memoria: dieci casse nel livello sono dieci
+istanze della stessa classe BP\_Cassa, ciascuna con i propri valori delle
+variabili (la propria posizione, la propria vita). Modificare il Blueprint
+modifica tutte le istanze; modificare un'istanza nei Details cambia solo quella.
+\emph{Nel corso:} UE1, UE2, GD7.
+
+\subsection{Variabili e tipi}
+\label{glos:con:variabili}
+
+Una \textbf{variabile} è un contenitore con un nome e un \textbf{tipo}, che
+dice che cosa può contenere: \emph{Boolean} (vero o falso), \emph{Integer}
+(numeri interi), \emph{Float} (numeri con la virgola), \emph{String},
+\emph{Name} e \emph{Text} (testi: libero, identificatore, testo traducibile da
+mostrare al giocatore), \emph{Vector}, \emph{Rotator} e \emph{Transform} (posizione,
+rotazione, e le due insieme alla scala), e infine le \textbf{referenze} a oggetti
+e a classi (sotto, \ref{glos:con:referenza}). Ogni tipo ha un colore nei pin e nei
+fili. Le variabili si leggono con un \emph{GET} e si scrivono con un \emph{SET};
+l'occhietto (\emph{Instance Editable}) le rende modificabili istanza per
+istanza, \emph{Expose on Spawn} le fa comparire come pin nello Spawn Actor. Per
+statistiche e power-up si preferiscono i float, perché le percentuali non si
+perdono negli arrotondamenti. \emph{Nel corso:} UE2, GD7, GD23, GD27.
+
+\subsection{Eventi, funzioni e macro}
+\label{glos:con:eventi-funzioni}
+
+Un \textbf{evento} è un punto d'ingresso: un nodo rosso che parte quando succede
+qualcosa (BeginPlay, Tick, un tasto, un overlap) o quando qualcuno lo chiama
+(Custom Event). Una \textbf{funzione} è un pezzo di grafo con un nome, degli input
+e degli output, che si esegue dall'inizio alla fine e restituisce il risultato
+\emph{subito}: per questo al suo interno non si possono mettere nodi che
+aspettano, come Delay e Timeline. Una \textbf{macro} è un pezzo di grafo
+riutilizzabile che viene ``incollato'' dove la si usa e può avere più uscite di
+esecuzione (Is Valid, For Loop, Do Once sono macro). La regola pratica: logica
+istantanea e riutilizzabile in una funzione (Collapse to Function); ciò che deve
+durare nel tempo in un evento. \emph{Nel corso:} UE2, GD7, GD13, GD27.
+
+\subsection{Esecuzione e nodi puri}
+\label{glos:con:esecuzione}
+
+I fili bianchi (\emph{exec}) stabiliscono \textbf{l'ordine} in cui le cose
+accadono: un nodo con i pin di esecuzione agisce (sposta, crea, distrugge, scrive)
+quando l'esecuzione lo raggiunge. I nodi \textbf{puri}, senza pin di esecuzione
+(Get, operazioni matematiche, conversioni, Can Jump), calcolano il loro valore
+ogni volta che qualcuno lo legge: se lo stesso nodo puro è collegato a due
+nodi, viene ricalcolato due volte, il che conta per i nodi casuali (due letture
+di un Random danno due numeri diversi) e per quelli costosi. \emph{Nel corso:}
+UE2, GD7.
+
+\subsection{Sincrono e asincrono: i nodi latenti}
+\label{glos:con:latenti}
+
+La maggior parte dei nodi è \textbf{sincrona}: finisce prima che l'esecuzione
+passi al nodo successivo. Alcuni sono \textbf{latenti} o \textbf{asincroni}:
+avviano qualcosa che richiede tempo e proseguono più tardi (Delay, Retriggerable
+Delay, Timeline, Move To, le versioni \emph{Async} del salvataggio), con l'icona
+dell'orologio. Due conseguenze: non si possono usare nelle funzioni
+(\ref{glos:con:eventi-funzioni}), e il codice ``dopo'' un nodo asincrono può
+partire prima che l'operazione sia finita, se è collegato all'uscita immediata
+invece che a quella di completamento. \emph{Nel corso:} UE5, GD12, GD16.
+
+\subsection{Tick o eventi: chiedere o essere avvisati}
+\label{glos:con:tick}
+
+Ci sono due modi per reagire a un cambiamento. Il primo è \textbf{chiedere di
+continuo} (\emph{polling}): sull'Event Tick, a ogni frame, si controlla se la vita
+è cambiata e si aggiorna la barra. Il secondo è \textbf{essere avvisati}
+(\emph{event-driven}): chi cambia la vita lo annuncia, e la barra si aggiorna solo
+allora. Il primo è semplice ma spreca lavoro (sessanta controlli al secondo per
+un valore che cambia ogni tanto); il secondo è efficiente e si realizza con gli
+eventi, i timer e soprattutto il \textbf{binding} (\ref{glos:con:binding}). Il
+Tick resta giusto per ciò che cambia davvero a ogni frame: le interpolazioni, il
+mouse nel mondo, i movimenti continui. \emph{Nel corso:} UE1, UE4, GD7, GD23,
+GD27.
+
+\subsection{Referenza}
+\label{glos:con:referenza}
+
+Una \textbf{referenza} (\emph{reference}) è una variabile che non contiene un
+valore ma \textbf{indica un oggetto}: ``quella cassa lì'', ``il personaggio del
+giocatore''. Per agire su un altro oggetto (chiamarne una funzione, leggerne una
+variabile, distruggerlo) serve la sua referenza, da collegare al pin
+\emph{Target}. Le referenze si ottengono in pochi modi, che tornano sempre: dai
+nodi di ricerca (Get Player Character, Get Player Pawn, Get Actor Of Class), dagli
+eventi che consegnano l'altro oggetto (Other Actor di un overlap, Hit Actor di un
+trace o di un hit), dal valore di ritorno di chi crea (Spawn Actor from Class,
+Create Widget), o da una variabile impostata in precedenza. Una referenza può
+essere \textbf{vuota} o puntare a un oggetto distrutto: per questo esiste
+\textbf{Is Valid}. \emph{Nel corso:} UE4, UE8, GD7, GD13, GD16.
+
+\paragraph{Hard e soft.} Una \textbf{hard reference} (una variabile del tipo di
+una classe, un Cast To quella classe) obbliga Unreal a tenere in memoria la classe
+indicata, con le sue mesh e i suoi suoni, ogni volta che è caricato chi la
+contiene; e lega i due Blueprint, così che cancellare l'uno rompe l'altro. Una
+\textbf{soft reference} indica un asset per percorso, senza caricarlo finché non
+lo si chiede esplicitamente. Il Reference Viewer e la Size Map mostrano queste
+catene. Le Blueprint Interface (\ref{glos:con:interfaccia}) sono il modo più
+comune, nei Blueprint, per comunicare senza hard reference. \emph{Nel corso:}
+GD27.
+
+\subsection{Cast}
+\label{glos:con:cast}
+
+Un \textbf{cast} (Cast To\ldots) prende una referenza generica (un Actor, un
+Pawn, un Save Game) e prova a trattarla come una classe precisa: se l'oggetto è
+davvero di quella classe (o di una sua figlia) il cast riesce e dà accesso alle
+sue variabili e funzioni; altrimenti esce dal ramo \emph{Cast Failed}. Serve
+perché i nodi di ricerca restituiscono tipi generici: Get Player Pawn dà un Pawn,
+non il proprio BP\_Player; Load Game from Slot dà un Save Game, non la propria
+classe di salvataggio. Il cast è esplicito e controllato, ma crea una hard
+reference (\ref{glos:con:referenza}): va bene fra classi che esistono sempre
+insieme (la ``regola del companion'' di GD27). \emph{Nel corso:} UE8, GD7, GD13,
+GD16, GD27.
+
+\subsection{Ereditarietà, override e Call to Parent}
+\label{glos:con:ereditarieta}
+
+Con l'\textbf{ereditarietà} una classe \textbf{figlia} (Create Child Blueprint
+Class) riceve tutto ciò che ha la classe \textbf{genitore}: componenti, variabili,
+funzioni, eventi. Si scrive il codice comune una volta, nel genitore
+(BP\_EnemyBase), e nei figli solo le differenze (BP\_Enemy1, 2, 3). Una figlia è
+\emph{anche} del tipo del genitore, quindi un Cast To BP\_EnemyBase riesce su
+tutti i nemici. Ridefinire in un figlio un evento o una funzione del genitore è
+un \textbf{override}: il figlio \emph{sostituisce} il comportamento del genitore,
+non lo aggiunge, a meno di chiamare esplicitamente il genitore con \textbf{Call to
+Parent Function} (il nodo \emph{Parent: BeginPlay}). Il genitore di un Blueprint si
+può cambiare da Class Settings, \emph{Parent Class}. \emph{Nel corso:} UE7, GD13,
+GD23, GD27.
+
+\subsection{Composizione: i componenti}
+\label{glos:con:componenti}
+
+L'ereditarietà risponde alla domanda ``che cos'è?''; la \textbf{composizione}
+a ``che cosa ha?''. Un \textbf{componente} è un pezzo di comportamento che si
+attacca a un Actor: un \emph{Actor Component} è sola logica (la vita, il sistema
+di sparo, l'interazione), uno \emph{Scene Component} ha anche una posizione nella
+gerarchia (una camera, uno spawn point, una mesh). Mettere la vita in un
+componente permette di darla al giocatore, ai nemici e alle casse, che non hanno
+un genitore comune. Spesso i due strumenti si combinano: una gerarchia corta di
+classi, e i comportamenti condivisi in componenti. \emph{Nel corso:} UE5, UE12,
+GD13, GD23.
+
+\subsection{Interfaccia (Blueprint Interface)}
+\label{glos:con:interfaccia}
+
+Una \textbf{Blueprint Interface} è un elenco di funzioni dichiarate (nome, input,
+output) e non implementate: un \textbf{contratto}. Una classe la adotta da Class
+Settings (\emph{Implemented Interfaces}) e decide come rispondere a ciascuna
+funzione; chi chiama manda un \textbf{messaggio} (Interact (Message)) a un oggetto
+qualsiasi, senza sapere di che classe sia e senza cast. Se l'oggetto non
+implementa l'interfaccia il messaggio non fa nulla, in silenzio
+(\emph{Does Object Implement Interface} permette di chiederlo prima). Le funzioni
+senza output si implementano come eventi; quelle con output come funzioni, e
+quindi non possono contenere nodi latenti. È lo strumento giusto quando
+\textbf{tanti tipi diversi} devono rispondere alla stessa richiesta (interagire,
+subire danno) o quando il destinatario può non esserci. Il nome descrive una
+capacità: \emph{Interactable}, \emph{Damageable}. Da non confondere con la
+\emph{User Interface} (i widget), con cui ha in comune solo il nome. \emph{Nel
+corso:} UE12, GD19, GD27, V3.1.
+
+\subsection{Binding}
+\label{glos:con:binding}
+
+``Bind'' significa \emph{legare}, e nel corso la parola compare con tre
+significati, tutti con la stessa idea: collegare una cosa a un'altra in modo che
+la seconda reagisca alla prima \emph{senza che nessuno debba controllare di
+continuo}.
+
+\paragraph{1. Il binding degli eventi: Event Dispatcher e Bind Event.} È il
+significato principale, quello di UE7, GD19 e GD27. Un oggetto che ha qualcosa
+da annunciare (il personaggio che salta, il bottone cliccato, la vita che cambia)
+dichiara un \textbf{Event Dispatcher} e, quando succede, lo \textbf{chiama}
+(\emph{Call}). Chiunque voglia saperlo si \textbf{lega} (\emph{Bind Event to\ldots})
+al dispatcher di quell'oggetto, indicando quale dei propri eventi (un
+\emph{Custom Event}) far scattare. Da quel momento ogni Call esegue tutti gli eventi
+legati, nell'ordine in cui si sono iscritti, passando gli eventuali input
+(figura~\ref{glos:fig:binding}). Con \textbf{Unbind Event} ci si stacca; con
+\emph{Unbind All Events} si staccano tutti; \emph{Assign} crea in un colpo il Bind
+e il Custom Event collegato.
+
+Tre proprietà lo distinguono dagli altri modi di comunicare:
+\begin{itemize}
+  \item \textbf{chi annuncia non conosce chi ascolta}: il personaggio chiama
+        PlayerJump senza sapere se lo ascoltano zero, una o dieci quest. È
+        l'analogia del docente: il canale YouTube che notifica il video a tutti
+        gli iscritti;
+  \item \textbf{la dipendenza va al contrario}: è chi \emph{ascolta} a dover avere
+        la referenza a chi annuncia (per fare il Bind), non viceversa. Il
+        personaggio resta pulito, la quest conosce il personaggio;
+  \item \textbf{input sì, output no}: un dispatcher può passare dei dati a chi
+        ascolta, ma non può ricevere risposte, perché gli ascoltatori possono
+        essere molti o nessuno.
+\end{itemize}
+Gli eventi di collisione (\emph{On Component Begin Overlap}, \emph{On Component
+Hit}) e quelli dei bottoni (\emph{On Clicked}) sono dispatcher dei componenti a cui
+l'editor fa il Bind in automatico quando si preme il \textbf{+} nei Details: per
+questo il docente chiama l'overlap ``un bind magico''. Nella programmazione lo
+schema si chiama \textbf{Observer} o \textbf{publish/subscribe}; in C++ Unreal lo
+realizza con i \emph{delegati multicast}, di cui il dispatcher è la versione
+visuale. \emph{Nel corso:} UE7, UE11, GD16, GD19, GD27, BN.
+
+\paragraph{Quando legare e quando staccare.} Il Bind si fa di solito al BeginPlay
+di chi ascolta, dopo aver ottenuto la referenza a chi annuncia (spesso con un
+cast). Lo si stacca quando l'ascolto non ha più senso (la quest completata, il
+menu chiuso): un ascoltatore dimenticato continua a reagire, e un Bind ripetuto
+più volte fa scattare l'evento più volte per ogni Call.
+
+\paragraph{2. Il binding delle proprietà nei widget.} Nel Designer di un Widget
+Blueprint, accanto a proprietà come il testo di un Text Block o la percentuale di
+una Progress Bar, c'è il menu \textbf{Bind}: lega la proprietà a una funzione che
+ne calcola il valore. È comodo ma è un \emph{polling} (\ref{glos:con:tick}): la
+funzione viene rieseguita a ogni frame. Per valori che cambiano di rado è meglio
+il binding degli eventi: un dispatcher \emph{OnHealthChanged} e un Set Percent solo
+quando serve. \emph{Nel corso:} UE11, GD19.
+
+\paragraph{3. Il binding dei tasti.} Nell'Enhanced Input, l'\textbf{Input Mapping
+Context} lega (\emph{binds}) i tasti fisici alle \textbf{Input Action}: il tasto
+sinistro del mouse e il grilletto destro del controller a IA\_Shoot. Il codice
+reagisce all'azione, non al tasto, e così i tasti si possono cambiare
+(\emph{rebinding}) senza toccare il codice. \emph{Nel corso:} UE9, GD13, GD23.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=3pt, minimum width=2.6cm,
+                minimum height=0.9cm, align=center, fill=#1},
+    box/.default=white,
+    arr/.style={-{Latex}, thick}]
+  \node[box=blue!12] (pg) at (0,0) {Personaggio\\\footnotesize dispatcher PlayerJump};
+  \node[box=orange!20] (call) at (3.6,0) {\textbf{Call}\\\footnotesize ``ho saltato''};
+  \node[box=green!12] (q) at (8.4,1.6) {Quest (Game Mode)\\\footnotesize Custom Event};
+  \node[box=green!12] (a) at (8.4,0) {Achievement\\\footnotesize Custom Event};
+  \node[box=green!12] (s) at (8.4,-1.6) {Statistiche\\\footnotesize Custom Event};
+  \draw[arr] (pg) -- (call);
+  \draw[arr] (call) -- (q.west);
+  \draw[arr] (call) -- (a.west);
+  \draw[arr] (call) -- (s.west);
+  \draw[arr, dashed, gray] (q.north) .. controls +(0,1.2) and +(0,1.6) .. node[pos=0.5, fill=white, inner sep=2pt, font=\scriptsize]{Bind Event to PlayerJump (al BeginPlay)} (pg.north);
+  \node[font=\scriptsize, gray, align=center] at (3.6,-1.4)
+       {il personaggio non sa\\chi (né quanti) ascolta};
+\end{tikzpicture}
+\caption{Il binding degli eventi. Gli ascoltatori si iscrivono al dispatcher del
+personaggio con un Bind (freccia tratteggiata, uno solo disegnato); a ogni Call
+scattano tutti i Custom Event legati. Il personaggio non ha referenze verso di
+loro.}
+\label{glos:fig:binding}
+\end{figure}
+
+\subsection{Tre modi di far parlare i Blueprint}
+\label{glos:con:comunicazione}
+
+Referenza diretta e cast, interfaccia e binding sono i tre strumenti con cui un
+Blueprint fa accadere qualcosa in un altro. Non sono in competizione: rispondono
+a situazioni diverse (tabella~\ref{glos:tab:comunicazione}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.20\textwidth}p{0.24\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+ & \textbf{Referenza e cast} & \textbf{Interfaccia} & \textbf{Binding (dispatcher)} \\
+\midrule
+Direzione & chi chiama conosce la classe del destinatario & chi chiama conosce solo il contratto & chi annuncia non conosce nessuno; chi ascolta conosce chi annuncia \\
+Destinatari & uno, di una classe nota & uno, di qualsiasi classe & zero, uno o molti \\
+Risposta & valori di ritorno, variabili & output, se la funzione li ha & nessuna (solo input) \\
+Accoppiamento & forte (hard reference) & debole & debole per chi annuncia \\
+Errore tipico & Cast Failed non gestito & interfaccia non aggiunta: nulla succede & Bind dimenticato o ripetuto \\
+Esempio del corso & la Game Instance letta con un cast (GD16) & il tasto F che interagisce con tutto (GD27) & la quest dei dieci salti (GD27) \\
+\bottomrule
+\end{tabular}
+\caption{I tre modi di far comunicare i Blueprint.}
+\label{glos:tab:comunicazione}
+\end{table}
+
+Una regola pratica che riassume le lezioni: \emph{chiedo qualcosa a un oggetto
+preciso che c'è sempre}, referenza e cast; \emph{chiedo la stessa cosa a oggetti
+di tipi diversi}, interfaccia; \emph{annuncio che è successo qualcosa a chi è
+interessato}, binding.
+
+\subsection{Construction Script e ciclo di vita di un Actor}
+\label{glos:con:ciclo-vita}
+
+Un Actor attraversa delle fasi, ciascuna con il suo evento:
+\begin{enumerate}
+  \item \textbf{costruzione}: il \textbf{Construction Script}, che si esegue
+        \emph{nell'editor} quando l'Actor viene piazzato, spostato o modificato
+        (e allo spawn, se nasce durante il gioco). Serve a configurare l'Actor
+        con una \emph{preview} immediata: varianti di mesh, generazione
+        procedurale, personalizzazione. È lo strumento con cui i programmatori
+        costruiscono i \textbf{tool per i designer}, esposti con variabili
+        Instance Editable. Si riesegue a ogni modifica, quindi deve restare
+        leggero;
+  \item \textbf{inizio del gioco}: \textbf{Event BeginPlay}, una volta, quando
+        l'Actor entra in partita: il posto per i Bind, i timer, le referenze,
+        lo stato iniziale;
+  \item \textbf{vita}: \textbf{Event Tick} a ogni frame, se acceso, e gli eventi
+        (overlap, input, dispatcher);
+  \item \textbf{fine}: Destroy Actor, il cambio di livello o la chiusura del
+        gioco (eventi \emph{End Play} e \emph{Destroyed}).
+\end{enumerate}
+Nei widget le fasi corrispondenti sono Event Pre Construct (anche nel Designer) ed
+Event Construct. Oltre gli Actor, ogni oggetto del \emph{game framework} ha la sua
+durata (\ref{glos:con:framework}). \emph{Nel corso:} UE16, GD19, GD27, BN.
+
+\subsection{Il game framework: chi vive quanto}
+\label{glos:con:framework}
+
+Unreal organizza il gioco in classi con ruoli e durate precise:
+\begin{itemize}
+  \item la \textbf{Game Instance} vive per tutta l'esecuzione del gioco e
+        sopravvive ai cambi di livello: il posto per i dati da portare da una
+        mappa all'altra e per gestire il salvataggio (ma non è un salvataggio:
+        alla chiusura si perde);
+  \item la \textbf{Game Mode} vive quanto il livello e ne contiene le regole:
+        quale Pawn usa il giocatore, quale Player Controller, gli obiettivi
+        (la quest di GD27);
+  \item il \textbf{Player Controller} è il ``cervello'' del giocatore (input,
+        cursore, camera) e \textbf{possiede} un \textbf{Pawn} o un
+        \textbf{Character}, il corpo nel mondo; i nemici sono posseduti da un
+        AI Controller (Auto Possess AI);
+  \item i \textbf{widget} sono l'interfaccia grafica, creati e mostrati da
+        codice.
+\end{itemize}
+\emph{Nel corso:} UE8, UE12, GD13, GD16, GD23, GD27.
+
+\subsection{Collezioni e dati strutturati}
+\label{glos:con:collezioni}
+
+Un \textbf{array} è una lista ordinata di valori dello stesso tipo, letti per
+indice (da 0): si scorre con il For Each Loop. Un \textbf{Set} è un insieme senza
+duplicati e senza ordine; una \textbf{Map} associa a ogni chiave un valore. Una
+\textbf{Structure} raggruppa campi diversi in un solo tipo (nome, valore, icona);
+un'\textbf{Enumeration} è un elenco chiuso di valori con nome (le fasi del turno),
+da usare con Switch on Enum; una \textbf{Data Table} è una tabella di righe con la
+stessa struttura, compilata come un foglio di calcolo. Separare i \emph{dati}
+(quanto danno fa ogni arma) dalla \emph{logica} (come si spara) permette ai
+designer di bilanciare senza toccare il codice. \emph{Nel corso:} UE7, GD12, BN,
+V3.2.
+
+\subsection{Spazio: mondo, locale e vettori}
+\label{glos:con:spazio}
+
+Ogni posizione e rotazione è espressa in uno \textbf{spazio}: quello del
+\textbf{mondo} (World, rispetto all'origine della mappa) o quello \textbf{locale}
+(Relative, rispetto al genitore nella gerarchia dei componenti). Un componente
+eredita posizione, rotazione e scala del genitore, a meno di impostarle in World.
+Un \textbf{vettore unitario} (lungo 1) indica solo una direzione: Get Forward
+Vector, la World Direction del mouse. Il trucco che torna in tutti i trace è
+\[
+  \text{End} = \text{Start} + L\,\hat{d},
+\]
+cioè direzione per distanza, più posizione di partenza: dal mouse al pavimento
+(GD23), dalla telecamera all'oggetto da interagire (GD27). \emph{Nel corso:} UE4,
+UE5, GD11, GD23, GD27.
+
+\subsection{Persistenza: il salvataggio}
+\label{glos:con:salvataggio}
+
+Tutto ciò che sta in memoria (variabili, Game Instance) si perde alla chiusura
+del gioco. Per \textbf{persistere} serve un oggetto \textbf{Save Game}, una classe
+che contiene solo i dati da salvare, scritto su disco in uno \textbf{slot} con un
+nome. Lo schema è sempre lo stesso: all'avvio Does Save Game Exist; se esiste, Load
+Game from Slot e cast alla propria classe; se no, Create Save Game Object; in
+entrambi i casi l'oggetto in una variabile; quando i dati cambiano, si modificano
+nella variabile e si chiama Save Game to Slot. \emph{Nel corso:} GD13, GD16, GD23,
+GD27.
 
 % ---------------------------------------------------------------------
 \section{Nodi, eventi e funzioni dei Blueprint}
@@ -107,79 +504,81 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{Actor Has Tag} & vero se l'actor porta il tag indicato (Actor, Tags): il modo più semplice per riconoscere ``chi è entrato'' & {\footnotesize UE4, \allowbreak UE6} \\
 \textbf{Add (array)} & aggiunge un elemento in fondo all'array e ne restituisce l'indice & {\footnotesize GD12, \allowbreak UE7} \\
 \textbf{Add Child / Add Child to Vertical Box} & aggiunge da codice un widget dentro un pannello (per esempio un bottone generato in un For Loop) & {\footnotesize GD19} \\
-\textbf{Add Custom Event} & crea un evento personalizzato; dal pin Event di un Bind ne eredita la firma (gli input del dispatcher) & {\footnotesize UE11, \allowbreak GD16} \\
+\textbf{Add Custom Event} & crea un evento personalizzato; dal pin Event di un Bind ne eredita la firma (gli input del dispatcher) & {\footnotesize UE11, \allowbreak GD16, \allowbreak GD27} \\
 \textbf{Add Instance} & aggiunge un'istanza (con il suo transform) a un Instanced Static Mesh Component: tante copie, un solo draw call & {\footnotesize BN} \\
 \textbf{Add Local Rotation} & aggiunge una rotazione al componente nel suo spazio locale & {\footnotesize BN} \\
 \textbf{Add Mapping Context} & attiva un Input Mapping Context per il giocatore (dall'Enhanced Input Local Player Subsystem), con una priorità & {\footnotesize UE9, \allowbreak GD23} \\
 \textbf{Add (matematica)} & somma due o più valori (float, interi, vettori); nel materiale si crea con A + clic & {\footnotesize UE3, \allowbreak UE11, \allowbreak GD7} \\
 \textbf{Add Movement Input} & muove il Pawn lungo una direzione (World Direction) con una scala; il Character Movement fa il resto & {\footnotesize UE10} \\
 \textbf{Add Spline Mesh Component} & crea a runtime (o nel Construction Script) un Spline Mesh Component con la sua Static Mesh e il suo Forward Axis & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Add Static Mesh Component} & crea da codice un componente Static Mesh (mesh scelta nei Details del nodo, posizione nel Relative Transform); si usa nel Construction Script e nell'Event Graph, non nelle funzioni & {\footnotesize GD27} \\
 \textbf{Add Timeline} & crea una Timeline nell'Event Graph (non esiste nelle funzioni) & {\footnotesize GD12, \allowbreak GD13, \allowbreak UE6} \\
 \textbf{Add to Viewport} & mostra a schermo un widget creato con Create Widget & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19, \allowbreak V3.2} \\
 \textbf{AND Boolean} & vero solo se tutti gli ingressi sono veri & {\footnotesize UE9, \allowbreak UE10, \allowbreak BN} \\
-\textbf{Apply Damage} & infligge un danno a un actor (Damaged Actor, Base Damage, Event Instigator, Damage Causer, Damage Type Class): chi lo riceve lo gestisce in Event AnyDamage & {\footnotesize UE11} \\
+\textbf{Apply Damage} & infligge un danno a un actor (Damaged Actor, Base Damage, Event Instigator, Damage Causer, Damage Type Class): chi lo riceve lo gestisce in Event AnyDamage & {\footnotesize UE11, \allowbreak GD27} \\
 \textbf{Array Element / Array Index} & le uscite del For Each Loop: l'elemento corrente e la sua posizione & {\footnotesize GD12, \allowbreak UE7} \\
 \textbf{Attach Component to Component} & attacca un componente a un altro (per esempio un pezzo di spline al Default Scene Root), con regole di posizione & {\footnotesize UE16} \\
 \textbf{Attach To (editor)} & tasto destro su un actor: lo aggancia a un genitore nel livello, anche con il contagocce & {\footnotesize UE2} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large B}}\\*
-\textbf{Bind Event to (dispatcher)} & lega un evento a un Event Dispatcher: l'evento scatterà a ogni Call & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19, \allowbreak BN} \\
+\textbf{Bind Event to (dispatcher)} & lega un evento a un Event Dispatcher: l'evento scatterà a ogni Call & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19, \allowbreak BN, \allowbreak GD27} \\
 \textbf{Bind Event to Landed} & lega un evento al momento in cui il Character tocca terra (equivale a Event On Landed) & {\footnotesize BN} \\
 \textbf{Blend Material Attributes} & nel materiale: mescola due insiemi di Material Attributes con un alfa & {\footnotesize UE15} \\
 \textbf{Blend Space Player} & nell'AnimGraph: suona un Blend Space leggendo le variabili dei suoi assi & {\footnotesize UE9} \\
 \textbf{Branch} & l'``if'' dei Blueprint: esegue True o False in base a un booleano (scorciatoia B + clic) & {\footnotesize UE2, \allowbreak UE5, \allowbreak GD7} \\
-\textbf{Break Hit Result} & scompone l'Out Hit di un trace o di un hit: Blocking Hit, Location, Impact Point, Normal, Hit Actor, Hit Component, Phys Mat\ldots & {\footnotesize UE6, \allowbreak UE10, \allowbreak UE11, \allowbreak UE12} \\
+\textbf{Break Hit Result} & scompone l'Out Hit di un trace o di un hit: Blocking Hit, Location, Impact Point, Normal, Hit Actor, Hit Component, Phys Mat\ldots & {\footnotesize UE6, \allowbreak UE10, \allowbreak UE11, \allowbreak UE12, \allowbreak GD27} \\
 \textbf{Break Material Attributes} & nel materiale: separa un filo Material Attributes nei singoli ingressi & {\footnotesize UE15} \\
 \textbf{Break Rotator} & separa un rotator in Roll (X), Pitch (Y), Yaw (Z) & {\footnotesize UE12} \\
 \textbf{Break Vector} & separa un vettore in X, Y, Z (alternativa allo Split Struct Pin) & {\footnotesize BN} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large C}}\\*
 \textbf{Calculate Direction} & l'angolo da $-180$ a 180 fra la velocità e la rotazione del personaggio: l'asse Direction del Blend Space 2D & {\footnotesize UE9} \\
-\textbf{Call (dispatcher)} & chiama un Event Dispatcher: esegue tutti gli eventi legati, passando i parametri & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19} \\
+\textbf{Call (dispatcher)} & chiama un Event Dispatcher: esegue tutti gli eventi legati, passando i parametri & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19, \allowbreak GD27} \\
 \textbf{Call to Parent Function (Parent: BeginPlay)} & in un Blueprint figlio che sovrascrive un evento o una funzione, esegue anche la versione del genitore & {\footnotesize UE7, \allowbreak GD23} \\
 \textbf{Can Enter Transition} & il nodo di risultato di una Transition Rule della State Machine: se vero, si passa allo stato successivo & {\footnotesize UE10} \\
-\textbf{Cast To (classe)} & converte una referenza generica nel tipo specifico per leggerne variabili e funzioni; Cast Failed se l'oggetto non è di quella classe & {\footnotesize UE8, \allowbreak GD7, \allowbreak GD13, \allowbreak GD16, \allowbreak V3.2} \\
+\textbf{Can Jump} & vero se il Character in questo momento può saltare (non è già in aria, ha salti disponibili) & {\footnotesize GD27} \\
+\textbf{Cast To (classe)} & converte una referenza generica nel tipo specifico per leggerne variabili e funzioni; Cast Failed se l'oggetto non è di quella classe & {\footnotesize UE8, \allowbreak GD7, \allowbreak GD13, \allowbreak GD16, \allowbreak V3.2, \allowbreak GD27} \\
 \textbf{Clamp (float)} & limita un valore fra un minimo e un massimo (la vita fra 0 e MaxHealth); esiste anche nel materiale & {\footnotesize UE4, \allowbreak UE11, \allowbreak UE15} \\
 \textbf{Clear and Invalidate Timer by Handle / Clear Timer} & ferma un timer usando il suo Timer Handle & {\footnotesize UE11, \allowbreak BN} \\
 \textbf{Clear (array)} & svuota un array & {\footnotesize V3.2} \\
 \textbf{Collapse to Function} & trasforma i nodi selezionati in una funzione & {\footnotesize GD13} \\
 \textbf{Combine Rotators} & somma due rotazioni in una & {\footnotesize UE4, \allowbreak GD7, \allowbreak GD12} \\
 \textbf{Comment (tasto C)} & un riquadro con titolo attorno ai nodi selezionati, per ordinare il grafo & {\footnotesize UE10} \\
-\textbf{Construction Script} & il grafo che si esegue nell'editor ogni volta che l'actor viene piazzato o modificato (e allo spawn): ideale per generare mesh lungo una spline & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Construction Script} & il grafo che si esegue nell'editor ogni volta che l'actor viene piazzato o modificato (e allo spawn), con la preview immediata: strumenti per i designer, varianti, mesh lungo una spline, generazione procedurale (concetto: \ref{glos:con:ciclo-vita}) & {\footnotesize UE16, \allowbreak GD27, \allowbreak BN} \\
 \textbf{Contains} & vero se l'array (o il Set) contiene l'elemento & {\footnotesize GD12, \allowbreak BN} \\
 \textbf{Convert Mouse Location to World Space} & trasforma la posizione del mouse sullo schermo in un punto (World Location) e una direzione (World Direction) nel mondo, da cui partire con un trace & {\footnotesize GD23, \allowbreak V3.2} \\
 \textbf{Convert to Validated Get} & trasforma un Get in un Get con due uscite di esecuzione, Is Valid e Is Not Valid & {\footnotesize UE8, \allowbreak UE10} \\
 \textbf{Create a Reference to (actor)} & nel Level Blueprint: la referenza a un actor selezionato nel livello & {\footnotesize UE12, \allowbreak GD19} \\
 \textbf{Create AnimMontage} & tasto destro su un'animazione: crea un Animation Montage & {\footnotesize UE12} \\
-\textbf{Create Save Game Object} & crea un oggetto della classe SaveGame indicata, da riempire e poi salvare & {\footnotesize GD16} \\
+\textbf{Create Save Game Object} & crea un oggetto della classe SaveGame indicata, da riempire e poi salvare & {\footnotesize GD16, \allowbreak GD27} \\
 \textbf{Create Widget} & crea un'istanza di un Widget Blueprint (Owning Player); poi va mostrata con Add to Viewport & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19, \allowbreak V3.2} \\
-\textbf{Custom Event} & un evento definito da noi, con eventuali input, che parte quando lo si chiama per nome & {\footnotesize UE4, \allowbreak UE7, \allowbreak V3.2} \\
+\textbf{Custom Event} & un evento definito da noi, con eventuali input, che parte quando lo si chiama per nome & {\footnotesize UE4, \allowbreak UE7, \allowbreak V3.2, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large D}}\\*
 \textbf{Decrement Int (\texttt{--})} & toglie 1 a una variabile intera e la salva & {\footnotesize UE8} \\
 \textbf{Delay} & aspetta un tempo prima di proseguire; le chiamate che arrivano mentre conta vengono ignorate & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD7, \allowbreak V3.2} \\
 \textbf{Delta Rotator} & la differenza normalizzata fra due rotazioni (usata per il Lean) & {\footnotesize UE10} \\
-\textbf{Destroy Actor} & distrugge un actor (Target, di default self) & {\footnotesize UE5, \allowbreak UE8, \allowbreak GD7, \allowbreak GD12, \allowbreak V3.2} \\
+\textbf{Destroy Actor} & distrugge un actor (Target, di default self) & {\footnotesize UE5, \allowbreak UE8, \allowbreak GD7, \allowbreak GD12, \allowbreak V3.2, \allowbreak GD27} \\
 \textbf{Disable Input / Enable Input} & toglie e restituisce l'input a un actor (per esempio durante un attacco) & {\footnotesize UE9, \allowbreak UE12, \allowbreak BN} \\
 \textbf{Distance (Vector)} & la distanza fra due punti & {\footnotesize GD12} \\
 \textbf{Divide} & divisione (nel materiale D + clic); per una percentuale va fatta fra float & {\footnotesize UE3, \allowbreak UE11, \allowbreak UE15, \allowbreak V3.2} \\
 \textbf{Do Once} & lascia passare l'esecuzione una sola volta, finché non arriva un Reset & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE12, \allowbreak BN} \\
 \textbf{Does Object Implement Interface} & vero se l'oggetto implementa la Blueprint Interface indicata & {\footnotesize UE12} \\
-\textbf{Does Save Game Exist} & vero se su disco c'è un salvataggio con quello Slot Name & {\footnotesize GD16} \\
+\textbf{Does Save Game Exist} & vero se su disco c'è un salvataggio con quello Slot Name & {\footnotesize GD16, \allowbreak GD27} \\
 \textbf{Dot Product} & prodotto scalare di due vettori: 1 se paralleli, 0 se perpendicolari, $-1$ se opposti & {\footnotesize BN} \\
 \textbf{Draw Debug Sphere / Draw Debug Type} & disegna a schermo una sfera o un trace per il debug: None, For One Frame, For Duration, Persistent & {\footnotesize UE5, \allowbreak GD23} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large E}}\\*
 \textbf{Equal (==)} & confronta due valori o due referenze; restituisce un booleano & {\footnotesize UE6} \\
 \textbf{Event ActorBeginOverlap / ActorEndOverlap} & inizio e fine di una sovrapposizione che riguarda l'intero actor & {\footnotesize UE6} \\
-\textbf{Event AnyDamage} & riceve il danno di un Apply Damage: Damage, Damage Type, Instigated By, Damage Causer & {\footnotesize UE11, \allowbreak BN} \\
-\textbf{Event BeginPlay} & scatta una volta, quando l'actor entra in gioco & {\footnotesize UE2, \allowbreak GD7} \\
+\textbf{Event AnyDamage} & riceve il danno di un Apply Damage: Damage, Damage Type, Instigated By, Damage Causer & {\footnotesize UE11, \allowbreak BN, \allowbreak GD27} \\
+\textbf{Event BeginPlay} & scatta una volta, quando l'actor entra in gioco & {\footnotesize UE2, \allowbreak GD7, \allowbreak GD27} \\
 \textbf{Event Blueprint Initialize Animation} & il ``Begin Play'' dell'Animation Blueprint & {\footnotesize UE8} \\
 \textbf{Event Blueprint Update Animation} & scatta a ogni aggiornamento dell'Animation Blueprint, come un Tick & {\footnotesize UE8} \\
 \textbf{Event Construct / Event Pre Construct} & gli eventi di costruzione di un widget: in gioco; anche nel Designer, prima del gioco & {\footnotesize UE12, \allowbreak GD19} \\
-\textbf{Event Dispatcher} & un evento ``in uscita'' con input, a cui altri Blueprint si legano con Bind e che si lancia con Call & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19} \\
+\textbf{Event Dispatcher} & un evento ``in uscita'' con input (non output), a cui altri Blueprint si legano con Bind e che si lancia con Call (concetto: \ref{glos:con:binding}) & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19, \allowbreak GD27} \\
 \textbf{Event Init (Game Instance)} & scatta all'avvio del gioco nella Game Instance: il posto per caricare il salvataggio & {\footnotesize GD13, \allowbreak GD16} \\
-\textbf{Event Interaction Start / End / Interaction} & l'implementazione, in un oggetto, delle funzioni di una Blueprint Interface & {\footnotesize UE12} \\
+\textbf{Event Interact / Event Interaction Start / End} & l'implementazione, in un oggetto, delle funzioni di una Blueprint Interface: compare con un doppio clic sotto \emph{Interfaces} in My Blueprint (solo se la funzione non ha output) & {\footnotesize UE12, \allowbreak GD27} \\
 \textbf{Event On Landed} & scatta quando il Character atterra & {\footnotesize BN} \\
 \textbf{Event Tick} & scatta a ogni frame, con i Delta Seconds; da usare con parsimonia & {\footnotesize UE1, \allowbreak UE4, \allowbreak GD7, \allowbreak V3.2} \\
 \textbf{Evento di tasto (Key E)} & un evento legato direttamente a un tasto (Pressed, Released), senza Enhanced Input & {\footnotesize UE8, \allowbreak GD7} \\
@@ -192,13 +591,13 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{FInterp To / FInterp To Constant} & un passo di interpolazione fra due float (proporzionale o a velocità costante); va eseguito a ogni frame & {\footnotesize UE9, \allowbreak UE10, \allowbreak BN} \\
 \textbf{Flip Flop} & alterna fra le uscite A e B a ogni esecuzione & {\footnotesize UE12, \allowbreak GD7} \\
 \textbf{For Each Loop} & esegue il Loop Body per ogni elemento di un array (Array Element, Array Index), poi Completed & {\footnotesize UE7, \allowbreak GD12} \\
-\textbf{For Loop} & ripete il Loop Body da First Index a Last Index (Index è il contatore), poi Completed & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE16, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{For Loop} & ripete il Loop Body da First Index a Last Index (Index è il contatore), poi Completed & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE16, \allowbreak GD19, \allowbreak V3.2, \allowbreak GD27} \\
 \textbf{Format Text} & compone un testo da un modello con segnaposto fra graffe, per esempio \texttt{\{current\}/\{max\}} & {\footnotesize BN, \allowbreak V3.2} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large G}}\\*
 \textbf{GET / SET (variabile)} & il GET legge, il SET scrive una variabile; da un'altra classe serve prima la referenza (spesso con un Cast) & {\footnotesize UE2, \allowbreak GD7, \allowbreak GD13} \\
 \textbf{Get a Reference to Self (Self)} & la referenza al Blueprint in cui ci si trova & {\footnotesize UE11} \\
-\textbf{Get Actor Forward / Right / Up Vector} & i vettori di direzione, lunghi 1, dell'actor (o di un componente) & {\footnotesize UE5, \allowbreak UE10, \allowbreak UE12} \\
+\textbf{Get Actor Forward / Right / Up Vector, Get Forward Vector} & i vettori di direzione, lunghi 1, dell'actor o di un componente (la camera, per un trace in avanti) & {\footnotesize UE5, \allowbreak UE10, \allowbreak UE12, \allowbreak GD27} \\
 \textbf{Get Actor Location / Set Actor Location} & legge e scrive la posizione dell'actor nel mondo & {\footnotesize UE4, \allowbreak GD7, \allowbreak GD12, \allowbreak V3.2} \\
 \textbf{Get Actor Of Class} & restituisce il primo actor di una classe presente nel livello (comodo ma costoso: non va chiamato su Tick) & {\footnotesize UE7, \allowbreak V3.2} \\
 \textbf{Get Actor Rotation / Set Actor Rotation} & legge e scrive la rotazione dell'actor & {\footnotesize UE9, \allowbreak UE10, \allowbreak UE12} \\
@@ -221,7 +620,7 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{Get Owner} & l'actor che possiede il componente (o l'owner di un actor) & {\footnotesize UE10, \allowbreak UE12, \allowbreak GD13, \allowbreak BN} \\
 \textbf{Get Owning Actor} & nell'Animation Blueprint, l'actor che usa l'animazione & {\footnotesize UE10} \\
 \textbf{Get Player Character} & la referenza al Character del giocatore & {\footnotesize UE4, \allowbreak GD23} \\
-\textbf{Get Player Pawn} & la referenza al Pawn controllato dal giocatore & {\footnotesize UE6, \allowbreak UE11, \allowbreak GD16, \allowbreak GD19} \\
+\textbf{Get Player Pawn} & la referenza al Pawn controllato dal giocatore & {\footnotesize UE6, \allowbreak UE11, \allowbreak GD16, \allowbreak GD19, \allowbreak GD27} \\
 \textbf{Get Relative Location / Set Relative Location} & posizione di un componente rispetto al genitore & {\footnotesize UE6, \allowbreak UE7, \allowbreak GD12, \allowbreak BN} \\
 \textbf{Get Relative Rotation / Set Relative Rotation} & rotazione di un componente rispetto al genitore & {\footnotesize UE4, \allowbreak GD12, \allowbreak BN} \\
 \textbf{Get Spline Length} & la lunghezza totale della spline & {\footnotesize UE16} \\
@@ -231,33 +630,34 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{Get Velocity} & il vettore velocità dell'actor & {\footnotesize UE8, \allowbreak UE9} \\
 \textbf{Get Widget} & la referenza al widget dentro un Widget Component & {\footnotesize GD23} \\
 \textbf{Get World Delta Seconds} & il tempo dell'ultimo frame, utilizzabile ovunque nel grafo & {\footnotesize UE1, \allowbreak UE4, \allowbreak UE9, \allowbreak UE10} \\
-\textbf{Get World Location / Get World Rotation} & posizione e rotazione di un componente nel mondo & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD23} \\
+\textbf{Get World Location / Get World Rotation} & posizione e rotazione di un componente nel mondo & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD23, \allowbreak GD27} \\
 \textbf{Greater / Less / Greater Equal / Less Equal} & confronti fra numeri ($>$, $<$, $\ge$, $\le$) & {\footnotesize UE11, \allowbreak V3.2} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large I}}\\*
 \textbf{Increment Int (++)} & aggiunge 1 a una variabile intera e la salva & {\footnotesize UE8} \\
 \textbf{Insert (array)} & inserisce un elemento a un indice, spostando gli altri & {\footnotesize GD12} \\
-\textbf{Interaction Start / End / Interaction (Message)} & la chiamata di una funzione di Blueprint Interface su un oggetto: se non la implementa, non succede nulla & {\footnotesize UE12} \\
+\textbf{Interact / Interaction Start / End (Message)} & la chiamata di una funzione di Blueprint Interface su un oggetto qualsiasi (Target), senza cast: se non la implementa, non succede nulla & {\footnotesize UE12, \allowbreak GD27} \\
 \textbf{Is Empty / Is Not Empty} & vero se l'array è vuoto (o no) & {\footnotesize GD12} \\
 \textbf{Is Falling} & vero se il personaggio è in aria (Character Movement) & {\footnotesize UE8, \allowbreak UE11} \\
 \textbf{Is Valid} & controlla che una referenza punti a un oggetto esistente (macro con uscite, o versione pura) & {\footnotesize UE4, \allowbreak UE12, \allowbreak GD16, \allowbreak BN} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large J}}\\*
-\textbf{Jump / Launch Character} & fa saltare il Character; lo lancia con una velocità (XY e Z Override) & {\footnotesize GD7, \allowbreak GD12, \allowbreak BN} \\
+\textbf{Jump / Launch Character} & fa saltare il Character; lo lancia con una velocità (XY e Z Override) & {\footnotesize GD7, \allowbreak GD12, \allowbreak BN, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large L}}\\*
 \textbf{Last Index / Length} & l'ultimo indice valido dell'array; il numero di elementi & {\footnotesize GD12} \\
 \textbf{Lerp} & interpolazione lineare fra A e B con un alfa da 0 a 1 (nel materiale L + clic) & {\footnotesize UE3, \allowbreak UE6, \allowbreak UE15, \allowbreak GD13, \allowbreak BN} \\
-\textbf{Line Trace By Channel} & lancia un raggio fra Start ed End su un canale; Return Value vero se colpisce, Out Hit con i dettagli & {\footnotesize UE5, \allowbreak UE10, \allowbreak GD7, \allowbreak GD23, \allowbreak V3.2} \\
-\textbf{Load Game from Slot} & carica da disco il salvataggio con quello Slot Name & {\footnotesize GD16} \\
+\textbf{Line Trace By Channel} & lancia un raggio fra Start ed End su un canale; Return Value vero se colpisce, Out Hit con i dettagli & {\footnotesize UE5, \allowbreak UE10, \allowbreak GD7, \allowbreak GD23, \allowbreak V3.2, \allowbreak GD27} \\
+\textbf{Load Game from Slot} & carica da disco il salvataggio con quello Slot Name & {\footnotesize GD16, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large M}}\\*
 \textbf{Make Rotator / Make Vector} & costruiscono un rotator o un vettore da tre float & {\footnotesize UE4, \allowbreak UE5, \allowbreak UE6, \allowbreak GD7} \\
+\textbf{Make Transform} & compone un transform da posizione, rotazione e scala & {\footnotesize GD27} \\
 \textbf{Map Range Clamped} & rimappa un valore da un intervallo a un altro, limitandolo agli estremi & {\footnotesize BN} \\
 \textbf{Math Expression} & un nodo che calcola un'espressione scritta come testo & {\footnotesize BN} \\
 \textbf{Max / Min} & il maggiore (o il minore) fra due valori: Max con 0 impedisce di andare sotto zero & {\footnotesize BN, \allowbreak V3.2} \\
 \textbf{Multi Sphere Trace By Channel} & come lo Sphere Trace, ma restituisce tutti i colpi in un array & {\footnotesize UE5, \allowbreak UE11} \\
-\textbf{Multiply} & moltiplicazione (nel materiale M + clic) & {\footnotesize UE3, \allowbreak GD22, \allowbreak V3.2} \\
+\textbf{Multiply} & moltiplicazione (nel materiale M + clic) & {\footnotesize UE3, \allowbreak GD22, \allowbreak V3.2, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large N}}\\*
 \textbf{NOT Boolean} & inverte un booleano & {\footnotesize UE9, \allowbreak UE10} \\
@@ -275,7 +675,7 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{Play / Play from Start / Reverse / Reverse from End / Stop} & i pin d'ingresso di una Timeline & {\footnotesize UE6, \allowbreak UE7, \allowbreak GD12} \\
 \textbf{Play Montage} & suona un Animation Montage: On Completed, On Blend Out, On Interrupted, Notify Begin/End & {\footnotesize UE9, \allowbreak UE12} \\
 \textbf{Play Sound 2D / Play Sound at Location} & suona un suono (ovunque o in un punto), senza restituire referenze & {\footnotesize UE6, \allowbreak UE10, \allowbreak GD13} \\
-\textbf{Print String} & scrive un testo a schermo e nel log: lo strumento base del debug (Text Color, Duration) & {\footnotesize UE4, \allowbreak UE10, \allowbreak UE11, \allowbreak GD7} \\
+\textbf{Print String} & scrive un testo a schermo e nel log: lo strumento base del debug (Text Color, Duration) & {\footnotesize UE4, \allowbreak UE10, \allowbreak UE11, \allowbreak GD7, \allowbreak GD27} \\
 \textbf{Promote to Variable} & crea una variabile del tipo di un pin e la imposta & {\footnotesize UE4, \allowbreak UE6, \allowbreak UE10} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large Q}}\\*
@@ -284,6 +684,7 @@ Tre avvertenze valgono per tutte le voci.
 \multicolumn{3}{@{}l}{\textbf{\large R}}\\*
 \textbf{Random Bool / Random Bool with Weight} & un booleano casuale (con una probabilità) & {\footnotesize UE5, \allowbreak BN} \\
 \textbf{Random Float / Random Unit Vector / Random Point in Bounding Box} & valori casuali: un float, una direzione, un punto in un box (anche da Random Stream) & {\footnotesize BN} \\
+\textbf{Random Float in Range} & un float casuale fra Min e Max (per esempio una posizione fra $-1000$ e $1000$) & {\footnotesize GD27} \\
 \textbf{Random Item in Array (Random Array Item)} & un elemento a caso di un array, con il suo indice & {\footnotesize GD12, \allowbreak V3.2} \\
 \textbf{Received\_Notify} & la funzione di una classe Anim Notify che scatta quando l'animazione raggiunge il Notify & {\footnotesize UE10} \\
 \textbf{Remove / Remove Index (array)} & toglie un elemento per valore o per indice & {\footnotesize GD12, \allowbreak BN} \\
@@ -339,7 +740,7 @@ Tre avvertenze valgono per tutte le voci.
 \textbf{Try Get Pawn Owner} & nell'Animation Blueprint, il Pawn che lo usa & {\footnotesize UE8, \allowbreak UE10} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large U}}\\*
-\textbf{Unbind Event / Unbind All} & slega uno o tutti gli eventi da un dispatcher & {\footnotesize UE7} \\
+\textbf{Unbind Event / Unbind All} & slega uno o tutti gli eventi da un dispatcher (per esempio a quest completata) & {\footnotesize UE7, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large V}}\\*
 \textbf{Vector Length / Vector Length XY} & la lunghezza di un vettore (sul piano XY: la velocità a terra, GroundSpeed) & {\footnotesize UE8, \allowbreak UE10} \\
@@ -461,7 +862,7 @@ asset che contengono dati, animazioni, suoni o interfacce.
 \textbf{Billboard} & un'icona visibile solo nell'editor, per segnare un punto & {\footnotesize UE6} \\
 \textbf{Blend Space 1D / Blend Space (2D)} & mescola animazioni lungo uno o due assi (GroundSpeed, Direction, Lean) & {\footnotesize UE8, \allowbreak UE9, \allowbreak UE10} \\
 \textbf{Blueprint Class} & il Blueprint di una classe (Actor, Pawn, Character, Game Mode, Actor Component\ldots) & {\footnotesize UE1, \allowbreak UE2, \allowbreak GD7} \\
-\textbf{Blueprint Interface} & solo dichiarazioni di funzioni: classi diverse le implementano a modo loro & {\footnotesize UE12, \allowbreak GD19, \allowbreak V3.1} \\
+\textbf{Blueprint Interface} & solo dichiarazioni di funzioni (nome, input, output): classi diverse le implementano a modo loro; comunicazione senza cast né hard reference (concetto: \ref{glos:con:interfaccia}) & {\footnotesize UE12, \allowbreak GD19, \allowbreak V3.1, \allowbreak GD27} \\
 \textbf{Box / Sphere / Capsule Collision} & volumi invisibili per overlap e collisioni & {\footnotesize UE4, \allowbreak UE6, \allowbreak GD7} \\
 \textbf{Button / Text Block / Image / Border} & elementi di base di un Widget Blueprint & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19} \\
 \addlinespace[2pt]
@@ -483,7 +884,7 @@ asset che contengono dati, animazioni, suoni o interfacce.
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large G}}\\*
 \textbf{Game Instance} & l'oggetto che vive per tutta la partita e sopravvive ai cambi di livello & {\footnotesize UE8, \allowbreak GD13, \allowbreak GD16, \allowbreak BN} \\
-\textbf{Game Mode} & le regole del livello: Default Pawn Class, HUD, Player Controller & {\footnotesize UE12, \allowbreak GD23} \\
+\textbf{Game Mode} & le regole del livello: Default Pawn Class, HUD, Player Controller & {\footnotesize UE12, \allowbreak GD23, \allowbreak GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large I}}\\*
 \textbf{Input Action / Input Mapping Context} & l'azione (con Value Type e Triggers) e la tabella che la lega ai tasti (Enhanced Input) & {\footnotesize UE9, \allowbreak UE10, \allowbreak GD23} \\
@@ -562,7 +963,7 @@ di un Blueprint senza aggiungere nodi.
 \textbf{Build Configuration (Debug, DebugGame, Development, Shipping)} & il tipo di eseguibile prodotto dal packaging & {\footnotesize GD12, \allowbreak UE16} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large C}}\\*
-\textbf{Class Settings: Implemented Interfaces / Parent Class} & aggiungere un'interfaccia; cambiare la classe genitore & {\footnotesize UE12, \allowbreak GD23} \\
+\textbf{Class Settings: Implemented Interfaces / Parent Class} & aggiungere un'interfaccia (Add); cambiare la classe genitore di un Blueprint creato per errore & {\footnotesize UE12, \allowbreak GD23, \allowbreak GD27} \\
 \textbf{Collision Presets, Object Type, Object Responses} & come un componente risponde (Ignore, Overlap, Block) a ciascun canale & {\footnotesize UE6, \allowbreak UE11} \\
 \textbf{Create Child Blueprint Class} & un Blueprint figlio che eredita componenti, variabili ed eventi & {\footnotesize UE7, \allowbreak GD13} \\
 \addlinespace[2pt]
@@ -581,7 +982,7 @@ di un Blueprint senza aggiungere nodi.
 \textbf{GameMode Override} & World Settings: la Game Mode di una sola mappa & {\footnotesize UE12, \allowbreak GD19} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large I}}\\*
-\textbf{Instance Editable (occhietto)} & la variabile si modifica nei Details di ogni istanza & {\footnotesize UE2, \allowbreak UE7, \allowbreak UE14} \\
+\textbf{Instance Editable (occhietto)} & la variabile si modifica nei Details di ogni istanza & {\footnotesize UE2, \allowbreak UE7, \allowbreak UE14, \allowbreak GD27} \\
 \textbf{Is Variable} & rende un elemento del widget usabile nel Graph & {\footnotesize UE11, \allowbreak GD19} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large L}}\\*
@@ -595,10 +996,16 @@ di un Blueprint senza aggiungere nodi.
 \multicolumn{3}{@{}l}{\textbf{\large N}}\\*
 \textbf{New Trace Channel / New Object Channel} & nuovi canali di collisione personalizzati & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE12} \\
 \addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large O}}\\*
+\textbf{One File Per Actor} & ogni actor del livello salvato in un file a sé (cartella \texttt{\_\_ExternalActors\_\_}, nomi ``con i codici strani''): meno conflitti su Git & {\footnotesize GD13, \allowbreak GD27} \\
+\addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large P}}\\*
 \textbf{Package Project / Platforms} & creare l'eseguibile del gioco & {\footnotesize GD12, \allowbreak UE16} \\
 \textbf{Physical Surface (Project Settings)} & i nomi dei tipi di superficie & {\footnotesize UE10} \\
 \textbf{Plugins} & attivare e disattivare plugin (anche da Fab) & {\footnotesize UE16, \allowbreak V3.1} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large R}}\\*
+\textbf{Reference Viewer / Size Map} & dal menu di un asset: chi referenzia chi; quanta memoria occupa l'asset con tutto ciò che si porta dietro (le hard reference) & {\footnotesize GD27} \\
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\textbf{\large S}}\\*
 \textbf{Show Inherited Variables} & mostra nel My Blueprint le variabili del genitore & {\footnotesize GD13} \\
@@ -668,6 +1075,18 @@ di un Blueprint senza aggiungere nodi.
 \begin{itemize}
   \item Il glossario è un indice: per ogni nodo dice che cosa fa e dove è stato
         usato; la spiegazione completa resta nel capitolo indicato.
+  \item Sotto i nodi ci sono pochi concetti che tornano sempre: classe e istanza,
+        variabili e tipi, eventi e funzioni, \textbf{referenza} e \textbf{cast},
+        ereditarietà e componenti, \textbf{interfaccia}, \textbf{binding},
+        Construction Script e ciclo di vita, game framework, salvataggio.
+  \item Tre modi di far parlare i Blueprint: \textbf{referenza e cast} (un
+        oggetto preciso, sempre presente), \textbf{interfaccia} (la stessa
+        richiesta a oggetti di tipi diversi, senza hard reference),
+        \textbf{binding} (annunciare un fatto a chi è interessato: Event
+        Dispatcher, Call, Bind, Unbind).
+  \item ``Bind'' ha tre significati: legare un evento a un dispatcher, legare
+        una proprietà di un widget a una funzione, legare un tasto a
+        un'azione dell'Enhanced Input.
   \item I nomi sono quelli inglesi dell'editor, cercabili con il tasto destro nel
         grafo.
   \item Le famiglie che tornano più spesso sono poche: eventi (Begin Play, Tick,

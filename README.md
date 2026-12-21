@@ -18,9 +18,9 @@ Lezioni di Game Design (analogico e digitale), con elementi di Unreal Engine e i
 | `UE/` | Parte 1 – Fondamenti di Unreal Engine (`UE1`–`UE16`) |
 | `AGD/` | Parte 2 – Analog Game Design (`AGD1`–`AGD20`) |
 | `Professioni/` | Parte 3 – Alcune professioni nel mondo videoludico (`AIV*`) |
-| `GD1/` | Parte 4 – Game Design (`GD1`–`GD26`) |
+| `GD1/` | Parte 4 – Game Design (`GD1`–`GD27`) |
 | `REV/GD/` | Parte 5 – Revisioni dei compiti |
-| `GLOS/` | Parte 6 – Glossario delle funzioni di Unreal Engine viste nel corso (capitolo G, tabelle alfabetiche) |
+| `GLOS/` | Parte 6 – Glossario delle funzioni di Unreal Engine viste nel corso (capitolo G: i concetti di programmazione, poi le tabelle alfabetiche) |
 | `blueprint_ninja/` | Documento a parte: *Diventare ninja dei Blueprint* (ha il suo `main.tex` e lo stile `bpninja.sty`) |
 
 Ogni capitolo è un file `.tex` senza preambolo, incluso tramite i file in `parti/`. I pacchetti necessari sono caricati in `preambolo.tex`.

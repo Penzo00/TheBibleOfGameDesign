@@ -1,0 +1,1628 @@
+% =====================================================================
+%  Capitolo 27 — Le Blueprint Interface, i bind (Event Dispatcher) e il
+%  Construction Script (la settima lezione di programmazione con i
+%  Blueprint di Unreal Engine) (Game Design, primo anno)
+%  Fonte: trascrizione della lezione GD27 (Game Design, primo anno),
+%  settima lezione di programmazione, con lo stesso docente dei
+%  capitoli 7, 12, 13, 16, 19 e 23. Ultima lezione di programmazione
+%  prima delle vacanze di Natale ("ci vediamo dopo le vacanze, buon
+%  Natale"). Il docente è in aula con pochi studenti ("com'è che non
+%  c'è nessuno?"); uno studente, Francesco, è collegato da remoto e
+%  lavora al task dal portatile.
+%  Contenuti, nell'ordine della lezione: il progetto nuovo in prima
+%  persona e i tre argomenti del giorno; le due "interfacce" (UI e
+%  Blueprint Interface); creare una Blueprint Interface
+%  (BPI_Interactable, la funzione Interact); implementarla (Class
+%  Settings, Implemented Interfaces, l'evento Interact; la parentesi
+%  sul Parent Class); chiamarla con un Line Trace dalla telecamera
+%  (tasto F, Get World Location, Get Forward Vector, il messaggio
+%  Interact sull'Hit Actor); due oggetti diversi che rispondono alla
+%  stessa chiamata; interfacce contro cast (le hard reference, la
+%  memoria, gli "asterischi": il cast più veloce e più sicuro, il
+%  companion); input e output (chi interagisce, il danno, Apply Damage
+%  "che non mi piace", la funzione con output che non accetta i Delay,
+%  l'hitmarker); i bind (la quest dei dieci salti nella Game Mode,
+%  l'Event Dispatcher PlayerJump, Call, l'analogia con YouTube, Get
+%  Player Pawn e Cast, Bind Event to PlayerJump, il pin dell'evento "a
+%  sinistra", il Custom Event, Can Jump; l'overlap come "bind magico";
+%  input sì, output no); il Construction Script (gli strumenti che i
+%  programmatori preparano per i designer, il Map Generator, Add Static
+%  Mesh Component, le cinque sedie, For Loop e Random Float in Range, la
+%  variabile con l'occhietto, l'arma del nemico, i piani di nebbia, i
+%  personaggi personalizzati, il confronto con il BeginPlay, i problemi
+%  degli studenti); l'Unbind; il lavoro sul task (Git con Francesco, la
+%  Game Mode di Francesca, gli stashed changes, i conflitti e i file
+%  "con i codici strani" della mappa, gli oggetti alla The Binding of
+%  Isaac, il salvataggio dell'high score); la chiusura.
+%  Integrazioni dal libro "Blueprints Visual Scripting for Unreal Engine
+%  5" (Marcos Romero e Brenden Sewell: capitoli 3, 4, 16 e 19),
+%  segnalate come approfondimenti e tenute distinte dalla lezione.
+%  Rimandi ai capitoli UE7 (Event Dispatcher e Bind), UE12 (Blueprint
+%  Interface), UE16 (Construction Script e spline), GD13 (Git e
+%  conflitti), GD16 (salvataggi), GD19 (UI ed Event Dispatcher nei
+%  widget), GD23 (Line Trace, il roguelite) e al glossario (capitolo G,
+%  sezione dei concetti: interfacce, binding, Construction Script).
+%
+%  Pacchetti richiesti nel preambolo del libro (già presenti):
+%  booktabs, amsmath, enumitem, tikz con le librerie
+%  shapes.geometric, shapes.symbols, shapes.misc, arrows.meta,
+%  positioning, calc, fit.
+%  Tutte le etichette di questo capitolo hanno il prefisso "gd27:".
+%  I grafi Blueprint usano le macro di bp-tikz.tex, incluse qui sotto
+%  (protette da un controllo, come negli altri capitoli).
+%
+%  Nota sulla fonte: la trascrizione automatica è buona nella prima
+%  parte, quella delle spiegazioni a tutta la classe (interfacce, bind,
+%  Construction Script, Unbind). Dopo, quando la classe lavora al task
+%  e in aula c'è silenzio, il riconoscimento vocale ha riempito i vuoti
+%  con lunghissimi blocchi inventati e in loop ("la possibilità di
+%  impostare la loro dottrina sul mercato del lavoro", "la situazione è
+%  questa, la migliore dal 2005", "grazie a tutti per l'attenzione",
+%  "il numero dei funzionari della società", frasi su governi, Sarajevo,
+%  la Corea del Nord, Israele, gli egiziani, la patente, le donne, i
+%  bambini, il giardino, la Corte Suprema): sono artefatti, omessi senza
+%  segnalarli uno per uno. Lo stesso vale per una ripetizione meccanica
+%  ("geni geni geni...") nel mezzo della spiegazione del Construction
+%  Script. Dal lavoro sul task si ricostruiscono solo i passaggi di
+%  senso certo. Molti nomi sono storpiati: "Svarria" per "su Unreal";
+%  "BOTS" quasi certamente per BPI (Blueprint Interface); "Interrupted",
+%  "interrupt", "interacca", "Inter" per Interacted/Interact; "classe
+%  Settings" per Class Settings; "trace line", "trace line by channel"
+%  per Line Trace By Channel; "get word location" per Get World
+%  Location; "first person card" per BP_FirstPersonCharacter; "game
+%  mod" per Game Mode; "Collo", "Call" per Call; "playerphone" per
+%  (Get) Player Pawn; "beg in play" per BeginPlay; "overlock" per
+%  overlap; "random floating range" per Random Float in Range; "Daniel"
+%  per Unreal; "rifresciarsene" per refresh; "ranare" per (re)renderare
+%  o forse "spawnare"; "high score" scritto anche "I-score"; "lo add
+%  save" per Load Game from Slot; "cacche bomba" per "bombe" (nella
+%  frase sulla Blue Map). Dove il riferimento è ricostruibile con buona
+%  sicurezza lo si riporta nella forma corretta; dove non lo è ("mi dà
+%  il Marco", "Gorilla", "faccio tronco", "Zip") lo si segnala in nota
+%  invece di indovinare. Non ci sono slide: le figure sono
+%  ricostruzioni schematiche dei grafi costruiti a lezione e dei
+%  concetti, non screenshot.
+% =====================================================================
+
+% --- Macro per i grafi Blueprint (da tasks/gd7-blueprint/bp-tikz.tex) --
+% Richiedono TikZ e la libreria calc, già caricati nel preambolo.
+\ifcsname bpnode\endcsname\else
+\pgfdeclarelayer{bpbg}
+\pgfdeclarelayer{bpcomment}
+\pgfdeclarelayer{bpwire}
+\pgfsetlayers{bpbg,bpcomment,bpwire,main}
+
+% --- colori dell'editor ----------------------------------------------
+\definecolor{bpBg}{HTML}{262626}
+\definecolor{bpGridFine}{HTML}{2E2E2E}
+\definecolor{bpGridBold}{HTML}{1A1A1A}
+\definecolor{bpBody}{HTML}{141414}
+\definecolor{bpOutline}{HTML}{060606}
+\definecolor{bpText}{HTML}{F0F0F0}
+\definecolor{bpSub}{HTML}{B4B4B4}
+\definecolor{bpValBg}{HTML}{0C0C0C}
+\definecolor{bpValBorder}{HTML}{5A5A5A}
+
+% header dei nodi
+\definecolor{bpHEvent}{HTML}{8E1B1B}   % eventi (rosso)
+\definecolor{bpHFunc}{HTML}{1F5A8C}    % funzioni con esecuzione (blu)
+\definecolor{bpHPure}{HTML}{3F7A2E}    % funzioni pure, senza esecuzione (verde)
+\definecolor{bpHCast}{HTML}{14706F}    % cast (verde acqua)
+\definecolor{bpHFlow}{HTML}{5C5C5C}    % controllo del flusso, macro (grigio)
+\definecolor{bpHVar}{HTML}{3A3A3A}     % SET di una variabile
+
+% pin e fili, un colore per tipo di dato (come nell'editor)
+\definecolor{bpPinexec}{HTML}{FFFFFF}
+\definecolor{bpPinbool}{HTML}{A00000}
+\definecolor{bpPinint}{HTML}{1FE3AF}
+\definecolor{bpPinfloat}{HTML}{9DF53D}
+\definecolor{bpPinstr}{HTML}{F72BD3}
+\definecolor{bpPinname}{HTML}{C98AF7}
+\definecolor{bpPintext}{HTML}{E2779A}
+\definecolor{bpPinvec}{HTML}{F8C624}
+\definecolor{bpPinrot}{HTML}{A0B3FC}
+\definecolor{bpPintrans}{HTML}{F77A10}
+\definecolor{bpPinobj}{HTML}{19A7F2}
+\definecolor{bpPinclass}{HTML}{7B2BC4}
+\definecolor{bpPinsoft}{HTML}{98F2FF}
+\definecolor{bpPinstruct}{HTML}{1458C8}
+\definecolor{bpPinwild}{HTML}{8A8A8A}
+\definecolor{bpPinenum}{HTML}{0D7A6B}
+\definecolor{bpPinskip}{HTML}{141414}
+
+\def\bpRow{0.42}
+\def\bpExecStr{exec}
+\def\bpSkipStr{skip}
+\def\bpCompactStr{compact}
+
+\tikzset{
+  bpTitle/.style={text=bpText, font=\sffamily\scriptsize\bfseries,
+                  inner sep=0pt, align=left},
+  bpTitleC/.style={text=bpSub, font=\sffamily\large\bfseries, inner sep=0pt},
+  bpLabel/.style={text=bpText, font=\sffamily\tiny, inner sep=0pt},
+  bpNoteSty/.style={text=bpSub, font=\sffamily\tiny\itshape, align=left,
+                    inner sep=1pt},
+}
+
+\newcommand{\bpval}[1]{{\setlength{\fboxsep}{0.8pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{bpValBorder}{bpValBg}{\textcolor{bpText}{\,#1\,}}}}
+\newcommand{\bpsub}[1]{{\color{bpSub}\tiny\itshape\mdseries #1}}
+
+% conta gli elementi non vuoti di una lista "tipo/etichetta, ..."
+\newcommand{\bpcountlist}[1]{%
+  \gdef\bpres{0}%
+  \foreach \bpt/\bpl in {#1}{%
+    \ifx\bpt\empty\else
+      \pgfmathtruncatemacro\bptmp{\bpres+1}\global\let\bpres\bptmp
+    \fi}}
+
+% disegna un pin: tipo, x, y
+\newcommand{\bpXpin}[3]{%
+  \edef\bpPT{#1}%
+  \ifx\bpPT\bpExecStr
+    \fill[bpPinexec] (#2-0.085,#3+0.085) -- (#2+0.02,#3+0.085)
+       -- (#2+0.105,#3) -- (#2+0.02,#3-0.085) -- (#2-0.085,#3-0.085) -- cycle;
+  \else\ifx\bpPT\bpSkipStr
+  \else
+    \fill[bpPin#1] (#2,#3) circle (0.07);
+    \draw[bpPin#1!60!black, line width=0.3pt] (#2,#3) circle (0.07);
+  \fi\fi}
+
+% il nodo generico
+\newcommand{\bpnode}[8][1]{%
+  \bpcountlist{#7}\edef\bpNin{\bpres}%
+  \bpcountlist{#8}\edef\bpNout{\bpres}%
+  \pgfmathsetmacro\bpRows{max(\bpNin,\bpNout,1)}%
+  \edef\bpHC{#4}%
+  \ifx\bpHC\bpCompactStr
+    \def\bpHead{0.06}%
+  \else
+    \pgfmathsetmacro\bpHead{0.14+0.34*#1}%
+  \fi
+  \pgfmathsetmacro\bpH{\bpHead+\bpRows*\bpRow+0.12}%
+  \begin{scope}[shift={(#3)}]
+    \fill[black, opacity=0.45, rounded corners=4pt]
+         (0.07,-0.07) rectangle ++(#6,-\bpH);
+    \fill[bpBody, rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+    \ifx\bpHC\bpCompactStr
+      \node[bpTitleC] at ({#6-0.52},{-\bpH/2}) {#5};
+    \else
+      \begin{scope}
+        \clip[rounded corners=4pt] (0,0) rectangle (#6,-\bpH);
+        \shade[left color=#4, right color=#4!30!bpBody]
+              (0,0) rectangle (#6,-\bpHead);
+      \end{scope}
+      \node[bpTitle, anchor=west] at (0.14,{-\bpHead/2}) {#5};
+    \fi
+    \draw[bpOutline, line width=0.6pt, rounded corners=4pt]
+         (0,0) rectangle (#6,-\bpH);
+    \coordinate (#2-c)  at ({#6/2},{-\bpH/2});
+    \coordinate (#2-n)  at ({#6/2},0);
+    \coordinate (#2-s)  at ({#6/2},-\bpH);
+    \coordinate (#2-w)  at (0,{-\bpH/2});
+    \coordinate (#2-e)  at (#6,{-\bpH/2});
+    \coordinate (#2-sw) at (0,-\bpH);
+    \coordinate (#2-ne) at (#6,0);
+    \foreach \bpt/\bpl [count=\bpk] in {#7}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{0.17}{\bpy}%
+        \coordinate (#2-i\bpk) at (0.17,\bpy);
+        \node[bpLabel, anchor=west] at (0.33,\bpy) {\bpl};
+      \fi}%
+    \foreach \bpt/\bpl [count=\bpk] in {#8}{%
+      \ifx\bpt\empty\else
+        \pgfmathsetmacro\bpy{-\bpHead-(\bpk-0.5)*\bpRow-0.06}%
+        \bpXpin{\bpt}{#6-0.17}{\bpy}%
+        \coordinate (#2-o\bpk) at (#6-0.17,\bpy);
+        \node[bpLabel, anchor=east] at (#6-0.33,\bpy) {\bpl};
+      \fi}%
+  \end{scope}}
+
+% il GET di una variabile: una "pillola" con un'uscita
+\newcommand{\bpget}[5]{%
+  \begin{scope}[shift={(#2)}]
+    \fill[black, opacity=0.45, rounded corners=6pt]
+         (0.06,-0.06) rectangle ++(#5,-0.46);
+    \begin{scope}
+      \clip[rounded corners=6pt] (0,0) rectangle (#5,-0.46);
+      \shade[left color=bpPin#3!40!bpBody, right color=bpBody]
+            (0,0) rectangle (#5,-0.46);
+    \end{scope}
+    \draw[bpOutline, line width=0.6pt, rounded corners=6pt]
+         (0,0) rectangle (#5,-0.46);
+    \node[bpTitle, anchor=west] at (0.14,-0.23) {#4};
+    \bpXpin{#3}{#5-0.17}{-0.23}%
+    \coordinate (#1-o1) at (#5-0.17,-0.23);
+    \coordinate (#1-n) at ({#5/2},0);
+    \coordinate (#1-s) at ({#5/2},-0.46);
+  \end{scope}}
+
+% un filo (sotto i nodi)
+\newcommand{\bpwire}[3]{%
+  \begin{pgfonlayer}{bpwire}
+    \edef\bpWT{#1}%
+    \ifx\bpWT\bpExecStr\def\bpWW{1.15pt}\else\def\bpWW{0.95pt}\fi
+    \draw[bpPin#1, line width=\bpWW]
+      let \p1=(#2), \p2=(#3),
+          \n1={ifthenelse(\x2<\x1, 45pt, max(12pt, abs(\x2-\x1)*0.45))} in
+      (#2) .. controls +(\n1,0) and +(-\n1,0) .. (#3);
+  \end{pgfonlayer}}
+
+% riquadro di commento
+\newcommand{\bpcomment}[3]{%
+  \begin{pgfonlayer}{bpcomment}
+    \fill[white, opacity=0.07, rounded corners=3pt] (#1) rectangle (#2);
+    \draw[white!45!bpBg, rounded corners=3pt, line width=0.4pt] (#1) rectangle (#2);
+    \begin{scope}
+      \clip[rounded corners=3pt] (#1) rectangle (#2);
+      \path (#1) coordinate (bpcA) (#2) coordinate (bpcB);
+      \path ($(bpcA)+(0,-0.42)$) coordinate (bpcH);
+      \fill[white, opacity=0.10] (bpcA) rectangle (bpcB |- bpcH);
+    \end{scope}
+    \node[text=bpText, font=\sffamily\scriptsize\bfseries, anchor=north west,
+          inner sep=3pt] at (#1) {#3};
+  \end{pgfonlayer}}
+
+\newcommand{\bpnote}[2]{\node[bpNoteSty, anchor=north west] at (#1) {#2};}
+
+% l'ambiente grafo
+\newenvironment{bpgraph}[1][]{%
+  \begin{tikzpicture}[#1]}{%
+  \begin{pgfonlayer}{bpbg}
+    \path (current bounding box.south west) ++(-0.35,-0.35) coordinate (bpSW);
+    \path (current bounding box.north east) ++(0.35,0.35) coordinate (bpNE);
+    \fill[bpBg] (bpSW) rectangle (bpNE);
+    \begin{scope}
+      \clip (bpSW) rectangle (bpNE);
+      \draw[bpGridFine, line width=0.3pt, step=0.25] (bpSW) grid (bpNE);
+      \draw[bpGridBold, line width=0.5pt, step=2] (bpSW) grid (bpNE);
+    \end{scope}
+  \end{pgfonlayer}
+  \end{tikzpicture}}
+\fi
+
+
+% colore per i pin "evento" (delegati) del Bind Event e del Custom Event
+\providecolor{bpPindeleg}{HTML}{E03030}
+
+\chapter[Interfacce, bind e Construction Script]{Le Blueprint Interface, i bind
+e il Construction Script: far parlare i Blueprint e costruire strumenti}
+\label{gd27:cap:interfacce-bind}
+
+La \textbf{settima lezione di programmazione} con i Blueprint, con lo stesso
+docente dei capitoli~\ref{gd7:cap:blueprint}, \ref{gd12:cap:array-timeline},
+\ref{gd13:cap:git-componenti}, \ref{gd16:cap:salvataggi},
+\ref{gd19:cap:interfacce} e~\ref{gd23:cap:roguelite}, è anche l'ultima prima
+delle vacanze di Natale. In aula ci sono pochi studenti (``com'è che non c'è
+nessuno?''), uno, Francesco, è collegato da casa, e il roguelite del
+capitolo~\ref{gd23:cap:roguelite} è in pieno sviluppo. Il docente sceglie quindi
+di concentrare la parte di spiegazione in poco tempo, su tre argomenti ``un
+attimino complessi'', ``così poi facciamo vedere un po' più i passi di dopo'' e
+la classe può tornare al proprio task:
+\begin{quote}
+Le interfacce che non sono quelle grafiche, sono delle altre robe, però si
+chiamano sempre interfacce; poi vediamo i bind, poi vediamo il construction
+script, poi basta.
+\end{quote}
+Due dei tre argomenti, avverte, non danno poteri nuovi: ``non è che vi sblocca
+cose incredibili che potete fare che prima non potevate fare, ma è giusto per
+l'organizzazione''. Le \textbf{interfacce} e i \textbf{bind} sono modi
+\emph{migliori} di far comunicare i Blueprint, che in un progetto che cresce
+fanno la differenza fra un codice che regge e uno che si rompe a ogni modifica.
+Il terzo, il \textbf{Construction Script}, è invece davvero nuovo: ``questi
+invece vi sbloccano cose nuove che potete fare'', soprattutto perché sono lo
+strumento con cui i programmatori costruiscono gli \emph{strumenti} per i game
+designer.
+
+La struttura della lezione, e quindi del capitolo, è questa:
+\begin{enumerate}
+  \item il progetto nuovo e le \textbf{due cose che si chiamano interfaccia}
+        (sezioni~\ref{gd27:sec:apertura} e~\ref{gd27:sec:due-interfacce});
+  \item la \textbf{Blueprint Interface}: crearla, implementarla, chiamarla con
+        un Line Trace (sezioni~\ref{gd27:sec:creare}--\ref{gd27:sec:chiamare});
+  \item perché è (quasi sempre) meglio del \textbf{cast}, e con quali
+        asterischi (sezione~\ref{gd27:sec:cast});
+  \item gli \textbf{input} e gli \textbf{output} di un'interfaccia: il danno
+        (sezione~\ref{gd27:sec:input-output});
+  \item i \textbf{bind}: la quest dei dieci salti, l'Event Dispatcher e il Bind
+        Event, l'overlap come bind (sezioni \ref{gd27:sec:bind}
+        e~\ref{gd27:sec:bind-ovunque});
+  \item il \textbf{Construction Script}: i cubi sparsi, l'anteprima
+        e il confronto con il BeginPlay (sezione~\ref{gd27:sec:construction});
+  \item l'\textbf{Unbind} e la consegna (sezioni~\ref{gd27:sec:unbind}
+        e~\ref{gd27:sec:consegna});
+  \item il \textbf{lavoro sul task}: Git, i conflitti sulla mappa, il
+        salvataggio dell'high score (sezione~\ref{gd27:sec:lavoro});
+  \item la chiusura (sezione~\ref{gd27:sec:chiusura}).
+\end{enumerate}
+I tre concetti della lezione (interfaccia, binding, Construction Script) sono
+spiegati anche, in forma più generale e insieme agli altri concetti di
+programmazione del corso, nella sezione dei concetti del glossario
+(sezione~\ref{glos:sec:concetti}).
+
+% ---------------------------------------------------------------------
+\section{In apertura: un progetto in prima persona}
+\label{gd27:sec:apertura}
+
+Dopo un saluto a Francesco, collegato da remoto (``ti sentiamo?''), e una
+battuta sul dinosauro che compare sullo schermo condiviso (``nel caso in cui ti
+stessi chiedendo cosa fosse''), il docente fa aprire a tutti un
+\textbf{progetto nuovo}, dal template \textbf{First Person}: ``facciamo un first
+person, direi''. Il nome del progetto avrebbe dovuto elencare ``tutte le cose
+che facciamo oggi'', ma ``vabbè, è troppo lungo''. Il tempo per il task
+arriverà dopo: ``poi vi lascio tempo per finire il task che vi ho fatto la volta
+scorsa. Ma non adesso.''
+
+La scelta della prima persona non è casuale: tutte e tre le cose della lezione
+si mostrano bene con un personaggio che \emph{guarda} un oggetto e ci
+\emph{interagisce}, e il template offre già il personaggio, la telecamera e il
+salto. (Per il template in prima persona e per come installarlo se manca, si
+veda la sezione~\ref{gd16:sec:template}.)
+
+% ---------------------------------------------------------------------
+\section{Due cose diverse con lo stesso nome}
+\label{gd27:sec:due-interfacce}
+
+Il docente riprende un avvertimento già dato nel capitolo~\ref{gd19:cap:interfacce}:
+\begin{quote}
+Su Unreal ci sono due cose che sono estremamente diverse, ma che hanno
+fondamentalmente lo stesso nome: sono le \emph{user interface}, che abbiamo già
+visto le volte scorse, e poi ci sono le interfacce, che non c'entrano
+assolutamente niente, però si chiamano sempre interfacce.\footnote{Nella
+trascrizione ``Svarria ci sono due cose'': quasi certamente ``su Unreal ci sono
+due cose''. Poco dopo il docente dice ``le interfacce che adesso chiamiamo
+BOTS'': con ogni probabilità \emph{BPI}, la sigla di \emph{Blueprint
+Interface} con cui si prefissano di solito questi asset (BPI\_\ldots).}
+\end{quote}
+Le prime sono la \textbf{UI}: barre, menu, testi, tutto ciò che il giocatore
+vede sopra il gioco. Le seconde sono le \textbf{Blueprint Interface}, e la loro
+idea di base sta in una frase:
+\begin{quote}
+Sono un modo per far comunicare i blueprint senza utilizzare i cast. Questa è
+l'idea di base.
+\end{quote}
+
+\subsection{Il problema: cast, cast, cast}
+
+Per capire perché servono, il docente propone il caso più tipico: il
+\textbf{tasto di interazione}. Il giocatore preme un tasto davanti a qualcosa, e
+quel qualcosa deve reagire. Ma i ``qualcosa'' sono tanti e diversissimi:
+\begin{quote}
+Se io ho il tasto di interazione e devo interagire con le scatole che ci sono in
+giro, con le porte, con altri personaggi, con gli NPC, diventa un casino e
+dovreste fare cast, cast, cast, cast: sarebbe molto complicato. Invece, così lo
+chiamate una volta e va su tutto quanto.
+\end{quote}
+Con gli strumenti visti finora, il personaggio dovrebbe chiedersi, uno dopo
+l'altro: ``è una cassa?'' (\emph{Cast To BP\_Cassa}), ``no; è una porta?''
+(\emph{Cast To BP\_Porta}), ``no; è un NPC?'' e così via, con un ramo
+\emph{Cast Failed} che porta al cast successivo. Ogni nuovo tipo di oggetto
+interagibile richiede di tornare nel personaggio e aggiungere un cast. Con
+un'interfaccia il personaggio fa \textbf{una sola chiamata}, ``interagisci'', e
+ogni oggetto decide per conto suo che cosa significa
+(figura~\ref{gd27:fig:cast-vs-bpi}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=3pt, minimum width=2.3cm,
+                minimum height=0.8cm, align=center, fill=#1},
+    box/.default=white,
+    arr/.style={-{Latex}, thick}]
+  % --- con i cast ---
+  \node[font=\bfseries] at (2.6,4.6) {Con i cast};
+  \node[box=blue!12] (p1) at (0,3.6) {Personaggio};
+  \node[box=gray!12] (c1) at (3.6,3.6) {Cast To\\BP\_Cassa};
+  \node[box=gray!12] (c2) at (3.6,2.2) {Cast To\\BP\_Porta};
+  \node[box=gray!12] (c3) at (3.6,0.8) {Cast To\\BP\_NPC};
+  \node[font=\footnotesize, gray] at (3.6,-0.2) {\ldots un cast per tipo};
+  \draw[arr] (p1) -- (c1);
+  \draw[arr, red!60!black] (c1) -- node[right, font=\scriptsize]{fallito} (c2);
+  \draw[arr, red!60!black] (c2) -- node[right, font=\scriptsize]{fallito} (c3);
+  % --- con l'interfaccia ---
+  \node[font=\bfseries] at (10.0,4.6) {Con l'interfaccia};
+  \node[box=blue!12] (p2) at (7.4,2.2) {Personaggio};
+  \node[box=orange!20] (i) at (10.0,2.2) {Interact\\(messaggio)};
+  \node[box=green!12] (o1) at (12.8,3.6) {Cassa: si\\distrugge};
+  \node[box=green!12] (o2) at (12.8,2.2) {Porta: si\\apre};
+  \node[box=green!12] (o3) at (12.8,0.8) {NPC: parla};
+  \draw[arr] (p2) -- (i);
+  \draw[arr] (i) -- (o1);
+  \draw[arr] (i) -- (o2);
+  \draw[arr] (i) -- (o3);
+  \node[font=\footnotesize, gray, align=center] at (10.0,0.2)
+       {chi non implementa\\l'interfaccia ignora il messaggio};
+\end{tikzpicture}
+\caption{Lo stesso tasto di interazione, nei due modi. A sinistra il
+personaggio deve conoscere ogni tipo di oggetto e provarli uno per uno con un
+cast. A destra manda un solo messaggio, \emph{Interact}, e ogni oggetto che
+implementa l'interfaccia reagisce a modo suo.}
+\label{gd27:fig:cast-vs-bpi}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Creare l'interfaccia}
+\label{gd27:sec:creare}
+
+``La fai qua: tasto destro, \textbf{Blueprint}, \textbf{Blueprint Interface}. Da
+qua gli dai un nome e poi la trovi dappertutto.'' Così il docente lo rispiega a
+uno studente che si era perso il passaggio. Si apre un editor che
+\emph{sembra} un Blueprint, ma non lo è del tutto:
+\begin{quote}
+Non vi spaventate dal fatto che qua ci sia un blueprint, perché in realtà non si
+può toccare niente qua. Quindi non serve a nulla. L'unica cosa che vi interessa
+è il nome qua e i parametri di input e di output. Basta, quindi molto, molto
+facile.
+\end{quote}
+Il grafo di un'interfaccia è in sola lettura: un'interfaccia \textbf{dichiara}
+delle funzioni (il nome, gli input, gli output) ma \textbf{non le implementa}.
+Che cosa succede quando vengono chiamate lo decide ciascun Blueprint che la
+adotta.
+
+Nel pannello delle funzioni il docente rinomina la prima funzione
+\textbf{Interact}. ``Queste qua sono le varie funzioni che possono essere messe
+nell'interfaccia, può essere più di una chiaramente, e tendenzialmente ce ne
+sarà più di una.'' Gli esempi sono quelli di un sistema di interazione
+completo: una funzione per sapere \emph{se} si può interagire (``così magari mi
+dà il\ldots'' un indicatore a schermo\footnote{Nella trascrizione ``così magari
+mi dà il Marco'': non ricostruibile con certezza. Dal contesto si tratta
+dell'indicatore che segnala che un oggetto è interagibile (un \emph{marker}, un
+\emph{prompt} del tipo ``Premi F''), ma la parola esatta non è chiara.}), una
+per inviare segnali, una per riceverli, eccetera.
+
+Anche il nome dell'asset conta: ``magari questa interfaccia però la potrei
+chiamare tipo \textbf{Interactable Interface}, che forse è il nome migliore''.
+Il nome descrive una \emph{capacità} (``essere interagibile''), non un oggetto:
+una cassa, una porta e un NPC sono cose diverse, ma tutte e tre sono
+\emph{interactable}. (``Scrivere come un dinosauro sulla tastiera non è così
+facile'', commenta il docente mentre digita.)
+
+\paragraph{Approfondimento: un contratto.} Romero e Sewell (capitolo~16)
+definiscono la Blueprint Interface come ``un tipo speciale di Blueprint che
+contiene solo nomi di funzioni e parametri'', usato ``per permettere la
+comunicazione fra tipi diversi di Blueprint''. Nel capitolo~\ref{gd19:cap:interfacce}
+si era già anticipata l'immagine del \emph{contratto}: chi chiama non deve
+sapere chi c'è dall'altra parte, gli basta sapere che l'altro ``rispetta il
+contratto''. L'esempio del libro è il template VR di Unreal: un'interfaccia
+\emph{VRInteraction BPI} con funzioni come \emph{Trigger Pressed}, che il Pawn
+chiama su qualunque oggetto abbia in mano; la pistola la implementa sparando un
+proiettile, un altro oggetto potrebbe implementarla accendendo una torcia.
+
+% ---------------------------------------------------------------------
+\section{Implementare l'interfaccia}
+\label{gd27:sec:implementare}
+
+\subsection{Class Settings, Interfaces, Add}
+
+Il docente crea un Actor qualsiasi, l'oggetto interagibile, e lo apre. Per fare
+in modo che possa ricevere le chiamate dell'interfaccia:
+\begin{quote}
+Ci basta andare su \textbf{Class Settings} e qua, su Interfaces, ci mettiamo
+l'altra. Quindi facciamo \textbf{Add} e ci mettiamo Interactable Interface.
+\end{quote}
+Nel grafo, per il momento, non cambia niente. ``Tuttavia, ci è apparso qua di
+lato'' qualcosa: nel pannello \emph{My Blueprint}, sotto la voce
+\emph{Interfaces}, compare la funzione \textbf{Interact}, ``che era quello che
+abbiamo messo qui dentro'': ``tutto quanto quello che mettiamo'' nell'interfaccia
+``ci appare qui''. E con un \textbf{doppio clic} la funzione diventa un evento
+nel grafo: \textbf{Event Interact}, ``come un evento, facile''.
+
+\subsection{Che cosa fa la cassa}
+
+Per la prima prova, l'oggetto reagisce nel modo più semplice: un
+\textbf{Print String} ``Interacted'' e poi un \textbf{Destroy Actor}
+(figura~\ref{gd27:fig:event-interact}).\footnote{Nella trascrizione
+``print string interrupted'' e, più avanti, ``fa interrupt e scompare'': dal
+contesto, il testo stampato è ``Interacted''.} Per vederlo nel livello, il
+docente aggiunge all'Actor un cubo (``altrimenti potrei mettere tipo un cubo
+dentro per vederlo'').
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.9\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ev}{0,0}{bpHEvent}{Event Interact}{2.8}{}{exec/}
+  \bpnode{ps}{3.6,0}{bpHFunc}{Print String}{3.0}{exec/, str/In String \bpval{Interacted}}{exec/}
+  \bpnode{da}{7.4,0}{bpHFunc}{Destroy Actor}{2.8}{exec/, obj/Target \bpval{self}}{exec/}
+  \bpwire{exec}{ev-o1}{ps-i1}
+  \bpwire{exec}{ps-o1}{da-i1}
+  \bpnote{0,-1.3}{compare con un doppio clic su Interact,\\sotto \emph{Interfaces} nel pannello My Blueprint}
+\end{bpgraph}}
+\caption{L'implementazione dell'interfaccia nell'oggetto interagibile: quando
+qualcuno gli manda il messaggio \emph{Interact}, l'oggetto scrive
+``Interacted'' e si distrugge.}
+\label{gd27:fig:event-interact}
+\end{figure}
+
+\subsection{Una parentesi: cambiare il genitore}
+
+Mentre mostra il pannello Class Settings a uno studente, il docente aggiunge
+un'informazione che non c'entra con le interfacce ma sta nello stesso posto:
+\begin{quote}
+Se create un child di un actor e sbagliate child, potete cambiarlo qua, che è
+sempre nello stesso pannello, nel caso in cui vi foste sbagliati.
+\end{quote}
+È la voce \textbf{Parent Class} di Class Settings: permette di cambiare la
+classe genitore di un Blueprint già creato (per esempio un nemico creato per
+errore come figlio di Actor invece che di BP\_EnemyBase, nella gerarchia del
+capitolo~\ref{gd23:cap:roguelite}), senza doverlo rifare da capo. ``Spero che
+non vi serva'', aggiunge: cambiare genitore a un Blueprint pieno di codice può
+far sparire variabili e funzioni ereditate su cui quel codice contava.
+
+% ---------------------------------------------------------------------
+\section{Chiamare l'interfaccia: un Line Trace e un messaggio}
+\label{gd27:sec:chiamare}
+
+\subsection{Da qualsiasi posto, senza cast}
+
+``Quindi ora io da qualsiasi posto, da qualsiasi cosa, senza fare cast e robe
+strane, posso chiamare questa cosa.'' Nel Blueprint del personaggio (``il
+blueprint della terza persona'', dice il docente, correggendosi: è quello della
+prima) si aggiunge un tasto: ``se io faccio che premo il tasto \textbf{F} e
+quando lo premo faccio interact, tutto bene''. Cercando \emph{Interact} nel menu
+dei nodi compare la chiamata dell'interfaccia, il nodo \textbf{Interact
+(Message)}, con un pin \textbf{Target}: ``se gli do il target giusto,
+interagirò subito. Questo qua funziona per tutti quanti gli elementi che hanno
+questa interfaccia''.
+
+\subsection{Il bersaglio: una linea davanti agli occhi}
+
+Il target giusto è l'oggetto che il giocatore sta guardando. Per trovarlo, il
+docente usa lo strumento del capitolo~\ref{gd23:cap:roguelite}, il
+\textbf{Line Trace By Channel}, ``che abbiamo già visto le volte scorse, quindi
+vado un po' veloce'':
+\begin{itemize}
+  \item lo \textbf{Start} è la posizione della telecamera: \textbf{Get World
+        Location} del componente camera del personaggio;
+  \item l'\textbf{End} è la stessa posizione più la direzione dello sguardo,
+        allungata: \textbf{Get Forward Vector} della camera, moltiplicato per
+        un numero grande e sommato alla posizione. ``Lo alzo perché se no
+        sarebbe un centimetro, e quindi sarebbe troppo poco. E così faccio una
+        linea davanti a me'';
+  \item il debug è attivo (\emph{Draw Debug Type} su \emph{For Duration}):
+        ``facciamo che la vediamo anche'';
+  \item dall'\textbf{Out Hit} si prende l'\textbf{Hit Actor}, l'oggetto colpito,
+        e lo si collega al Target del messaggio Interact: ``e ciò che tocco ci
+        vado ad interagire. Basta.''
+\end{itemize}
+In formula è la stessa del mouse nel mondo (sezione~\ref{gd23:sec:trace}), con
+la telecamera al posto del cursore: con $\vec{C}$ la posizione della camera,
+$\hat{f}$ il suo vettore in avanti (lungo~1) e $L$ la portata dell'interazione,
+\[
+  \text{Start} = \vec{C}, \qquad \text{End} = \vec{C} + L\,\hat{f}.
+\]
+(``Purtroppo nella tastiera qui a casa non ho più il diviso e il meno'',
+racconta Francesco mentre ricopia il grafo: i nodi \emph{Multiply} e \emph{Add}
+si cercano anche per nome nel menu.)
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{f}{0,0}{bpHEvent}{F}{2.0}{}{exec/Pressed, exec/Released, struct/Key}
+  \bpget{cam}{0,-2.4}{obj}{FirstPersonCamera}{3.2}
+  \bpnode{gwl}{4.0,-1.4}{bpHPure}{Get World Location}{3.2}{obj/Target}{vec/Return Value}
+  \bpnode{gfv}{4.0,-3.2}{bpHPure}{Get Forward Vector}{3.2}{obj/Target}{vec/Return Value}
+  \bpnode{mul}{8.0,-3.2}{bpHPure}{Multiply}{2.4}{vec/, float/\bpval{500.0}}{vec/}
+  \bpnode{add}{11.2,-2.4}{bpHPure}{Add}{2.0}{vec/, vec/}{vec/}
+  \bpnode{lt}{14.0,0}{bpHFunc}{Line Trace By Channel}{4.6}{exec/, vec/Start, vec/End, enum/Trace Channel \bpval{Visibility}, enum/Draw Debug Type \bpval{For Duration}}{exec/, struct/Out Hit, bool/Return Value}
+  \bpnode{bh}{19.4,-2.6}{bpHPure}{Break Hit Result}{3.0}{struct/Out Hit}{obj/Hit Actor}
+  \bpnode{in}{23.2,0}{bpHFunc}{Interact (Message)}{3.4}{exec/, obj/Target}{exec/}
+  \bpwire{exec}{f-o1}{lt-i1}
+  \bpwire{obj}{cam-o1}{gwl-i1}
+  \bpwire{obj}{cam-o1}{gfv-i1}
+  \bpwire{vec}{gwl-o1}{lt-i2}
+  \bpwire{vec}{gfv-o1}{mul-i1}
+  \bpwire{vec}{mul-o1}{add-i1}
+  \bpwire{vec}{gwl-o1}{add-i2}
+  \bpwire{vec}{add-o1}{lt-i3}
+  \bpwire{exec}{lt-o1}{in-i1}
+  \bpwire{struct}{lt-o2}{bh-i1}
+  \bpwire{obj}{bh-o1}{in-i2}
+  \bpnote{7.8,-4.7}{``lo alzo, perché se no sarebbe un centimetro'':\\la portata dell'interazione (valore di esempio)}
+  \bpnote{23.2,-1.5}{nessun cast: se l'Hit Actor non implementa\\l'interfaccia, il messaggio non fa nulla}
+\end{bpgraph}}
+\caption{Il tasto di interazione nel personaggio in prima persona: un Line Trace
+dalla telecamera in avanti, e il messaggio \emph{Interact} all'oggetto colpito.
+Il valore 500 è di esempio: a lezione il docente usa ``un numero'' abbastanza
+grande da arrivare agli oggetti davanti a sé.}
+\label{gd27:fig:trace-interact}
+\end{figure}
+
+\subsection{La prova, e un secondo oggetto}
+
+Play, F davanti al cubo: ``mi traccia la linea, fa Interacted e scompare''.
+
+Poi la prova decisiva. ``Se io facessi, per dire, un NPC'', basta creare un
+\emph{secondo} Actor, aggiungergli la stessa interfaccia in Class Settings e
+implementare Event Interact in un altro modo: qui un Print String ``a'' e, come
+forma, una sfera. ``Sono due oggetti completamente separati, questo e questo.
+Però funzionano comunque'': premendo F davanti alla sfera, ``mi appare un testo
+perché è di quell'altro codice''. Il personaggio non è stato toccato: la stessa
+riga di codice, \emph{Interact} sull'oggetto colpito, produce comportamenti
+diversi a seconda di chi la riceve.
+\begin{quote}
+Così posso far comunicare tutto con tutto, e questa cosa qua è molto migliore
+del cast, quasi sempre. Ci sono un tot di asterischi.
+\end{quote}
+
+% ---------------------------------------------------------------------
+\section{Interfacce o cast? I vantaggi e gli asterischi}
+\label{gd27:sec:cast}
+
+\subsection{Niente hard reference}
+
+Il primo vantaggio è strutturale:
+\begin{quote}
+La cosa comoda è che non create delle \emph{hard reference}. Quindi se
+cancellate un oggetto non vi si rompe tutto quanto il resto, che è una cosa
+molto buona.
+\end{quote}
+Un \emph{Cast To BP\_Cassa} nel personaggio lega il personaggio alla classe
+BP\_Cassa: se la cassa viene cancellata o rinominata, il Blueprint del
+personaggio non compila più. Con l'interfaccia il personaggio conosce solo
+l'interfaccia; le casse possono sparire dal progetto senza che il personaggio se
+ne accorga.
+
+\subsection{La memoria}
+
+Il secondo vantaggio riguarda la \textbf{RAM}:
+\begin{quote}
+Quando voi fate un gioco e mettete in una scena il personaggio, però non ci
+mettete le casse, perché in quella mappa lì non ci sono le casse: se c'è il
+cast, le casse le carica comunque in RAM, mentre invece così no.
+\end{quote}
+Una hard reference obbliga Unreal a caricare in memoria la classe referenziata
+(con le sue mesh, i suoi materiali, i suoi suoni) ogni volta che carica chi la
+referenzia. Un personaggio con dieci cast verso dieci tipi di oggetti trascina
+con sé tutti e dieci, anche nei livelli dove non ce n'è nemmeno uno.
+
+\paragraph{Approfondimento: vedere le referenze.} Unreal ha due strumenti per
+vedere questo legame, entrambi dal menu contestuale di un asset nel Content
+Browser: il \textbf{Reference Viewer}, che disegna il grafo di chi referenzia
+chi, e la \textbf{Size Map}, che mostra quanto pesa in memoria un asset
+\emph{insieme a tutto ciò che si porta dietro}. Un personaggio che ``pesa''
+centinaia di megabyte per colpa dei cast è il caso tipico che si scopre così.
+Le interfacce sono uno dei modi per spezzare queste catene; un altro, per gli
+asset, sono le \emph{soft reference}, che puntano a un asset senza caricarlo
+finché non serve (si veda la sezione dei concetti del glossario,
+sezione~\ref{glos:sec:concetti}).
+
+\subsection{Gli asterischi}
+
+Il docente però non usa le interfacce sempre, e spiega perché:
+\begin{quote}
+C'è gente che per qualsiasi interazione usa questa cosa qui, che ci può anche
+stare, funziona. Il cast è un filino più veloce, pochissimo, ma soprattutto è
+più facile interagire ed è più difficile fare degli errori, perché lui controlla
+le varie cose.
+\end{quote}
+Il cast, in altre parole, è \textbf{esplicito}: se fallisce lo si vede (c'è il
+ramo \emph{Cast Failed}), e una volta riuscito dà accesso a tutte le variabili e
+le funzioni dell'oggetto, con l'editor che controlla i tipi. Il messaggio di
+interfaccia, invece, è \textbf{silenzioso}:
+\begin{quote}
+Se gli dico ``fammi l'interact'', ma non so cosa c'è di là, magari non ce l'ha
+neanche l'interfaccia, e quindi non funziona.
+\end{quote}
+Se l'oggetto colpito non implementa l'interfaccia, il messaggio non produce
+errori: semplicemente non succede niente. È comodo (il muro colpito dal trace
+non deve fare nulla) ma può nascondere un errore (la porta a cui ci si è
+dimenticati di aggiungere l'interfaccia ``non funziona'' senza dire perché).
+
+\subsection{La regola del companion}
+
+La regola pratica del docente è un esempio:
+\begin{quote}
+Se c'è il personaggio con il companion, e il companion c'è sempre, in tutti i
+casi, il cast ci può stare. Se il companion ogni tanto c'è, ogni tanto no, sarebbe
+meglio usare le interfacce: così non lo carico neanche in memoria.
+\end{quote}
+Il criterio è quindi la \textbf{presenza garantita}: se due classi vivono sempre
+insieme, il costo in memoria della hard reference è nullo (sono già entrambe
+caricate) e il cast offre più sicurezza; se una delle due è opzionale, o se i
+destinatari possibili sono di tanti tipi diversi, l'interfaccia è la scelta
+migliore. La tabella~\ref{gd27:tab:cast-bpi} riassume il confronto.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{Cast To} & \textbf{Blueprint Interface} \\
+\midrule
+Che cosa serve sapere & la classe esatta del destinatario & solo che implementi l'interfaccia \\
+Destinatari di tipi diversi & un cast per tipo & una sola chiamata \\
+Referenza & \emph{hard}: carica la classe in memoria & nessuna referenza alla classe \\
+Se il destinatario non è del tipo giusto & ramo \emph{Cast Failed}, visibile & non succede nulla, in silenzio \\
+Accesso & tutte le variabili e funzioni & solo le funzioni dell'interfaccia \\
+Velocità & ``un filino più veloce'' & di poco più lenta \\
+Quando usarlo & classi sempre presenti insieme (il companion fisso) & oggetti opzionali o di molti tipi (interazione, danno) \\
+\bottomrule
+\end{tabular}
+\caption{Cast e interfaccia a confronto, secondo i criteri dati a lezione.}
+\label{gd27:tab:cast-bpi}
+\end{table}
+
+``Dubbi su queste cose?'' ``No, abbastanza chiare.'' E il docente chiarisce la
+portata della novità: ``in realtà questo non vi sblocca nulla che non potevate
+fare prima e ora potete, però potete organizzarlo un attimino meglio,
+tendenzialmente''.
+
+% ---------------------------------------------------------------------
+\section{Input e output: l'esempio del danno}
+\label{gd27:sec:input-output}
+
+\subsection{Passare informazioni}
+
+Come le funzioni, le funzioni di un'interfaccia possono avere \textbf{input} e
+\textbf{output}: ``posso passarvi delle informazioni qua, che poi arriveranno
+qua''. Gli input aggiunti nell'editor dell'interfaccia compaiono come pin sia
+sul messaggio (chi chiama) sia sull'evento (chi riceve). ``E quindi posso anche
+trasferire diversi dati, tipo chi sta interagendo, chi sta facendo cosa'': per
+esempio un input \emph{Interactor} di tipo Actor, a cui il personaggio passa
+\emph{self}, permette alla porta di sapere chi l'ha aperta.
+
+\subsection{Il danno senza cast}
+
+``Questa cosa poi è anche comodissima per i \textbf{danni}'':
+\begin{quote}
+Io faccio danno, non mi interessa cos'è quell'altra cosa lì. Io faccio danno,
+ok. Quindi non devo fare cast, controllare che sia un nemico: fai danno e sei a
+posto.
+\end{quote}
+Un'interfaccia \emph{Damageable} con una funzione \emph{Take Damage} (input:
+quanto danno) permette al proiettile del roguelite di colpire nemici, casse
+distruttibili, barili esplosivi e il giocatore stesso con la stessa chiamata,
+senza sapere che cosa ha colpito: ciascuno implementa il danno a modo suo.
+
+\paragraph{Il sistema di danno di Unreal: ``non mi piace''.} Qui il docente apre
+una parentesi su qualcosa che ``magari vi può aver confuso'':
+\begin{quote}
+C'è già un'interfaccia su Unreal, di base, per i danni, e non mi piace. Non la
+uso. Se faccio Apply Damage, mi esce questo, che è un'interfaccia. Non usatelo,
+fatelo voi. È più comodo.
+\end{quote}
+Si tratta del sistema \textbf{Apply Damage} / \textbf{Event AnyDamage} (usato
+nel capitolo~\ref{ue11:cap:ui}), che ogni Actor possiede di serie.\footnote{A
+rigore, Apply Damage ed Event AnyDamage non sono una Blueprint Interface ma un
+sistema integrato nella classe Actor; funzionano però nello stesso spirito (chi
+fa danno non deve sapere chi lo riceve), ed è per questo che il docente li
+chiama ``un'interfaccia''. Nella trascrizione segue ``Questo qua infatti non
+andrà cancellato. Va bene, non me lo fa cancellare'': il senso più probabile è
+che il nodo di sistema non si possa rimuovere dall'elenco, ma il passaggio non è
+chiaro.} Il consiglio è di costruirsi la propria interfaccia del danno, con
+esattamente i parametri che servono al proprio gioco.
+
+\subsection{Con un output, diventa una funzione}
+
+C'è però una conseguenza da conoscere:
+\begin{quote}
+L'unica cosa: se mettete degli input e degli output, non vi può più uscire così
+[come evento], perché voi qua in mezzo ci potreste mettere un delay, e non gli
+piace.
+\end{quote}
+Aggiungendo un \textbf{output} alla funzione dell'interfaccia, ``questa cosa qua
+si rompe'': l'Event Interact già piazzato nel grafo non è più valido. Facendo
+doppio clic sulla funzione nel pannello My Blueprint, Unreal non crea più un
+evento ma apre una \textbf{funzione}, ``che quindi non è nel grafico
+principale'', e che ``funziona esattamente come prima, se non che qua non potete
+mettere le cose che hanno dei ritardi, dei delay, eccetera'':
+\begin{quote}
+Sono robe che, quando lo chiamo, deve rispondermi subito, perché se no
+tecnicamente non funziona.
+\end{quote}
+Il motivo è logico: chi chiama aspetta un valore di ritorno \emph{subito}, nello
+stesso istante. Un evento può prendersi il suo tempo (un Delay, una Timeline),
+una funzione che restituisce qualcosa no. Romero e Sewell lo dicono in una riga,
+a proposito della pistola del template VR: ``poiché la funzione Trigger Pressed
+non ha parametri di output, è implementata come un evento''.
+
+\paragraph{L'hitmarker.} L'output del danno, spiega il docente, può dire a chi ha
+sparato \emph{che cosa è successo davvero}: ``ha fatto effettivamente danno? Che
+ne so, c'erano gli \emph{iframe} di mezzo, quindi non l'ha colpito; oppure l'ha
+colpito, ma con danno ridotto per qualche motivo''. Gli \emph{iframe}
+(\emph{invincibility frames}) sono i fotogrammi di invulnerabilità dopo un colpo
+o durante una schivata. Con quell'informazione, chi ha sparato può decidere se
+mostrare l'\textbf{hitmarker}, il segnale visivo del colpo andato a segno
+(figura~\ref{gd27:fig:damage}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{td}{0,0}{bpHEvent}{Take Damage (funzione dell'interfaccia)}{5.4}{}{exec/, float/Damage}
+  \bpnode{br}{6.2,0}{bpHFlow}{Branch}{2.1}{exec/, bool/Condition}{exec/True, exec/False}
+  \bpget{inv}{3.0,-2.2}{bool}{IsInvulnerable}{2.6}
+  \bpnode{r1}{9.4,0.6}{bpHFunc}{Return Node}{2.8}{exec/, bool/Damage Dealt \bpval{\ }}{}
+  \bpnode{sub}{9.4,-1.6}{bpHVar}{SET Health (Health $-$ Damage)}{4.4}{exec/, float/Health}{exec/}
+  \bpnode{r2}{14.6,-1.6}{bpHFunc}{Return Node}{2.8}{exec/, bool/Damage Dealt \bpval{\checkmark}}{}
+  \bpwire{exec}{td-o1}{br-i1}
+  \bpwire{bool}{inv-o1}{br-i2}
+  \bpwire{exec}{br-o1}{r1-i1}
+  \bpwire{exec}{br-o2}{sub-i1}
+  \bpwire{exec}{sub-o1}{r2-i1}
+  \bpnote{9.4,-3.2}{con un output la funzione deve rispondere subito:\\niente Delay, niente Timeline}
+\end{bpgraph}}
+\caption{Una funzione di interfaccia con un output, implementata in un nemico
+(ricostruzione dell'esempio a parole del docente). Se il nemico è negli
+\emph{iframe} risponde ``nessun danno''; altrimenti scala la vita e risponde
+``danno fatto''. Chi ha sparato legge l'output e decide se mostrare
+l'hitmarker.}
+\label{gd27:fig:damage}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{I bind: oggetti che ascoltano altri oggetti}
+\label{gd27:sec:bind}
+
+\subsection{Che cosa sono}
+
+``Seconda cosa che vediamo, che sono i \textbf{bind}. Li abbiamo circa
+intravisti in precedenza, ma in maniera molto sommaria'': nel
+capitolo~\ref{gd19:cap:interfacce} (l'Event Dispatcher del bottone) e, nella
+parte \emph{Fondamenti}, nel capitolo~\ref{ue7:cap:pulsante}. La definizione del
+docente, pulita dalle esitazioni della registrazione, è questa: i bind servono
+per fare in modo che degli oggetti possano \textbf{tenere d'occhio} altri
+oggetti, non nel senso di comandarli, ma nel senso di \emph{sapere come stanno},
+di essere avvisati quando succede loro qualcosa.\footnote{Nella trascrizione:
+``I bind servono per fare in modo che degli oggetti possano controllare altri
+oggetti, ma non controllare l'essenza di posta di altri. Altri oggetti, ma non
+controllare nel senso di controllare come stanno.'' Il docente distingue
+``controllare'' nel senso di \emph{comandare} da ``controllare'' nel senso di
+\emph{verificare, osservare}: i bind servono al secondo.}
+
+\subsection{L'esempio: la quest dei dieci salti}
+
+``Mettiamo che io voglia fare una \textbf{quest} per il mio gioco. La quest è: il
+personaggio deve saltare 10 volte. Questa è molto classica. Come la fareste
+voi?'' La risposta ingenua è mettere il conteggio nel personaggio: a ogni salto,
+aggiorna la quest. Ma la quest non è sempre attiva, a volte c'è e a volte no, e
+il personaggio finirebbe pieno di codice che riguarda le missioni: ``diventa un
+po' complicato da gestire''.\footnote{Il passaggio è rovinato nella trascrizione
+(``Dovreste fare in modo che quando salto prendo la\ldots{} Però la quest magari
+c'è quella volta, invece chiamerebbe Gorilla sempre''): il senso ricostruibile è
+che la soluzione nel personaggio funzionerebbe male perché la quest non è sempre
+presente.} Meglio rovesciare la prospettiva: il personaggio si limita ad
+\emph{annunciare} che ha saltato, e chi gestisce la quest \emph{ascolta}.
+
+Dove mettere la quest? ``Direi di fare esattamente questa sulla \textbf{Game
+Mode}'', quella del template, che si trova già nella cartella del First Person:
+la Game Mode esiste sempre, per tutta la partita, ed è un posto naturale per le
+regole e gli obiettivi del livello. ``Sulla Game Mode, facciamo che al BeginPlay
+parte appunto la quest, e deve controllare quante volte il personaggio salta.''
+
+\subsection{Chi parla: l'Event Dispatcher e il Call}
+
+Nel personaggio, al salto, ``al momento non stiamo facendo nulla, se non il
+salto in sé per sé''. In fondo al pannello My Blueprint ci sono gli
+\textbf{Event Dispatcher}, ``che abbiamo intravisto in passato'':
+\begin{enumerate}
+  \item con il \textbf{+} accanto a Event Dispatchers si crea un dispatcher, che
+        il docente chiama \textbf{PlayerJump};
+  \item lo si trascina nel grafo: compaiono varie opzioni (Call, Bind, Unbind,
+        Unbind All, Event, Assign), ``non ci interessano tutte, ci basta
+        \textbf{Call}'';
+  \item il Call si collega dopo il nodo \emph{Jump}.
+\end{enumerate}
+Che cosa fa il Call?
+\begin{quote}
+Call semplicemente notificherà a tutti quanti quelli che vorranno che il player
+ha saltato. Basta. È come se voi faceste un video su YouTube e notificate a
+tutti quanti quelli che sono iscritti al canale. Una roba così.
+\end{quote}
+L'analogia è precisa. Chi pubblica il video non sa chi sono gli iscritti, quanti
+sono, né che cosa faranno con la notifica; pubblica e basta. Allo stesso modo il
+personaggio chiama PlayerJump senza sapere chi ascolta: zero, una o dieci
+quest, un sistema di achievement, un contatore di statistiche.
+
+\paragraph{Can Jump.} Durante la prova emerge un difetto: il Call parte a ogni
+pressione del tasto, anche quando il personaggio è già in aria e il salto non
+avviene. ``Ci dovrebbe essere un \textbf{Can Jump}. Facciamo che salta
+effettivamente soltanto quando può saltare.'' Il docente inserisce un Branch con
+la funzione \textbf{Can Jump} del Character prima del salto: ``così controlla che
+possa saltare prima di farlo saltare effettivamente'', e il Call conta solo i
+salti veri (figura~\ref{gd27:fig:call}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ia}{0,0}{bpHEvent}{EnhancedInputAction IA\_Jump}{4.4}{}{exec/Triggered, exec/Started, exec/Completed}
+  \bpnode{cj}{4.4,-2.4}{bpHPure}{Can Jump}{2.4}{obj/Target \bpval{self}}{bool/Return Value}
+  \bpnode{br}{7.6,0}{bpHFlow}{Branch}{2.1}{exec/, bool/Condition}{exec/True, exec/False}
+  \bpnode{j}{10.6,0}{bpHFunc}{Jump}{2.4}{exec/, obj/Target \bpval{self}}{exec/}
+  \bpnode{c}{13.8,0}{bpHFunc}{Call PlayerJump}{3.0}{exec/, obj/Target \bpval{self}}{exec/}
+  \bpwire{exec}{ia-o2}{br-i1}
+  \bpwire{bool}{cj-o1}{br-i2}
+  \bpwire{exec}{br-o1}{j-i1}
+  \bpwire{exec}{j-o1}{c-i1}
+  \bpnote{13.8,-1.4}{``notifica a tutti quelli che vorranno\\che il player ha saltato''}
+\end{bpgraph}}
+\caption{Nel personaggio: il salto, controllato con Can Jump, e la chiamata
+dell'Event Dispatcher \emph{PlayerJump}. Il personaggio non sa chi ascolta.}
+\label{gd27:fig:call}
+\end{figure}
+
+\subsection{Chi ascolta: il Bind Event}
+
+``L'unica parte che mi manca è quella da questa parte'', nella Game Mode, dove
+c'è la quest:
+\begin{enumerate}
+  \item sul BeginPlay, si prende il personaggio con \textbf{Get Player Pawn}
+        (``prendiamo il player pawn, quindi il personaggio'')\footnote{Nella
+        trascrizione ``prendiamo il playerphone'': \emph{Player Pawn}.};
+  \item ``e qua un cast, direi, lo possiamo anche fare'':
+        \textbf{Cast To BP\_FirstPersonCharacter}. Il cast è accettabile per la
+        regola del companion: nel gioco il personaggio c'è sempre, e la Game Mode
+        lo carica comunque;
+  \item dal personaggio convertito si trascina e si cerca il nome del
+        dispatcher: \textbf{Bind Event to PlayerJump}. ``E quindi questo qua mi
+        avviserà, cioè si accorgerà quando l'altro è stato chiamato'';
+  \item al Bind va collegato \emph{quale} evento far scattare: dal pin
+        \textbf{Event} si crea un \textbf{Custom Event}, che eredita
+        automaticamente la firma del dispatcher (i suoi eventuali input);
+  \item dal Custom Event, per ora, un Print String.
+\end{enumerate}
+Sul pin dell'evento il docente si concede un commento:
+\begin{quote}
+Non chiedetemi perché hanno fatto questa scelta molto peculiare, ma l'evento di
+ritorno l'hanno messo a sinistra invece che a destra. Dovrebbe essere
+dall'altra parte; però hanno fatto questa scelta, non ci chiediamo come mai.
+\end{quote}
+Il pin \emph{Event} del nodo Bind è un \textbf{input} (sta a sinistra, con un
+quadratino rosso), mentre il Custom Event ha il suo quadratino rosso in
+\textbf{uscita}, in alto a destra: il filo va dal Custom Event \emph{verso} il
+Bind, all'indietro rispetto al flusso dell'esecuzione
+(figura~\ref{gd27:fig:bind}). Ha senso se lo si legge come un dato: il Bind
+riceve in ingresso \emph{l'evento da registrare}, come un Set riceve in
+ingresso il valore da scrivere.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{bp}{0,0}{bpHEvent}{Event BeginPlay}{2.8}{}{exec/}
+  \bpnode{gpp}{0,-1.8}{bpHPure}{Get Player Pawn}{3.0}{int/Player Index \bpval{0}}{obj/Return Value}
+  \bpnode{ca}{3.8,0}{bpHCast}{Cast To BP\_FirstPersonCharacter}{5.2}{exec/, obj/Object}{exec/, exec/Cast Failed, obj/As BP First Person Character}
+  \bpnode{bi}{9.9,0}{bpHFunc}{Bind Event to PlayerJump}{4.0}{exec/, obj/Target, deleg/Event}{exec/}
+  \bpnode{ce}{5.0,-3.4}{bpHEvent}{Custom Event OnPlayerJump}{4.4}{}{exec/, deleg/}
+  \bpnode{ps}{10.4,-3.4}{bpHFunc}{Print String}{3.0}{exec/, str/In String \bpval{Jump!}}{exec/}
+  \bpwire{exec}{bp-o1}{ca-i1}
+  \bpwire{obj}{gpp-o1}{ca-i2}
+  \bpwire{exec}{ca-o1}{bi-i1}
+  \bpwire{obj}{ca-o3}{bi-i2}
+  \bpwire{deleg}{ce-o2}{bi-i3}
+  \bpwire{exec}{ce-o1}{ps-i1}
+  \bpnote{11.0,-2.3}{il pin dell'evento\\``l'hanno messo a sinistra''}
+  \bpcomment{-0.3,0.75}{14.3,-5.0}{nella Game Mode: la quest ascolta il personaggio}
+\end{bpgraph}}
+\caption{Nella Game Mode: al BeginPlay la quest si ``iscrive'' al dispatcher
+\emph{PlayerJump} del personaggio. Da quel momento, ogni Call nel personaggio fa
+scattare il Custom Event qui. Il filo rosso va dal Custom Event al pin
+\emph{Event} del Bind: l'evento è il dato che il Bind registra.}
+\label{gd27:fig:bind}
+\end{figure}
+
+\subsection{La prova}
+
+Play, e a ogni salto compare la scritta: ``tutte quante le volte che io premo
+salto, il player semplicemente chiama questo, e poi questo qua viene chiamato
+tutte quante le volte che c'è il jump del player''. E di nuovo l'avvertenza sulla
+portata: ``anche questo non è che vi sblocca cose incredibili, ma è giusto per
+l'organizzazione. So che potrebbe sembrarvi poco utile al momento, ma in realtà
+poi potrebbe tornare estremamente comodo.''
+
+\paragraph{Completare la quest.} A lezione il Custom Event si limita al Print
+String. Per completare la quest servono un contatore e una condizione: a ogni
+salto si incrementa una variabile intera \emph{JumpCount}; quando arriva a 10,
+la quest è completata e la Game Mode smette di ascoltare, con l'Unbind che il
+docente mostra alla fine della spiegazione
+(sezione~\ref{gd27:sec:unbind}, figura~\ref{gd27:fig:quest}).
+
+``Poi, quando farete i task, chiedetemi pure se volete integrare qualcosa di
+questo tipo e non l'avete mai fatto: chiaramente diventa estremamente comodo.''
+
+% ---------------------------------------------------------------------
+\section{I bind sono ovunque}
+\label{gd27:sec:bind-ovunque}
+
+\subsection{Nelle interfacce grafiche}
+
+``E tra l'altro, i bind ci sono anche un sacco sulle interfacce: non su quelle di
+oggi, quelle della volta scorsa, per far comunicare le varie cose.'' Nei widget
+del capitolo~\ref{gd19:cap:interfacce} si usano di continuo: il dispatcher
+\emph{ButtonClicked} del bottone riutilizzabile, a cui il menu reagisce, è un
+bind; e lo sono i \emph{binding} delle proprietà dei widget (il testo o la
+percentuale di una barra legati a una funzione che li ricalcola).
+
+\subsection{L'overlap è un ``bind magico''}
+
+Il docente fa poi notare che i bind si usano da sempre senza saperlo:
+\begin{quote}
+Avete presente che c'è la box collision, che quando c'è l'overlap parte? Questo
+qua tecnicamente è un bind, perché la box, quando entra il personaggio, notifica
+a questo evento qua di partire. Tecnicamente su codice è bind.
+\end{quote}
+Eventi come \emph{On Component Begin Overlap} o \emph{On Component Hit} sono, nel
+codice di Unreal, dei dispatcher del componente; aggiungerli con il \textbf{+}
+nei Details significa legare (\emph{bind}) un evento del proprio Blueprint al
+dispatcher del componente. L'editor lo fa in automatico, ed è per questo che
+sembra ``magico''.
+
+\subsection{Input sì, output no}
+
+``Tra l'altro, sui bind, come l'altro, potete mettere gli input, non gli output.''
+Un dispatcher può avere dei parametri (``se ha tot valori, che sono qua, li
+trovate anche di qua, tutto quanto sincronizzato''): aggiunti al dispatcher,
+compaiono sul Call, dove si passano, e sul Custom Event legato, dove si
+ricevono. Gli \textbf{output}, invece, non sono possibili, e il motivo è lo stesso
+dell'analogia di YouTube: chi notifica non sa quanti ascoltano. Se dieci eventi
+rispondessero con dieci valori diversi, quale dovrebbe ricevere chi ha fatto il
+Call?
+
+\paragraph{Approfondimento: l'Observer.} Romero e Sewell (capitolo~4) definiscono
+l'Event Dispatcher come il meccanismo che ``permette a un Blueprint di informare
+altri Blueprint quando accade un evento'', e il Bind Event come il nodo che ``lega
+un evento a un altro evento o a un Event Dispatcher, che può trovarsi in un altro
+Blueprint: quando un evento viene chiamato, vengono chiamati anche tutti gli
+altri eventi legati a esso''. Nella programmazione questo schema ha un nome
+classico, \emph{Observer} (o \emph{publish/subscribe}): un soggetto mantiene una
+lista di osservatori e li avvisa tutti quando cambia stato. In C++ Unreal lo
+realizza con i \emph{delegati multicast}, di cui il dispatcher dei Blueprint è
+la versione visuale. La sezione dei concetti del glossario
+(sezione~\ref{glos:sec:concetti}) riprende lo schema e lo confronta con il cast e
+con l'interfaccia.
+
+``Domande sui bind? So che stiamo facendo un tot di cose, ma poi le vedremo più
+nel pratico dopo, con i task eccetera.''
+
+% ---------------------------------------------------------------------
+\section{Il Construction Script}
+\label{gd27:sec:construction}
+
+\subsection{Strumenti per i designer}
+
+``Ultima cosa che vediamo di importante, che abbiamo tralasciato per ora, sono i
+\textbf{construction script}.'' Diversamente dagli altri due argomenti:
+\begin{quote}
+Questi invece vi sbloccano cose nuove che potete fare. Soprattutto li
+utilizzeranno un sacco i programmatori per dare gli strumenti a voi. Quindi magari
+non li programmerete, ma li ritroverete.
+\end{quote}
+Ogni Blueprint di tipo Actor ha, accanto all'Event Graph, una scheda
+\textbf{Construction Script}: un grafo con un solo evento di partenza, che non
+si esegue durante il gioco ma \textbf{nell'editor}, ``ancora prima che il gioco
+parta, tecnicamente''. Si riesegue ogni volta che l'Actor viene piazzato nel
+livello, spostato, o modificato in una delle sue proprietà.\footnote{Il passaggio
+della trascrizione in cui il docente introduce il Construction Script è coperto da
+una lunga ripetizione meccanica (``geni geni geni\ldots'', probabilmente il
+docente che scrive ``Generator'' o un rumore di fondo): ne resta solo la
+conclusione, ``l'editor proprio, cioè ancora prima che il gioco parta
+tecnicamente''.} Il docente lo aveva già nominato nel
+capitolo~\ref{gd19:cap:interfacce}, confrontandolo con l'\emph{Event Pre
+Construct} dei widget; nella parte \emph{Fondamenti} lo si era usato per
+costruire mesh lungo una spline (sezione~\ref{ue16:sec:spline}).
+
+\subsection{Il Map Generator: un cubo che c'è e non c'è}
+
+L'esempio parte da un Actor qualsiasi: ``mettiamo che io voglia fare la
+generazione procedurale della mappa, per dire, e questo qua è il \textbf{Map
+Generator}''. Nel Construction Script il docente aggiunge il nodo \textbf{Add
+Static Mesh Component}:
+\begin{quote}
+Questo qua fa semplicemente come se voi faceste Add Static Mesh Component [dal
+pannello dei componenti].
+\end{quote}
+Nel pannello Details del nodo si sceglie la mesh (``no, è una mesh orribile,
+questa; prendiamo una mesh migliore'': un cubo\footnote{Nella trascrizione
+``Facciamo un Zip'': non ricostruibile; dal seguito si tratta di un cubo.}). Dopo
+la compilazione (``doveva ricompilarsi, fantastico'') e un attimo di attesa
+perché la scena si aggiorni (``deve rifresciarsene un attimo''), il cubo compare
+nel livello. Ma è un cubo particolare:
+\begin{quote}
+Questo cubo qua io l'ho messo, ma non l'ho davvero messo. Cioè l'ho messo, ma non
+tramite il component: l'ho messo tramite il construction script.
+\end{quote}
+Nel pannello Components dell'Actor il cubo non c'è: lo crea il codice, ogni volta
+che lo script si esegue.
+
+\subsection{A che cosa serve: le cinque sedie}
+
+``Vi chiederete a che cosa serve.'' Il primo esempio del docente:
+\begin{quote}
+Abbiamo cinque tipi di sedie nel nostro gioco, funzionano tutte quante simili, ma
+la mesh è diversa. Metto una sedia generica dove cavolo voglio, e poi posso fare
+che da codice se la sceglie lui, o con dei parametri se la sceglie lui.
+\end{quote}
+Una sola classe BP\_Sedia, con una variabile che decide la mesh (o una scelta
+casuale), al posto di cinque Blueprint quasi identici. È esattamente l'esempio
+con cui Romero e Sewell (capitolo~3) introducono il Construction Script: una
+variabile \emph{Static Mesh} modificabile per istanza, che lo script applica al
+componente, ``così possiamo scegliere una Static Mesh diversa per ogni istanza
+del Blueprint che si trova nel livello''; cambiando il valore nei Details
+dell'istanza, ``il Construction Script si esegue immediatamente''.
+
+\subsection{Dieci cubi sparsi}
+
+Il secondo esempio è costruito per intero: ``facciamo che io voglio che mi generi
+un tot di cubi in un'area''.
+\begin{enumerate}
+  \item Un \textbf{For Loop} prima dell'Add Static Mesh Component, ``così va più
+        volte, in ordine. Questo qua è come il For Each Loop degli array,
+        soltanto che scrivo quanti ne voglio'': da 0 a 9, dieci cubi. ``Questo
+        qua mi ha già generato 10 cubi qui dentro, che però chiaramente non si
+        vedono neanche'': sono tutti nello stesso punto, uno dentro l'altro.
+  \item Per spargerli, la posizione: un \textbf{Random Float in Range} da
+        $-1000$ a $1000$ per la X e un altro per la Y, collegati (con un Make
+        Transform, o con lo Split Struct Pin del \emph{Relative Transform}) alla
+        posizione del componente.\footnote{Nella trascrizione ``random floating
+        range'': \emph{Random Float in Range}. Il nodo che compone la posizione
+        non è nominato; nella figura si usa un Make Vector dentro un Make
+        Transform, ma lo Split Struct Pin sul pin \emph{Relative Transform}
+        dell'Add Static Mesh Component è equivalente.} ``Così piazza tutto qui,
+        senza dover fare niente. Lui, ok? Senza dover fare niente.''
+\end{enumerate}
+E qui la proprietà più visibile del Construction Script:
+\begin{quote}
+Tra l'altro, quando io lo muovo, si aggiorna il construction script: riparte,
+perché viene ritriggerato.
+\end{quote}
+Spostando l'Actor nel livello, i cubi vengono rigenerati in posizioni nuove a
+ogni movimento: lo script si riesegue a ogni modifica, e i numeri casuali cambiano
+ogni volta.
+
+\subsection{La variabile con l'occhietto}
+
+Poi il passaggio che giustifica tutto:
+\begin{quote}
+Se io, per esempio, dico: guarda, sono un programmatore, voglio preparare per il
+mio game designer i tool, faccio così: faccio una variabile, tipo
+\emph{ChooseAmount}, metto intero. La collego qua, metto l'occhietto, e in questo
+modo lui, senza fare niente, va qui semplicemente per scegliere quanti cubi
+mettere in quest'area.
+\end{quote}
+La variabile intera, resa \textbf{Instance Editable} con l'occhietto, va
+nel \emph{Last Index} del For Loop e compare nei Details di ogni istanza del Map
+Generator piazzata nel livello. Il designer cambia il numero ``e si genera in
+automatico quante volte serve'' (figura~\ref{gd27:fig:construction}).\footnote{Nella
+trascrizione ``Vedete, faccio tronco e si genera'': non ricostruibile con
+certezza; dal contesto il docente modifica il valore della variabile nei Details
+(forse trascinandolo).}
+\begin{quote}
+Insomma, quindi vi permette di creare degli strumenti, fondamentalmente, per
+semplificarvi la vita, piuttosto che mettere a mano un milione di cubi.
+\end{quote}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{cs}{0,0}{bpHEvent}{Construction Script}{3.2}{}{exec/}
+  \bpget{amt}{0.2,-1.8}{int}{ChooseAmount}{2.6}
+  \bpnode{fl}{4.0,0}{bpHFlow}{For Loop}{2.8}{exec/, int/First Index \bpval{0}, int/Last Index}{exec/Loop Body, int/Index, exec/Completed}
+  \bpnode{rx}{4.0,-3.4}{bpHPure}{Random Float in Range}{3.6}{float/Min \bpval{-1000}, float/Max \bpval{1000}}{float/Return Value}
+  \bpnode{ry}{4.0,-5.2}{bpHPure}{Random Float in Range}{3.6}{float/Min \bpval{-1000}, float/Max \bpval{1000}}{float/Return Value}
+  \bpnode{mv}{8.6,-3.6}{bpHPure}{Make Vector}{2.4}{float/X, float/Y, float/Z \bpval{0}}{vec/}
+  \bpnode{mt}{11.8,-3.6}{bpHPure}{Make Transform}{2.8}{vec/Location, rot/Rotation, vec/Scale}{trans/}
+  \bpnode{asm}{15.4,0}{bpHFunc}{Add Static Mesh Component}{4.6}{exec/, obj/Target \bpval{self}, bool/Manual Attachment, trans/Relative Transform}{exec/, obj/Return Value}
+  \bpwire{exec}{cs-o1}{fl-i1}
+  \bpwire{int}{amt-o1}{fl-i3}
+  \bpwire{exec}{fl-o1}{asm-i1}
+  \bpwire{float}{rx-o1}{mv-i1}
+  \bpwire{float}{ry-o1}{mv-i2}
+  \bpwire{vec}{mv-o1}{mt-i1}
+  \bpwire{trans}{mt-o1}{asm-i4}
+  \bpnote{0.2,-2.5}{Instance Editable (l'occhietto):\\il designer la cambia nei Details}
+  \bpnote{15.4,-2.3}{la mesh (un cubo) si sceglie\\nei Details del nodo}
+\end{bpgraph}}
+\caption{Il Map Generator: nel Construction Script, un For Loop aggiunge
+\emph{ChooseAmount} cubi (più uno, perché il For Loop include l'ultimo indice) in
+posizioni casuali entro $\pm 1000$ unità sul piano. Lo script si riesegue
+nell'editor a ogni modifica, quindi il risultato si vede subito, senza premere
+Play.}
+\label{gd27:fig:construction}
+\end{figure}
+
+\subsection{Altri usi: l'arma, la nebbia, il cappello}
+
+Uno studente propone un caso: ``se io ho un nemico che ha un'arma, gli posso
+settare l'arma nel construction script?'' ``Esattamente, sì, quello.'' Il docente
+aggiunge esempi dal proprio progetto e dalla pratica comune:
+\begin{itemize}
+  \item \textbf{i piani di nebbia}: nel gioco a cui sta lavorando ci sono dei
+        piani di nebbia, ``e posso customizzare il colore della nebbia'' per
+        ogni istanza, vedendolo subito;
+  \item \textbf{la generazione procedurale di istanze}: ``stavate pensando:
+        beh, generazione procedurale di istanze si fa così''; sì, è proprio il
+        posto giusto (per tante copie della stessa mesh, si veda
+        l'approfondimento più sotto);
+  \item \textbf{i personaggi personalizzati}: ``spesso si usa anche per
+        customizzare proprio i personaggi, quindi non solo l'arma, ma tipo cinque
+        cose, o il cappello: selezioni tutto, si aggiorna, lo vedi già in tempo
+        reale, e quindi poi funziona direttamente quando fai play''.
+\end{itemize}
+
+\subsection{Perché non nel BeginPlay?}
+
+Viene spontaneo chiedersi che differenza ci sia con il BeginPlay. ``Diciamo,
+funzionerebbe tutto quanto tranquillamente anche se la mettessi nel BeginPlay'',
+dice il docente, e prova: sposta i nodi dal Construction Script all'Event Graph,
+dopo il BeginPlay, compila e preme Play. Il primo tentativo non mostra nulla
+(``il valore di base è a 1, quindi non lo vedo''; e l'istanza nel livello ``l'avevo
+messa meno''), e il docente conclude:
+\begin{quote}
+Ah, non è giusto, vero? Perché non posso aggiungere componenti a runtime. Piccolo
+dettaglio che effettivamente non funziona.\footnote{L'affermazione va presa con
+cautela. In Unreal i nodi \emph{Add Component} (come Add Static Mesh Component)
+si possono usare anche nell'Event Graph, quindi a runtime, per esempio dopo il
+BeginPlay; non si possono invece usare dentro le \emph{funzioni} dei Blueprint.
+È probabile che in aula il mancato funzionamento dipendesse da altro (il valore
+della variabile nell'istanza, la mesh non impostata nel nodo copiato). Resta
+vera la differenza che conta, cioè che solo il Construction Script mostra il
+risultato nell'editor, prima del gioco.}
+\end{quote}
+Ma la differenza vera è un'altra, ed è il motivo per cui il Construction Script
+esiste:
+\begin{quote}
+La cosa comoda del Construction Script è che io posso avere addirittura la
+preview nell'editor. Quindi non serve che faccia play prima di vedere il
+risultato, ma lo vedo subito, mentre sto ancora modificando qui nell'editor.
+\end{quote}
+Il docente aggiunge che lo script ``non viene poi richiamato quando io faccio play
+sul gioco, perché viene caricato nella build proprio'': per gli Actor piazzati
+nel livello, il risultato del Construction Script viene salvato con la mappa e
+il gioco lo trova già pronto.\footnote{Per gli Actor che nascono durante il gioco
+(con Spawn Actor from Class) il Construction Script si esegue invece al momento
+dello spawn: Romero e Sewell lo elencano fra i tre momenti in cui lo script
+parte, ``quando il Blueprint viene aggiunto al livello, quando si modifica una
+sua proprietà nel Level Editor, o quando un'istanza viene spawnata a runtime''.}
+La tabella~\ref{gd27:tab:cs-beginplay} riassume le differenze.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+ & \textbf{Construction Script} & \textbf{Event BeginPlay} \\
+\midrule
+Quando si esegue & nell'editor: quando l'Actor è piazzato, spostato o modificato; e allo spawn & in gioco, una volta, quando l'Actor entra in partita \\
+Preview nell'editor & sì, immediata & no, serve il Play \\
+Uso tipico & strumenti per i designer: varianti, generazione, personalizzazione & logica di gioco: timer, bind, input, stato iniziale \\
+Ripetizioni & a ogni modifica (attenzione ai calcoli pesanti) & una sola \\
+Equivalente nei widget & Event Pre Construct (capitolo~\ref{gd19:cap:interfacce}) & Event Construct \\
+\bottomrule
+\end{tabular}
+\caption{Construction Script e BeginPlay a confronto.}
+\label{gd27:tab:cs-beginplay}
+\end{table}
+
+\subsection{I problemi in classe}
+
+Mentre la classe prova, arrivano i primi intoppi:
+\begin{itemize}
+  \item ``Ale, ma tu i cubi li hai messi nella viewport?'' No: a uno studente i
+        cubi non comparivano perché nel nodo \emph{Add Static Mesh Component}
+        non aveva scelto la mesh. ``L'hai messa la mesh qua, Static Mesh? Metti
+        il cubo, fai compila e dovrebbe andare'';
+  \item a un altro la variabile del numero di cubi era a zero nell'istanza:
+        ``ci hai messo un valore diverso da zero qua? Magari mettici un valore un
+        pochettino più alto. Perché se è 0, sicuramente non spawna'';
+  \item e un'avvertenza generale: ``i construction script sono anche un po'
+        buggati, però vabbè. Questo è un po' un classico di Unreal''. A volte la
+        scena non si aggiorna finché non si ricompila o si sposta l'Actor.
+\end{itemize}
+
+\paragraph{Approfondimento: tante copie, una sola mesh.} Il Map Generator della
+lezione crea un componente per ogni cubo: per dieci va benissimo, per diecimila
+no. Romero e Sewell (capitolo~19), nel capitolo sulla generazione procedurale
+(``un metodo per creare il contenuto dei livelli con degli script invece che a
+mano''), indicano il Construction Script come ``lo strumento principale'' e lo
+abbinano all'\textbf{Instanced Static Mesh Component}, ``ottimizzato per
+disegnare molte copie della stessa mesh'': un solo componente, a cui si
+aggiungono istanze con \emph{Add Instance}. È la tecnica usata per la staccionata
+lungo una spline nel documento \emph{Diventare ninja dei Blueprint} e nel
+capitolo~\ref{ue16:cap:ultima}.
+
+% ---------------------------------------------------------------------
+\section{L'Unbind: disiscriversi}
+\label{gd27:sec:unbind}
+
+Subito dopo aver lasciato la classe al lavoro (sezione~\ref{gd27:sec:consegna}), il
+docente torna indietro per una ``piccola cosa che mi sono dimenticato di dirvi prima, ma veramente non si usa neanche molto spesso'':
+\begin{quote}
+Come c'è il bind, che serve per iscriversi alle notifiche, c'è anche
+l'\textbf{unbind}, che ti disiscrive dalle notifiche.
+\end{quote}
+``Esattamente: quando la quest finisce, fate l'unbind.'' Il nodo è
+\textbf{Unbind Event from PlayerJump}, con lo stesso pin Event del Bind,
+collegato allo stesso Custom Event: ``così si sbinda e si è a posto''. Da quel
+momento i salti del personaggio non arrivano più alla Game Mode. (Esiste anche
+\emph{Unbind All Events}, che stacca tutti gli ascoltatori di un dispatcher.)
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{bpgraph}
+  \bpnode{ce}{0,0}{bpHEvent}{Custom Event OnPlayerJump}{4.4}{}{exec/, deleg/}
+  \bpnode{inc}{5.2,0}{bpHFunc}{Increment Int (JumpCount ++)}{4.2}{exec/, int/Value}{exec/, int/}
+  \bpnode{ge}{9.4,-2.2}{bpHPure}{$\geq$}{1.6}{int/, int/\bpval{10}}{bool/}
+  \bpnode{br}{12.0,0}{bpHFlow}{Branch}{2.1}{exec/, bool/Condition}{exec/True, exec/False}
+  \bpnode{ub}{15.0,0}{bpHFunc}{Unbind Event from PlayerJump}{4.6}{exec/, obj/Target, deleg/Event}{exec/}
+  \bpnode{ps}{20.4,0}{bpHFunc}{Print String}{3.2}{exec/, str/In String \bpval{Quest completata!}}{exec/}
+  \bpget{pc}{12.2,-2.4}{obj}{PlayerCharacter}{2.6}
+  \bpwire{exec}{ce-o1}{inc-i1}
+  \bpwire{int}{inc-o2}{ge-i1}
+  \bpwire{exec}{inc-o1}{br-i1}
+  \bpwire{bool}{ge-o1}{br-i2}
+  \bpwire{exec}{br-o1}{ub-i1}
+  \bpwire{obj}{pc-o1}{ub-i2}
+  \bpwire{exec}{ub-o1}{ps-i1}
+  \bpnote{15.0,-1.9}{lo stesso Custom Event del Bind\\va collegato al pin Event}
+\end{bpgraph}}
+\caption{La quest completata (ricostruzione che unisce l'esempio dei salti e
+l'Unbind mostrato a lezione): a ogni salto il contatore sale; al decimo, la Game
+Mode si disiscrive dal dispatcher e segnala il completamento. \emph{PlayerCharacter}
+è la referenza al personaggio salvata al BeginPlay dopo il cast; il pin Event
+dell'Unbind va collegato allo stesso Custom Event usato nel Bind.}
+\label{gd27:fig:quest}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{La consegna: usarli nel task}
+\label{gd27:sec:consegna}
+
+``So che vi ho fatto un attimino di crunch su queste tre robe qua, perché sono un
+attimino complesse, quindi prima le facciamo, meglio è.'' Ma l'obiettivo non è
+averle viste:
+\begin{quote}
+Ora cercate di integrare queste cose qua. So che le abbiamo messe soltanto dal
+punto di vista teorico. Nel task, se possibile: pensate ai casi d'uso in cui
+potrebbe tornarvi comoda questa cosa qua, e spostatela.
+\end{quote}
+Nel roguelite del capitolo~\ref{gd23:cap:roguelite} i casi d'uso non mancano:
+un'interfaccia per il \textbf{danno} (il proiettile colpisce nemici, casse,
+giocatore senza cast), un dispatcher \emph{OnEnemyKilled} a cui si iscrivono lo
+\textbf{score} e l'interfaccia grafica, un dispatcher \emph{OnHealthChanged} che
+aggiorna la barra della vita invece di leggerla a ogni frame, un Construction
+Script per scegliere da Details il \textbf{tipo di nemico} o la variante di una
+stanza. ``Ce la potete fare?'' ``Sì, ci siamo.''
+
+% ---------------------------------------------------------------------
+\section{Il lavoro sul task}
+\label{gd27:sec:lavoro}
+
+``Allora, io direi di tirare fuori il task della volta scorsa e di lavorare un
+attimo.'' Il resto della lezione è lavoro sui progetti, con il docente che gira
+fra i banchi e segue Francesco a distanza. La registrazione di questa parte è in
+gran parte illeggibile (si veda la nota in testa al file sorgente); ne restano
+alcuni passaggi di senso certo.
+
+\subsection{Git con Francesco}
+
+Il docente chiede a Francesco di condividere lo schermo. Francesco lavora al task
+dal portatile, perché sul PC fisso da cui è collegato ``non ho Git per ora''.
+``Beh, in genere se l'hai caricata su Git, puoi'' lavorare da qualunque
+computer: il repository è proprio questo (capitolo~\ref{gd13:cap:git-componenti}).
+Una volta collegato anche dal portatile, il controllo è rapido:
+\begin{itemize}
+  \item ``fammi vedere Git, il progetto, che ci siano i pack che avete messo'':
+        i pacchetti di asset aggiunti al progetto sono nel repository; ``c'è
+        tutto'';
+  \item ``che tu sia sul tuo \textbf{branch}; fai il push, così siamo a posto
+        anche su quello'';
+  \item ``vedo degli \textbf{stashed changes}'': modifiche messe da parte
+        (\emph{stash}) in un momento precedente e mai riprese. Il docente le fa
+        scartare: ``schiaccia su stashed changes, fai \textbf{discard} sopra
+        quello lì. A posto.'' Uno stash dimenticato è una fonte classica di
+        confusione: contiene modifiche che non sono né nel branch né perse.
+\end{itemize}
+Poi un controllo in Unreal (``se in engine ti funziona tutto, direi che siamo a
+posto'') e un'indicazione per una finestra dell'editor che non si vede
+(\emph{Window}, poi le impostazioni del mondo, \emph{World Settings}).
+
+\subsection{Non lavorate sulla stessa Game Mode}
+
+A uno studente il docente ricorda la regola d'oro del lavoro in coppia:
+\begin{quote}
+Non lavorare soltanto sulla Game Mode, perché ci sta lavorando Francesca: quindi
+se no poi andate in conflitto.
+\end{quote}
+Lo studente ha già pensato all'organizzazione: si era accordato con la compagna
+``sulla parte di level, per capire un po' la location dove mettere nemici,
+eccetera''. ``Perfetto, perfetto.'' È il principio del
+capitolo~\ref{gd13:cap:git-componenti} (sezione~\ref{gd13:sec:conflitti}): gli
+asset di Unreal sono file binari, Git non può fonderli, e due persone che
+modificano lo stesso Blueprint producono un conflitto in cui una delle due
+versioni va persa.
+
+\subsection{Risolvere un conflitto: i file con i codici strani}
+
+Quando il conflitto arriva comunque, il docente guida la risoluzione file per
+file:
+\begin{quote}
+Fai così: metti come roba tua tutto quanto, tranne il player, che tieni quello di
+Francesca. [\ldots] Qui metti il tuo, qua metti il tuo, qua metti il tuo, qua metti
+il suo. A posto. Quelle robe lì con i codici strani sono la mappa, semplicemente.
+\end{quote}
+Per ogni file in conflitto si sceglie quale versione tenere (``la mia'' o ``la
+sua''): qui quella dello studente per tutto, tranne il Blueprint del giocatore,
+su cui aveva lavorato Francesca.
+
+\paragraph{Approfondimento: perché la mappa ha i ``codici strani''.} Nei progetti
+di Unreal~5 creati con i template recenti, i livelli usano spesso l'opzione
+\textbf{One File Per Actor} (associata al World Partition, citata nella
+sezione~\ref{gd13:sec:mappe}): ogni oggetto del livello è salvato in un file a
+sé, dentro cartelle come \texttt{\_\_ExternalActors\_\_}, con un nome generato
+automaticamente, una lunga sequenza di lettere e cifre. Sono quelli i ``codici
+strani'': non un errore, ma la mappa spezzata in tanti pezzi. Il vantaggio è che
+due persone che spostano oggetti diversi toccano file diversi; lo svantaggio è che
+in un conflitto i nomi non dicono nulla di che cosa contengono, e conviene
+risolverli in blocco, come qui, tenendo la mappa di chi ci ha lavorato.
+
+\subsection{Una parentesi: gli oggetti alla \emph{The Binding of Isaac}}
+
+In un momento della lezione si sente discutere di oggetti: la \textbf{Blue Map}
+(``non sarebbe per niente, per niente male, perché mi permetterebbe di vedere
+subito dove sono le secret room senza sprecare bombe''), il \textbf{D6}
+(``l'oggetto che ti fa rerollare tutto quanto''), il \textbf{Remote Detonator}
+(``mi fa detonare a distanza le bombe''), il \textbf{Worm Friend} (``un buon
+amichetto, che blocca i nemici, gli fa danno''), con una scelta lasciata ad altri:
+``vantaggi immediati, però scegliete voi, ovviamente. A voi la scelta.''
+
+Sono tutti oggetti di \emph{The Binding of Isaac}, il roguelite dall'alto che è
+probabilmente il riferimento più vicino al task del
+capitolo~\ref{gd23:cap:roguelite}.\footnote{La trascrizione non permette di
+capire con certezza il contesto: potrebbe trattarsi di una partita mostrata o
+commentata durante la pausa, oppure di una coppia di studenti che discute quali
+oggetti ispirati a \emph{Isaac} inserire nel proprio gioco. I nomi degli
+oggetti sono riconoscibili (``cacche bomba'' nella trascrizione è quasi certamente
+``bombe''); il resto del passaggio è rovinato.} Vale comunque come esempio di
+design dei power-up per il task: ogni oggetto offre un vantaggio di tipo diverso
+(informazione sulla mappa, manipolazione della fortuna, controllo delle bombe,
+un alleato) e la scelta fra ``vantaggi immediati'' e vantaggi a lungo termine è
+una decisione interessante per il giocatore.
+
+\subsection{Il salvataggio dell'high score}
+
+Verso la fine il docente aiuta uno studente con l'\textbf{high score} salvato
+richiesto dal task: ``stavo creando i file di salvataggio, avevo creato appunto
+il Save Game''. ``Oh, buono!'' Mancano dei passaggi, e il docente li detta, nello
+stesso ordine della sezione~\ref{gd16:sec:init}:
+\begin{enumerate}
+  \item \textbf{Does Save Game Exist} collegato al \textbf{Branch}, ``per
+        controllare il salvataggio: esiste o non esiste?'';
+  \item ``se non esiste, lo crea, cosa che stai facendo giusta'': \textbf{Create
+        Save Game Object};
+  \item ``se esiste, prima lo devi caricare'': \textbf{Load Game from
+        Slot}\footnote{Nella trascrizione ``fare il load save'', ``lo add save'':
+        \emph{Load Game from Slot}.}, con il Return Value collegato al
+        \textbf{cast} verso la propria classe di salvataggio;
+  \item lo slot name ``deve essere sempre'' lo stesso: \emph{HighScore};
+  \item invece di salvare subito, ci si tiene il salvataggio in una
+        \textbf{variabile}, da modificare dopo: ``al posto che salvare subito, ti
+        salvi la variabile che modificherai dopo. Quindi questo qua, save,
+        cancellalo'';
+  \item la variabile deve essere del tipo della \emph{classe} di salvataggio,
+        non un intero (``chiaro, questo qua è il punteggio; devi creare una
+        variabile per la classe proprio. Esatto, non è integer, è proprio high
+        score save''), e va impostata con un \textbf{SET} su entrambi i rami,
+        ``con due cose diverse'': il Return Value del Create da una parte,
+        l'uscita del cast dall'altra.
+\end{enumerate}
+``Quindi ora quella variabile lì avrà sempre il salvataggio. Ottimo, ce l'hai.''
+Lo schema è quello della figura~\ref{gd16:fig:init}, con la classe dell'high
+score al posto di PlayerSaves.
+
+% ---------------------------------------------------------------------
+\section{La chiusura}
+\label{gd27:sec:chiusura}
+
+``Mancano ancora 5 minuti, dai, poi possiamo anche chiudere.'' La lezione finisce
+con i saluti per le feste: ``a questo punto saluto tutti, ci vediamo dopo le
+vacanze''; ``ciao Ale, buon Natale''. Il roguelite si consegna al rientro; da
+portare a casa ci sono tre strumenti nuovi, due per organizzare meglio la
+comunicazione fra i Blueprint e uno per costruire strumenti nell'editor.
+
+% ---------------------------------------------------------------------
+\section{I nodi della lezione}
+\label{gd27:sec:nodi}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+\textbf{Nodo, asset o impostazione} & \textbf{Ruolo nella lezione} \\
+\midrule
+Blueprint Interface (BPI\_Interactable) & dichiara la funzione Interact, senza implementarla \\
+Class Settings $\rightarrow$ Implemented Interfaces & aggiunge l'interfaccia a un Blueprint \\
+Class Settings $\rightarrow$ Parent Class & cambia il genitore di un Blueprint creato per errore \\
+Event Interact & l'implementazione nell'oggetto (Print String, Destroy Actor) \\
+Interact (Message) & la chiamata dell'interfaccia su un Target qualsiasi, senza cast \\
+Get World Location, Get Forward Vector & posizione e direzione della telecamera per il trace \\
+Line Trace By Channel, Break Hit Result & l'oggetto guardato, come Hit Actor \\
+Funzione di interfaccia con output & implementata come funzione: niente Delay \\
+Apply Damage / Event AnyDamage & il sistema di danno di Unreal, ``che non mi piace'' \\
+Event Dispatcher (PlayerJump), Call & il personaggio annuncia il salto \\
+Can Jump & controlla che il salto sia possibile prima di annunciarlo \\
+Get Player Pawn, Cast To BP\_FirstPersonCharacter & la Game Mode prende il personaggio \\
+Bind Event to PlayerJump, Custom Event & la Game Mode si iscrive al dispatcher \\
+Unbind Event from PlayerJump & la Game Mode si disiscrive a quest finita \\
+Construction Script & il grafo che si esegue nell'editor \\
+Add Static Mesh Component & crea un componente mesh da codice \\
+For Loop, Random Float in Range, Make Transform & dieci cubi in posizioni casuali \\
+Instance Editable (l'occhietto) & il numero di cubi scelto dal designer \\
+Does Save Game Exist, Create Save Game Object, Load Game from Slot & il salvataggio dell'high score \\
+\bottomrule
+\end{tabular}
+\caption{I nodi e gli strumenti usati nella lezione, nell'ordine in cui compaiono.
+Tutti sono anche nel glossario (capitolo~\ref{cap:glossario-unreal}).}
+\label{gd27:tab:nodi}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+
+\begin{itemize}
+  \item In Unreal ``interfaccia'' indica due cose senza rapporto: la \textbf{UI}
+        (i widget) e la \textbf{Blueprint Interface}, un modo per far comunicare
+        i Blueprint \textbf{senza cast}.
+  \item Una Blueprint Interface si crea con tasto destro, Blueprint, Blueprint
+        Interface; contiene solo \textbf{nomi di funzioni, input e output}, il
+        suo grafo non si modifica. Il nome descrive una capacità
+        (\emph{Interactable}).
+  \item Per implementarla: \textbf{Class Settings}, \emph{Interfaces},
+        \textbf{Add}; la funzione compare in My Blueprint e, con un doppio clic,
+        diventa un evento (\emph{Event Interact}). Class Settings permette anche
+        di cambiare il \textbf{Parent Class}.
+  \item Per chiamarla: il messaggio \textbf{Interact (Message)} su un Target
+        qualsiasi, per esempio l'Hit Actor di un \textbf{Line Trace} dalla
+        telecamera ($\vec{C} + L\,\hat{f}$). Oggetti diversi rispondono a modo
+        loro alla stessa chiamata; chi non implementa l'interfaccia la ignora.
+  \item Interfaccia contro cast: niente \textbf{hard reference} (cancellare un
+        oggetto non rompe il resto, le classi non vengono caricate in RAM se non
+        servono). Ma il cast è un filino più veloce e più sicuro (fallisce in modo
+        visibile). Regola del \textbf{companion}: classe sempre presente, cast;
+        presenza opzionale o tanti tipi, interfaccia.
+  \item Le funzioni di interfaccia possono avere input (chi interagisce, quanto
+        danno). Con un \textbf{output} diventano \textbf{funzioni}: devono
+        rispondere subito, quindi niente Delay. Esempio: il danno che risponde se
+        è andato a segno (iframe, danno ridotto), per l'hitmarker.
+  \item Il sistema \textbf{Apply Damage} di Unreal esiste, ma il docente
+        consiglia di farsi la propria interfaccia del danno.
+  \item I \textbf{bind} permettono a un oggetto di essere avvisato di ciò che
+        succede a un altro. Chi parla crea un \textbf{Event Dispatcher} e fa
+        \textbf{Call} (``come la notifica di un video agli iscritti''); chi
+        ascolta fa \textbf{Bind Event to\ldots} con un \textbf{Custom Event}
+        collegato al pin Event, ``messo a sinistra''.
+  \item Esempio: la quest dei dieci salti nella \textbf{Game Mode}, che al
+        BeginPlay prende il personaggio (Get Player Pawn, Cast) e si lega a
+        \emph{PlayerJump}; nel personaggio, \textbf{Can Jump} prima del salto e
+        del Call. A quest finita, \textbf{Unbind}.
+  \item I bind sono ovunque: l'\textbf{overlap} di una Box Collision è
+        ``tecnicamente un bind''; i widget li usano di continuo. Un dispatcher può
+        avere \textbf{input}, non \textbf{output}.
+  \item Interfacce e bind non sbloccano cose nuove, ma \textbf{organizzano}
+        meglio il codice. Il \textbf{Construction Script} sì: si esegue
+        \textbf{nell'editor} a ogni modifica dell'Actor, con la \textbf{preview}
+        immediata, ed è lo strumento con cui i programmatori preparano i
+        \textbf{tool per i designer}.
+  \item Esempio: \textbf{Add Static Mesh Component} in un \textbf{For Loop}, con
+        posizioni da \textbf{Random Float in Range} e il numero di cubi in una
+        variabile \textbf{Instance Editable}. Altri usi: le varianti di una sedia,
+        l'arma del nemico, il colore della nebbia, la personalizzazione dei
+        personaggi, la generazione procedurale (meglio con l'Instanced Static
+        Mesh).
+  \item Lavoro in coppia: non toccare gli stessi asset (la Game Mode di
+        Francesca), controllare branch, push e \textbf{stash} dimenticati; nei
+        conflitti si sceglie file per file quale versione tenere. I file della
+        mappa ``con i codici strani'' sono gli Actor salvati uno per file (One File
+        Per Actor).
+  \item L'high score: Does Save Game Exist, Branch, Create o Load (con cast),
+        sempre lo stesso slot, e il salvataggio tenuto in una \textbf{variabile
+        del tipo della classe} di salvataggio, impostata su entrambi i rami.
+\end{itemize}
