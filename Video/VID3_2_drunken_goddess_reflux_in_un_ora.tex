@@ -1,0 +1,241 @@
+% =====================================================================
+%  Video consigliati — Lezioni di rafforzo, video 2
+%  "Ho ricreato il combattimento base di Drunken Goddess Reflux in 1h"
+%  Fonte: trascrizione automatica in italiano con fotogrammi. Il docente
+%  ricostruisce in Blueprint, in circa un'ora e con forme primitive, il
+%  ciclo di combattimento del gioco. Errori di trascrizione corretti in
+%  silenzio quando ovvi (nomi delle carte e delle bevande).
+%  Etichette con prefisso "vid3-2:". Nessun pacchetto aggiuntivo.
+% =====================================================================
+
+\chapter[Il combattimento di Drunken Goddess Reflux in un'ora]{Ho ricreato il
+combattimento base di \emph{Drunken Goddess Reflux} in un'ora}
+\label{cap:vid3-2-dgr}
+
+\emph{Drunken Goddess Reflux} è un gioco uscito da poco su Steam, primo nelle tendenze
+quando il video è stato registrato: un gioco ``da bevute'' a turni contro una ragazza
+demone, in cui si sceglie un bicchiere tra quelli sul tavolo e chi supera il proprio
+limite perde, con un mazzo di carte che modifica le regole. Guardando i file
+pacchettizzati il docente nota che è fatto con \textbf{Unreal Engine 5}, a quanto pare
+\textbf{interamente in Blueprint} (GameMode, controller, input: ``tutte le cose che ci
+aspettiamo'') e con asset presi da \textbf{Fab}.
+
+La sfida del video è ricostruirne il \textbf{ciclo di combattimento} (\emph{core
+loop}) in circa un'ora, con cilindri e sfere al posto dei personaggi. Il risultato non
+sarà ``una ricostruzione fedele'' (il gioco vero ha livelli, sblocchi, molte più carte),
+ma mostra quanto si arriva lontano con gli strumenti base. Il docente avverte che
+``passa più tempo a inserire i dati che a fare il codice'': in un gioco così, il
+lavoro vero è il \textbf{design dei dati}.
+
+Il capitolo segue l'ordine della costruzione:
+\begin{enumerate}
+  \item la scena e i dati: strutture, enumerazioni, Data Table
+        (sezione~\ref{vid3-2:sec:dati});
+  \item l'interfaccia della vita e delle bottiglie (sezione~\ref{vid3-2:sec:ui});
+  \item il turno: estrarre le bevande e riempire i bicchieri
+        (sezione~\ref{vid3-2:sec:turno});
+  \item le fasi di gioco e la selezione con il mouse (sezione~\ref{vid3-2:sec:fasi});
+  \item le carte (sezione~\ref{vid3-2:sec:carte});
+  \item che cosa insegna (sezione~\ref{vid3-2:sec:lezione}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{La scena e i dati}
+\label{vid3-2:sec:dati}
+
+\paragraph{La scena.} Giocatore e nemico sono due \textbf{cilindri}; il giocatore ha
+una \textbf{camera} ed è posseduto automaticamente (\emph{Auto Possess Player}). La
+``vita'' qui funziona al contrario: parte da \textbf{0} e sale fino a un massimo di
+\textbf{20}. È in realtà un \textbf{danno accumulato}: chi arriva al massimo ha perso.
+
+\paragraph{Le strutture e le enumerazioni.} Prima di qualsiasi logica il docente
+definisce i dati:
+\begin{itemize}
+  \item una \textbf{enumerazione} delle bevande e una delle carte (i nomi senza spazi
+        né apostrofi, ``sennò danno un sacco di fastidio'');
+  \item una \textbf{struttura} \texttt{DrinkStruct} con il tipo di bevanda, il suo
+        \textbf{valore} (quanto fa salire la barra), un'icona (\texttt{Texture2D}) e
+        l'\textbf{insieme delle carte} che la bevanda può dare;
+  \item una struttura \texttt{CardsStruct} con il tipo di carta, l'icona e le
+        informazioni sul suo effetto.
+\end{itemize}
+
+\paragraph{Le Data Table.} Sulle strutture si costruiscono due \textbf{Data Table},
+una per le bevande e una per le carte, compilate a mano con i valori del gioco:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Bevanda} & \textbf{Valore} \\
+\midrule
+Hellmouth, Lucifabsinthe, Belphemead, Satavodka, & \\
+\quad Mammotreau, Beelzebourbon & 1 \\
+Hellquila & 5 \\
+Hellspirytus & 9 \\
+Water & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le carte usate sono \emph{Check}, \emph{Cool Off}, \emph{Double Fist}, \emph{Bell of
+Confusion}, \emph{Breakthrough}, \emph{Demon's Blessing}, \emph{Doping}: molte bevande
+condividono lo stesso insieme base (\emph{Cool Off}, \emph{Double Fist},
+\emph{Check}), mentre le altre ne danno di specifiche.
+
+\slidefig{img/VID/dgr-data-table}{La Data Table delle bevande: ogni riga è una
+struttura con tipo, valore, icona e insieme di carte.}{Lezione di rafforzo \emph{Ho
+ricreato il combattimento base di Drunken Goddess Reflux in 1h}}{vid3-2:fig:datatable}
+
+Il gioco originale usa dei \textbf{Data Asset} per gli stessi dati; il docente
+preferisce le \textbf{Data Table} perché si compilano come un foglio di calcolo e si
+leggono per nome di riga. Entrambe le strade separano i \textbf{dati} dalla
+\textbf{logica}, come visto nel capitolo sugli array e le timeline
+(capitolo~\ref{gd12:cap:array-timeline}).
+
+% ---------------------------------------------------------------------
+\section{L'interfaccia: vita e bottiglie}
+\label{vid3-2:sec:ui}
+
+\paragraph{Le barre della vita.} Un widget mostra le due barre (giocatore e nemico)
+come \textbf{Progress Bar} con riempimento \emph{Bottom to Top}. La percentuale è una
+divisione tra float (valore attuale diviso massimo) e il testo usa \textbf{Format
+Text} con il modello \texttt{\{current\}/\{max\}}. Per far presto, il docente aggiorna
+tutto sull'\textbf{Event Tick} recuperando gli attori con \textbf{Get Actor Of Class}:
+``è una pessima pratica'', ammette, perché si dovrebbe aggiornare l'interfaccia solo
+quando il valore cambia (con un evento o un binding).
+
+\slidefig{img/VID/dgr-widget-vita}{Il widget della vita: Progress Bar dal basso verso
+l'alto, percentuale come divisione tra float, testo con Format Text.}{Lezione di
+rafforzo \emph{Ho ricreato il combattimento base di Drunken Goddess Reflux in
+1h}}{vid3-2:fig:widget}
+
+Un bug istruttivo: le due barre mostravano lo stesso valore perché entrambe erano
+collegate a \texttt{ProgressBar\_0}. Non avendo \textbf{rinominato i widget}, il
+docente aveva preso due volte lo stesso. Dare nomi chiari agli elementi della UI evita
+errori di questo tipo.
+
+\paragraph{La bottiglia.} Un secondo widget rappresenta una bottiglia: riceve il nome
+della riga, legge i dati con \textbf{Get Data Table Row} e imposta l'immagine con
+\textbf{Set Brush from Texture}.
+
+% ---------------------------------------------------------------------
+\section{Il turno: estrarre le bevande e riempire i bicchieri}
+\label{vid3-2:sec:turno}
+
+\paragraph{Le tre bottiglie.} Un attore \emph{Battle Holder} contiene tre widget di
+bottiglia. Un \textbf{evento personalizzato} \texttt{StartTurn}:
+\begin{enumerate}
+  \item legge tutti i nomi di riga della tabella con \textbf{Get Data Table Row Names}
+        e li salva in \texttt{AllDrinks};
+  \item svuota (\textbf{Clear}) l'array \texttt{SelectedDrinks};
+  \item con un \textbf{For Loop} da 0 a 2 aggiunge un elemento scelto con
+        \textbf{Random Item in Array} (i duplicati sono ammessi);
+  \item aggiorna i tre widget.
+\end{enumerate}
+A metà strada il docente sostituisce l'enumerazione con un \textbf{Name}: il nome di
+riga basta a identificare la bevanda e risparmia conversioni.
+
+\paragraph{L'HUD.} Un widget HUD con un pulsante \emph{Next} viene creato con
+\textbf{Create Widget} e mostrato con \textbf{Add to Viewport}; il controller attiva
+\textbf{Show Mouse Cursor}. Premuto \emph{Next}, il \emph{Battle Holder} viene
+spostato fuori dallo schermo con \textbf{Set Actor Location}: un modo rapido per
+``nascondere'' un attore senza distruggerlo.
+
+\paragraph{Il tavolo e i bicchieri.} Un Blueprint \emph{Table} contiene tre bicchieri
+come \textbf{Child Actor Component}: ogni bicchiere (\emph{Glass}) è una sfera con un
+\textbf{Text Render} che mostra il valore. Quando arrivano le bevande, i bicchieri
+vengono aggiornati con il nome della bevanda e con un \textbf{valore separato}, perché
+le carte possono modificarlo; l'ordine viene mescolato con \textbf{Shuffle}.
+
+% ---------------------------------------------------------------------
+\section{Le fasi di gioco e la selezione con il mouse}
+\label{vid3-2:sec:fasi}
+
+Il flusso del turno è una piccola \textbf{macchina a stati}: un'enumerazione
+\texttt{GamePhase} con i valori \emph{Preparation}, \emph{Cards}, \emph{Selection},
+\emph{OtherSelection}, letta con \textbf{Switch on Enum}. Ogni fase mostra o nasconde
+i propri elementi (\textbf{Set Visibility} su \emph{Collapsed} per i widget).
+
+\paragraph{La selezione.} Nella fase \emph{Selection} il clic del mouse:
+\begin{enumerate}
+  \item converte la posizione del mouse in un punto e una direzione nel mondo con
+        \textbf{Convert Mouse Location to World Space};
+  \item lancia un \textbf{Line Trace By Channel} lungo la direzione (moltiplicata per
+        10\,000);
+  \item fa il \textbf{Cast} dell'attore colpito a \emph{Glass};
+  \item aggiunge il valore del bicchiere alla vita del giocatore e controlla se è
+        maggiore o uguale al massimo: in quel caso un \textbf{Print String} ``You
+        lost'';
+  \item segna il bicchiere come preso (\texttt{HasBeenTaken}) e lo nasconde con
+        \textbf{Set Hidden in Game}.
+\end{enumerate}
+
+\slidefig{img/VID/dgr-trace-selezione}{La selezione del bicchiere: dalla posizione
+del mouse a un Line Trace nel mondo, poi Cast al bicchiere e aggiornamento della
+vita.}{Lezione di rafforzo \emph{Ho ricreato il combattimento base di Drunken Goddess
+Reflux in 1h}}{vid3-2:fig:trace}
+
+\paragraph{Il turno del nemico.} Nella fase \emph{OtherSelection} il nemico sceglie
+\textbf{a caso} tra i bicchieri non ancora presi. Un \textbf{Delay} lascia il tempo di
+vedere la mossa prima di tornare a \emph{Preparation}. Poiché l'acqua ha valore
+negativo, la vita viene limitata a un minimo di 0 con il nodo \textbf{Max}.
+
+% ---------------------------------------------------------------------
+\section{Le carte}
+\label{vid3-2:sec:carte}
+
+Quando il giocatore beve, riceve una \textbf{carta casuale} tra quelle che la bevanda
+può dare: l'insieme (\textbf{Set}) della struttura viene convertito in array con
+\textbf{To Array} e se ne prende un elemento a caso. La carta è un attore con un
+widget, generato davanti alla camera con \textbf{Spawn Actor from Class}; il tipo di
+carta è una variabile con \textbf{Expose on Spawn}, così si imposta già nel nodo di
+spawn. Le carte possedute finiscono nell'array \texttt{PossessedCards}, con qualche
+ritocco a posizione e scala.
+
+Nella fase \emph{Cards} il giocatore può selezionarne una (variabili
+\texttt{IsACardSelected} e \texttt{CardSelected}); la carta usata viene distrutta con
+\textbf{Destroy Actor}. Alcune carte richiedono di scegliere poi un bicchiere: per
+questo la struttura delle carte guadagna un campo \texttt{HasToSelectADrink}. Gli
+effetti implementati:
+\begin{itemize}
+  \item \emph{Check}: rende visibili i numeri sui bicchieri (il Text Render torna
+        visibile);
+  \item \emph{Cool Off}: toglie 8 punti alla barra del giocatore;
+  \item \emph{Demon's Blessing}: triplica il valore del bicchiere scelto.
+\end{itemize}
+
+\slidefig{img/VID/dgr-carte-grafo}{Il grafo delle carte: lo stato della fase, la carta
+selezionata e lo Switch sul tipo di carta per applicarne l'effetto.}{Lezione di
+rafforzo \emph{Ho ricreato il combattimento base di Drunken Goddess Reflux in
+1h}}{vid3-2:fig:carte}
+
+\slidefig{img/VID/dgr-risultato}{Il risultato dopo circa un'ora: tavolo, bicchieri,
+barre della vita e carte in mano, tutto con forme primitive.}{Lezione di rafforzo
+\emph{Ho ricreato il combattimento base di Drunken Goddess Reflux in
+1h}}{vid3-2:fig:risultato}
+
+% ---------------------------------------------------------------------
+\section{Che cosa insegna}
+\label{vid3-2:sec:lezione}
+
+In un'ora, con cilindri e sfere, il ciclo di gioco funziona: si estraggono le
+bevande, si riempiono i bicchieri, si gioca una carta, si sceglie, il nemico risponde,
+la barra sale. Il prototipo ha difetti dichiarati (aggiornamenti su Tick, carte che si
+accumulano sempre più a destra, nessun riposizionamento), ma \textbf{dimostra la
+meccanica}, ed è questo lo scopo di un prototipo. Il docente chiude con un invito:
+``divertitevi''.
+
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+\begin{itemize}
+  \item Un gioco di successo può essere costruito interamente in Blueprint con asset
+        del marketplace; il suo ciclo base si rifà in un'ora.
+  \item Prima i dati: enumerazioni, strutture e Data Table (o Data Asset) separano i
+        contenuti dalla logica. In giochi così, inserire i dati richiede più tempo
+        del codice.
+  \item Una macchina a stati semplice (enumerazione e Switch on Enum) basta a gestire
+        le fasi del turno.
+  \item La selezione con il mouse è sempre la stessa ricetta: Convert Mouse Location to
+        World Space, Line Trace, Cast.
+  \item Expose on Spawn imposta i dati di un attore nel momento in cui viene generato.
+  \item Aggiornare la UI su Tick e non rinominare i widget sono scorciatoie che fanno
+        perdere tempo dopo.
+\end{itemize}

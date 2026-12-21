@@ -1,0 +1,680 @@
+% =====================================================================
+%  Capitolo G — Glossario delle funzioni di Unreal Engine
+%  Tutti i nodi, gli eventi, le classi, le impostazioni e le scorciatoie
+%  di Unreal Engine incontrati nel corso, in ordine alfabetico, con una
+%  descrizione e i capitoli in cui compaiono.
+%  Fonti: le tabelle dei nodi dei capitoli UE2--UE16, i grafi descritti
+%  in GD7, GD11, GD12, GD13, GD16, GD19, GD22, GD23, il documento
+%  "Diventare ninja dei Blueprint" (cartella blueprint_ninja/) e le
+%  lezioni di rafforzo V3.1 e V3.2.
+%  Pacchetti richiesti: longtable e booktabs (nel preambolo).
+%  Capitolo "vivo": per aggiungere un nodo, inserire una riga nella
+%  tabella giusta rispettando l'ordine alfabetico e la colonna "Dove".
+%  Etichette con prefisso "glos:".
+% =====================================================================
+
+\chapter[Glossario delle funzioni di Unreal Engine]{Glossario delle funzioni di Unreal
+Engine: nodi, classi, impostazioni e scorciatoie}
+\label{cap:glossario-unreal}
+
+Questo capitolo raccoglie in un solo posto \textbf{tutte le funzioni di Unreal Engine
+viste nel corso}: i nodi dei Blueprint, i nodi dei materiali, le classi e i componenti,
+le impostazioni dell'editor e le scorciatoie. Non sostituisce le lezioni, dove ogni
+nodo è spiegato nel suo contesto, ma serve da \textbf{indice rapido}: quando in un
+grafo compare un nodo di cui non si ricorda lo scopo, lo si cerca qui, si legge che
+cosa fa e si va al capitolo in cui è stato usato.
+
+\section{Come leggere il glossario}
+\label{glos:sec:lettura}
+
+Le voci sono divise in cinque tabelle, ognuna in \textbf{ordine alfabetico}:
+\begin{enumerate}
+  \item nodi, eventi e funzioni dei Blueprint (tabella~\ref{glos:tab:nodi});
+  \item nodi del Material Editor (tabella~\ref{glos:tab:materiali});
+  \item classi, componenti e asset (tabella~\ref{glos:tab:classi});
+  \item impostazioni e strumenti dell'editor (tabella~\ref{glos:tab:impostazioni});
+  \item scorciatoie da tastiera (tabella~\ref{glos:tab:scorciatoie}).
+\end{enumerate}
+I nomi sono quelli \textbf{inglesi dell'editor}, come compaiono nel menu dei nodi
+(tasto destro nel grafo): è il modo più veloce per ritrovarli. Quando più nodi fanno
+cose simmetriche (Get e Set, Begin ed End Overlap) sono riuniti in una sola voce,
+separati da una barra.
+
+La colonna \textbf{Dove} indica i capitoli in cui la voce compare o viene spiegata
+meglio, con queste sigle:
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.70\textwidth}@{}}
+\toprule
+\textbf{Sigla} & \textbf{Capitolo} \\
+\midrule
+UE1--UE16 & \emph{Fondamenti di Unreal Engine}, capitoli 1.1--1.16: UE1 introduzione;
+UE2 programmare con i Blueprint; UE3 texture, materiali e mesh; UE4 vettori, rotazioni
+e la torretta; UE5 spawn, trace e proiettili; UE6 collisioni, timeline e audio; UE7
+pulsante, ereditarietà ed event dispatcher; UE8 Game Instance, livelli e animazioni;
+UE9 State Machine, Blend Space e Montage; UE10 Lean e Physical Material; UE11 vita,
+danno e stamina; UE12 menu e sistema di interazione; UE13 gym, block out e luci; UE14
+il Landscape; UE15 automaterial, foliage e post process; UE16 post process, packaging,
+spline e decal \\
+GD$n$ & \emph{Game Design}, capitolo $n$: GD7 eventi, nodi e variabili; GD11 blockout,
+coordinate e luci; GD12 array, timeline e il primo platformer; GD13 Git, componenti ed
+ereditarietà; GD16 i salvataggi; GD19 le interfacce; GD22 i materiali; GD23 il
+roguelite top-down \\
+V3.1, V3.2 & \emph{Video consigliati}, lezioni di rafforzo: \emph{Expedition 33} e
+\emph{Drunken Goddess Reflux} \\
+BN & il documento a parte \emph{Diventare ninja dei Blueprint} (cartella
+\texttt{blueprint\_ninja}), che rifà a nodi il platformer del corso \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tre avvertenze valgono per tutte le voci.
+\begin{itemize}
+  \item \textbf{Esecuzione e dati.} I nodi con i pin bianchi a freccia
+        (\emph{exec}) fanno qualcosa, in un ordine; i nodi ``puri'', senza pin di
+        esecuzione (Get, operazioni matematiche, conversioni), calcolano un valore
+        ogni volta che qualcuno lo legge.
+  \item \textbf{Il Target.} Quasi ogni funzione ha un pin Target: l'oggetto su cui
+        agisce. Lasciato vuoto vale \emph{self}; per agire su un altro actor serve
+        la sua \textbf{referenza}, spesso ottenuta con un Cast.
+  \item \textbf{Il Tick.} Le interpolazioni (FInterp To, RInterp To, Lerp con un alfa
+        che cresce) producono un movimento solo se eseguite \textbf{a ogni frame}; il
+        resto, quando possibile, va legato agli eventi e non al Tick.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Nodi, eventi e funzioni dei Blueprint}
+\label{glos:sec:nodi}
+
+\begingroup\small
+\begin{longtable}{@{}p{0.30\textwidth}p{0.52\textwidth}p{0.12\textwidth}@{}}
+\caption{Nodi, eventi e funzioni dei Blueprint}\label{glos:tab:nodi}\\
+\toprule
+\textbf{Nodo o evento} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{(continua dalla pagina precedente)}}\\
+\toprule
+\textbf{Nodo o evento} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize\emph{(continua)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{\large A}}\\*
+\textbf{Acos (Degrees)} & arcocoseno in gradi: dal prodotto scalare di due vettori unitari ricava l'angolo fra loro & {\footnotesize BN} \\
+\textbf{Actor Has Tag} & vero se l'actor porta il tag indicato (Actor, Tags): il modo più semplice per riconoscere ``chi è entrato'' & {\footnotesize UE4, \allowbreak UE6} \\
+\textbf{Add (array)} & aggiunge un elemento in fondo all'array e ne restituisce l'indice & {\footnotesize GD12, \allowbreak UE7} \\
+\textbf{Add Child / Add Child to Vertical Box} & aggiunge da codice un widget dentro un pannello (per esempio un bottone generato in un For Loop) & {\footnotesize GD19} \\
+\textbf{Add Custom Event} & crea un evento personalizzato; dal pin Event di un Bind ne eredita la firma (gli input del dispatcher) & {\footnotesize UE11, \allowbreak GD16} \\
+\textbf{Add Instance} & aggiunge un'istanza (con il suo transform) a un Instanced Static Mesh Component: tante copie, un solo draw call & {\footnotesize BN} \\
+\textbf{Add Local Rotation} & aggiunge una rotazione al componente nel suo spazio locale & {\footnotesize BN} \\
+\textbf{Add Mapping Context} & attiva un Input Mapping Context per il giocatore (dall'Enhanced Input Local Player Subsystem), con una priorità & {\footnotesize UE9, \allowbreak GD23} \\
+\textbf{Add (matematica)} & somma due o più valori (float, interi, vettori); nel materiale si crea con A + clic & {\footnotesize UE3, \allowbreak UE11, \allowbreak GD7} \\
+\textbf{Add Movement Input} & muove il Pawn lungo una direzione (World Direction) con una scala; il Character Movement fa il resto & {\footnotesize UE10} \\
+\textbf{Add Spline Mesh Component} & crea a runtime (o nel Construction Script) un Spline Mesh Component con la sua Static Mesh e il suo Forward Axis & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Add Timeline} & crea una Timeline nell'Event Graph (non esiste nelle funzioni) & {\footnotesize GD12, \allowbreak GD13, \allowbreak UE6} \\
+\textbf{Add to Viewport} & mostra a schermo un widget creato con Create Widget & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{AND Boolean} & vero solo se tutti gli ingressi sono veri & {\footnotesize UE9, \allowbreak UE10, \allowbreak BN} \\
+\textbf{Apply Damage} & infligge un danno a un actor (Damaged Actor, Base Damage, Event Instigator, Damage Causer, Damage Type Class): chi lo riceve lo gestisce in Event AnyDamage & {\footnotesize UE11} \\
+\textbf{Array Element / Array Index} & le uscite del For Each Loop: l'elemento corrente e la sua posizione & {\footnotesize GD12, \allowbreak UE7} \\
+\textbf{Attach Component to Component} & attacca un componente a un altro (per esempio un pezzo di spline al Default Scene Root), con regole di posizione & {\footnotesize UE16} \\
+\textbf{Attach To (editor)} & tasto destro su un actor: lo aggancia a un genitore nel livello, anche con il contagocce & {\footnotesize UE2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large B}}\\*
+\textbf{Bind Event to (dispatcher)} & lega un evento a un Event Dispatcher: l'evento scatterà a ogni Call & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19, \allowbreak BN} \\
+\textbf{Bind Event to Landed} & lega un evento al momento in cui il Character tocca terra (equivale a Event On Landed) & {\footnotesize BN} \\
+\textbf{Blend Material Attributes} & nel materiale: mescola due insiemi di Material Attributes con un alfa & {\footnotesize UE15} \\
+\textbf{Blend Space Player} & nell'AnimGraph: suona un Blend Space leggendo le variabili dei suoi assi & {\footnotesize UE9} \\
+\textbf{Branch} & l'``if'' dei Blueprint: esegue True o False in base a un booleano (scorciatoia B + clic) & {\footnotesize UE2, \allowbreak UE5, \allowbreak GD7} \\
+\textbf{Break Hit Result} & scompone l'Out Hit di un trace o di un hit: Blocking Hit, Location, Impact Point, Normal, Hit Actor, Hit Component, Phys Mat\ldots & {\footnotesize UE6, \allowbreak UE10, \allowbreak UE11, \allowbreak UE12} \\
+\textbf{Break Material Attributes} & nel materiale: separa un filo Material Attributes nei singoli ingressi & {\footnotesize UE15} \\
+\textbf{Break Rotator} & separa un rotator in Roll (X), Pitch (Y), Yaw (Z) & {\footnotesize UE12} \\
+\textbf{Break Vector} & separa un vettore in X, Y, Z (alternativa allo Split Struct Pin) & {\footnotesize BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large C}}\\*
+\textbf{Calculate Direction} & l'angolo da $-180$ a 180 fra la velocità e la rotazione del personaggio: l'asse Direction del Blend Space 2D & {\footnotesize UE9} \\
+\textbf{Call (dispatcher)} & chiama un Event Dispatcher: esegue tutti gli eventi legati, passando i parametri & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19} \\
+\textbf{Call to Parent Function (Parent: BeginPlay)} & in un Blueprint figlio che sovrascrive un evento o una funzione, esegue anche la versione del genitore & {\footnotesize UE7, \allowbreak GD23} \\
+\textbf{Can Enter Transition} & il nodo di risultato di una Transition Rule della State Machine: se vero, si passa allo stato successivo & {\footnotesize UE10} \\
+\textbf{Cast To (classe)} & converte una referenza generica nel tipo specifico per leggerne variabili e funzioni; Cast Failed se l'oggetto non è di quella classe & {\footnotesize UE8, \allowbreak GD7, \allowbreak GD13, \allowbreak GD16, \allowbreak V3.2} \\
+\textbf{Clamp (float)} & limita un valore fra un minimo e un massimo (la vita fra 0 e MaxHealth); esiste anche nel materiale & {\footnotesize UE4, \allowbreak UE11, \allowbreak UE15} \\
+\textbf{Clear and Invalidate Timer by Handle / Clear Timer} & ferma un timer usando il suo Timer Handle & {\footnotesize UE11, \allowbreak BN} \\
+\textbf{Clear (array)} & svuota un array & {\footnotesize V3.2} \\
+\textbf{Collapse to Function} & trasforma i nodi selezionati in una funzione & {\footnotesize GD13} \\
+\textbf{Combine Rotators} & somma due rotazioni in una & {\footnotesize UE4, \allowbreak GD7, \allowbreak GD12} \\
+\textbf{Comment (tasto C)} & un riquadro con titolo attorno ai nodi selezionati, per ordinare il grafo & {\footnotesize UE10} \\
+\textbf{Construction Script} & il grafo che si esegue nell'editor ogni volta che l'actor viene piazzato o modificato (e allo spawn): ideale per generare mesh lungo una spline & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Contains} & vero se l'array (o il Set) contiene l'elemento & {\footnotesize GD12, \allowbreak BN} \\
+\textbf{Convert Mouse Location to World Space} & trasforma la posizione del mouse sullo schermo in un punto (World Location) e una direzione (World Direction) nel mondo, da cui partire con un trace & {\footnotesize GD23, \allowbreak V3.2} \\
+\textbf{Convert to Validated Get} & trasforma un Get in un Get con due uscite di esecuzione, Is Valid e Is Not Valid & {\footnotesize UE8, \allowbreak UE10} \\
+\textbf{Create a Reference to (actor)} & nel Level Blueprint: la referenza a un actor selezionato nel livello & {\footnotesize UE12, \allowbreak GD19} \\
+\textbf{Create AnimMontage} & tasto destro su un'animazione: crea un Animation Montage & {\footnotesize UE12} \\
+\textbf{Create Save Game Object} & crea un oggetto della classe SaveGame indicata, da riempire e poi salvare & {\footnotesize GD16} \\
+\textbf{Create Widget} & crea un'istanza di un Widget Blueprint (Owning Player); poi va mostrata con Add to Viewport & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{Custom Event} & un evento definito da noi, con eventuali input, che parte quando lo si chiama per nome & {\footnotesize UE4, \allowbreak UE7, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large D}}\\*
+\textbf{Decrement Int (\texttt{--})} & toglie 1 a una variabile intera e la salva & {\footnotesize UE8} \\
+\textbf{Delay} & aspetta un tempo prima di proseguire; le chiamate che arrivano mentre conta vengono ignorate & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD7, \allowbreak V3.2} \\
+\textbf{Delta Rotator} & la differenza normalizzata fra due rotazioni (usata per il Lean) & {\footnotesize UE10} \\
+\textbf{Destroy Actor} & distrugge un actor (Target, di default self) & {\footnotesize UE5, \allowbreak UE8, \allowbreak GD7, \allowbreak GD12, \allowbreak V3.2} \\
+\textbf{Disable Input / Enable Input} & toglie e restituisce l'input a un actor (per esempio durante un attacco) & {\footnotesize UE9, \allowbreak UE12, \allowbreak BN} \\
+\textbf{Distance (Vector)} & la distanza fra due punti & {\footnotesize GD12} \\
+\textbf{Divide} & divisione (nel materiale D + clic); per una percentuale va fatta fra float & {\footnotesize UE3, \allowbreak UE11, \allowbreak UE15, \allowbreak V3.2} \\
+\textbf{Do Once} & lascia passare l'esecuzione una sola volta, finché non arriva un Reset & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE12, \allowbreak BN} \\
+\textbf{Does Object Implement Interface} & vero se l'oggetto implementa la Blueprint Interface indicata & {\footnotesize UE12} \\
+\textbf{Does Save Game Exist} & vero se su disco c'è un salvataggio con quello Slot Name & {\footnotesize GD16} \\
+\textbf{Dot Product} & prodotto scalare di due vettori: 1 se paralleli, 0 se perpendicolari, $-1$ se opposti & {\footnotesize BN} \\
+\textbf{Draw Debug Sphere / Draw Debug Type} & disegna a schermo una sfera o un trace per il debug: None, For One Frame, For Duration, Persistent & {\footnotesize UE5, \allowbreak GD23} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large E}}\\*
+\textbf{Equal (==)} & confronta due valori o due referenze; restituisce un booleano & {\footnotesize UE6} \\
+\textbf{Event ActorBeginOverlap / ActorEndOverlap} & inizio e fine di una sovrapposizione che riguarda l'intero actor & {\footnotesize UE6} \\
+\textbf{Event AnyDamage} & riceve il danno di un Apply Damage: Damage, Damage Type, Instigated By, Damage Causer & {\footnotesize UE11, \allowbreak BN} \\
+\textbf{Event BeginPlay} & scatta una volta, quando l'actor entra in gioco & {\footnotesize UE2, \allowbreak GD7} \\
+\textbf{Event Blueprint Initialize Animation} & il ``Begin Play'' dell'Animation Blueprint & {\footnotesize UE8} \\
+\textbf{Event Blueprint Update Animation} & scatta a ogni aggiornamento dell'Animation Blueprint, come un Tick & {\footnotesize UE8} \\
+\textbf{Event Construct / Event Pre Construct} & gli eventi di costruzione di un widget: in gioco; anche nel Designer, prima del gioco & {\footnotesize UE12, \allowbreak GD19} \\
+\textbf{Event Dispatcher} & un evento ``in uscita'' con input, a cui altri Blueprint si legano con Bind e che si lancia con Call & {\footnotesize UE7, \allowbreak UE11, \allowbreak GD19} \\
+\textbf{Event Init (Game Instance)} & scatta all'avvio del gioco nella Game Instance: il posto per caricare il salvataggio & {\footnotesize GD13, \allowbreak GD16} \\
+\textbf{Event Interaction Start / End / Interaction} & l'implementazione, in un oggetto, delle funzioni di una Blueprint Interface & {\footnotesize UE12} \\
+\textbf{Event On Landed} & scatta quando il Character atterra & {\footnotesize BN} \\
+\textbf{Event Tick} & scatta a ogni frame, con i Delta Seconds; da usare con parsimonia & {\footnotesize UE1, \allowbreak UE4, \allowbreak GD7, \allowbreak V3.2} \\
+\textbf{Evento di tasto (Key E)} & un evento legato direttamente a un tasto (Pressed, Released), senza Enhanced Input & {\footnotesize UE8, \allowbreak GD7} \\
+\textbf{Evento Input Action (Triggered, Started, Ongoing, Canceled, Completed)} & le fasi di un'azione dell'Enhanced Input & {\footnotesize UE9, \allowbreak UE11, \allowbreak GD23} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large F}}\\*
+\textbf{Find (array)} & l'indice del primo elemento uguale a quello cercato ($-1$ se manca) & {\footnotesize BN} \\
+\textbf{Find Look at Rotation} & la rotazione per guardare da Start verso Target & {\footnotesize UE4, \allowbreak UE12, \allowbreak GD23} \\
+\textbf{Find Relative Look at Rotation} & come Find Look at Rotation, ma nello spazio di un transform di partenza & {\footnotesize UE5, \allowbreak UE11} \\
+\textbf{FInterp To / FInterp To Constant} & un passo di interpolazione fra due float (proporzionale o a velocità costante); va eseguito a ogni frame & {\footnotesize UE9, \allowbreak UE10, \allowbreak BN} \\
+\textbf{Flip Flop} & alterna fra le uscite A e B a ogni esecuzione & {\footnotesize UE12, \allowbreak GD7} \\
+\textbf{For Each Loop} & esegue il Loop Body per ogni elemento di un array (Array Element, Array Index), poi Completed & {\footnotesize UE7, \allowbreak GD12} \\
+\textbf{For Loop} & ripete il Loop Body da First Index a Last Index (Index è il contatore), poi Completed & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE16, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{Format Text} & compone un testo da un modello con segnaposto fra graffe, per esempio \texttt{\{current\}/\{max\}} & {\footnotesize BN, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large G}}\\*
+\textbf{GET / SET (variabile)} & il GET legge, il SET scrive una variabile; da un'altra classe serve prima la referenza (spesso con un Cast) & {\footnotesize UE2, \allowbreak GD7, \allowbreak GD13} \\
+\textbf{Get a Reference to Self (Self)} & la referenza al Blueprint in cui ci si trova & {\footnotesize UE11} \\
+\textbf{Get Actor Forward / Right / Up Vector} & i vettori di direzione, lunghi 1, dell'actor (o di un componente) & {\footnotesize UE5, \allowbreak UE10, \allowbreak UE12} \\
+\textbf{Get Actor Location / Set Actor Location} & legge e scrive la posizione dell'actor nel mondo & {\footnotesize UE4, \allowbreak GD7, \allowbreak GD12, \allowbreak V3.2} \\
+\textbf{Get Actor Of Class} & restituisce il primo actor di una classe presente nel livello (comodo ma costoso: non va chiamato su Tick) & {\footnotesize UE7, \allowbreak V3.2} \\
+\textbf{Get Actor Rotation / Set Actor Rotation} & legge e scrive la rotazione dell'actor & {\footnotesize UE9, \allowbreak UE10, \allowbreak UE12} \\
+\textbf{Get Actor Transform / Get World Transform} & il transform (posizione, rotazione, scala) dell'actor o di un componente & {\footnotesize UE5} \\
+\textbf{Get All Actors Of Class} & un array con tutti gli actor di una classe nel livello & {\footnotesize GD12} \\
+\textbf{Get (array, a copy)} & legge l'elemento a un indice & {\footnotesize GD12} \\
+\textbf{Get Child Actor} & la referenza all'actor dentro un Child Actor Component & {\footnotesize V3.2} \\
+\textbf{Get Component by Class} & il primo componente di una classe posseduto dall'actor & {\footnotesize UE12} \\
+\textbf{Get Controller / Get Player Controller} & il controller di un Pawn; il Player Controller del giocatore & {\footnotesize GD19, \allowbreak GD23, \allowbreak BN} \\
+\textbf{Get Current Level Name} & il nome del livello corrente (per ricaricarlo con Open Level) & {\footnotesize UE11, \allowbreak GD12, \allowbreak GD13, \allowbreak BN} \\
+\textbf{Get Data Table Row} & legge una riga di una Data Table dal suo nome: Row Found, Row Not Found e la struttura & {\footnotesize V3.2} \\
+\textbf{Get Data Table Row Names} & l'array dei nomi di tutte le righe di una Data Table & {\footnotesize V3.2} \\
+\textbf{Get Game Instance} & la Game Instance del gioco, da convertire con un Cast alla propria classe & {\footnotesize UE8, \allowbreak GD13, \allowbreak GD16, \allowbreak BN} \\
+\textbf{Get Intensity / Set Intensity} & legge e imposta l'intensità di una luce & {\footnotesize UE7, \allowbreak BN} \\
+\textbf{Get Last Input Vector / Get Last Movement Input Vector} & l'ultimo input di movimento del Pawn & {\footnotesize UE10, \allowbreak BN} \\
+\textbf{Get Location / Tangent at Distance Along Spline} & posizione e tangente a una certa distanza lungo la spline & {\footnotesize UE16} \\
+\textbf{Get Location and Tangent at Spline Point} & posizione e tangente di un punto della spline & {\footnotesize UE16} \\
+\textbf{Get Number of Spline Points} & quanti punti ha la spline & {\footnotesize UE16} \\
+\textbf{Get Overlapping Actors} & gli actor che in questo momento si sovrappongono a un componente & {\footnotesize BN} \\
+\textbf{Get Owner} & l'actor che possiede il componente (o l'owner di un actor) & {\footnotesize UE10, \allowbreak UE12, \allowbreak GD13, \allowbreak BN} \\
+\textbf{Get Owning Actor} & nell'Animation Blueprint, l'actor che usa l'animazione & {\footnotesize UE10} \\
+\textbf{Get Player Character} & la referenza al Character del giocatore & {\footnotesize UE4, \allowbreak GD23} \\
+\textbf{Get Player Pawn} & la referenza al Pawn controllato dal giocatore & {\footnotesize UE6, \allowbreak UE11, \allowbreak GD16, \allowbreak GD19} \\
+\textbf{Get Relative Location / Set Relative Location} & posizione di un componente rispetto al genitore & {\footnotesize UE6, \allowbreak UE7, \allowbreak GD12, \allowbreak BN} \\
+\textbf{Get Relative Rotation / Set Relative Rotation} & rotazione di un componente rispetto al genitore & {\footnotesize UE4, \allowbreak GD12, \allowbreak BN} \\
+\textbf{Get Spline Length} & la lunghezza totale della spline & {\footnotesize UE16} \\
+\textbf{Get Surface Type} & il tipo di superficie colpita, letto dal Physical Material & {\footnotesize UE10} \\
+\textbf{Get Timeline Length / Set Play Rate} & la durata di una timeline; la sua velocità di riproduzione & {\footnotesize UE6} \\
+\textbf{Get Timer Remaining Time by Function Name} & quanto manca allo scadere di un timer & {\footnotesize BN} \\
+\textbf{Get Velocity} & il vettore velocità dell'actor & {\footnotesize UE8, \allowbreak UE9} \\
+\textbf{Get Widget} & la referenza al widget dentro un Widget Component & {\footnotesize GD23} \\
+\textbf{Get World Delta Seconds} & il tempo dell'ultimo frame, utilizzabile ovunque nel grafo & {\footnotesize UE1, \allowbreak UE4, \allowbreak UE9, \allowbreak UE10} \\
+\textbf{Get World Location / Get World Rotation} & posizione e rotazione di un componente nel mondo & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD23} \\
+\textbf{Greater / Less / Greater Equal / Less Equal} & confronti fra numeri ($>$, $<$, $\ge$, $\le$) & {\footnotesize UE11, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large I}}\\*
+\textbf{Increment Int (++)} & aggiunge 1 a una variabile intera e la salva & {\footnotesize UE8} \\
+\textbf{Insert (array)} & inserisce un elemento a un indice, spostando gli altri & {\footnotesize GD12} \\
+\textbf{Interaction Start / End / Interaction (Message)} & la chiamata di una funzione di Blueprint Interface su un oggetto: se non la implementa, non succede nulla & {\footnotesize UE12} \\
+\textbf{Is Empty / Is Not Empty} & vero se l'array è vuoto (o no) & {\footnotesize GD12} \\
+\textbf{Is Falling} & vero se il personaggio è in aria (Character Movement) & {\footnotesize UE8, \allowbreak UE11} \\
+\textbf{Is Valid} & controlla che una referenza punti a un oggetto esistente (macro con uscite, o versione pura) & {\footnotesize UE4, \allowbreak UE12, \allowbreak GD16, \allowbreak BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large J}}\\*
+\textbf{Jump / Launch Character} & fa saltare il Character; lo lancia con una velocità (XY e Z Override) & {\footnotesize GD7, \allowbreak GD12, \allowbreak BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large L}}\\*
+\textbf{Last Index / Length} & l'ultimo indice valido dell'array; il numero di elementi & {\footnotesize GD12} \\
+\textbf{Lerp} & interpolazione lineare fra A e B con un alfa da 0 a 1 (nel materiale L + clic) & {\footnotesize UE3, \allowbreak UE6, \allowbreak UE15, \allowbreak GD13, \allowbreak BN} \\
+\textbf{Line Trace By Channel} & lancia un raggio fra Start ed End su un canale; Return Value vero se colpisce, Out Hit con i dettagli & {\footnotesize UE5, \allowbreak UE10, \allowbreak GD7, \allowbreak GD23, \allowbreak V3.2} \\
+\textbf{Load Game from Slot} & carica da disco il salvataggio con quello Slot Name & {\footnotesize GD16} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large M}}\\*
+\textbf{Make Rotator / Make Vector} & costruiscono un rotator o un vettore da tre float & {\footnotesize UE4, \allowbreak UE5, \allowbreak UE6, \allowbreak GD7} \\
+\textbf{Map Range Clamped} & rimappa un valore da un intervallo a un altro, limitandolo agli estremi & {\footnotesize BN} \\
+\textbf{Math Expression} & un nodo che calcola un'espressione scritta come testo & {\footnotesize BN} \\
+\textbf{Max / Min} & il maggiore (o il minore) fra due valori: Max con 0 impedisce di andare sotto zero & {\footnotesize BN, \allowbreak V3.2} \\
+\textbf{Multi Sphere Trace By Channel} & come lo Sphere Trace, ma restituisce tutti i colpi in un array & {\footnotesize UE5, \allowbreak UE11} \\
+\textbf{Multiply} & moltiplicazione (nel materiale M + clic) & {\footnotesize UE3, \allowbreak GD22, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large N}}\\*
+\textbf{NOT Boolean} & inverte un booleano & {\footnotesize UE9, \allowbreak UE10} \\
+\textbf{Not Equal (!=)} & vero se due valori sono diversi & {\footnotesize UE12, \allowbreak BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large O}}\\*
+\textbf{On Clicked / Pressed / Released / Hovered / Unhovered} & gli eventi di un Button nel Widget Blueprint & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19} \\
+\textbf{On Component Begin Overlap / End Overlap} & inizio e fine della sovrapposizione con un componente (Other Actor, Other Comp) & {\footnotesize UE4, \allowbreak UE5, \allowbreak UE6, \allowbreak GD7} \\
+\textbf{On Component Hit} & scatta quando il componente urta qualcosa con collisione Block & {\footnotesize GD23} \\
+\textbf{On Value Changed / On Mouse Capture Begin / End} & gli eventi di uno Slider nel Widget Blueprint & {\footnotesize GD19} \\
+\textbf{Open Level (by Name)} & carica un livello dal nome (attenzione alle maiuscole) & {\footnotesize UE8, \allowbreak UE11, \allowbreak UE12, \allowbreak GD7, \allowbreak GD13} \\
+\textbf{OR Boolean} & vero se almeno un ingresso è vero & {\footnotesize UE11} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large P}}\\*
+\textbf{Play / Play from Start / Reverse / Reverse from End / Stop} & i pin d'ingresso di una Timeline & {\footnotesize UE6, \allowbreak UE7, \allowbreak GD12} \\
+\textbf{Play Montage} & suona un Animation Montage: On Completed, On Blend Out, On Interrupted, Notify Begin/End & {\footnotesize UE9, \allowbreak UE12} \\
+\textbf{Play Sound 2D / Play Sound at Location} & suona un suono (ovunque o in un punto), senza restituire referenze & {\footnotesize UE6, \allowbreak UE10, \allowbreak GD13} \\
+\textbf{Print String} & scrive un testo a schermo e nel log: lo strumento base del debug (Text Color, Duration) & {\footnotesize UE4, \allowbreak UE10, \allowbreak UE11, \allowbreak GD7} \\
+\textbf{Promote to Variable} & crea una variabile del tipo di un pin e la imposta & {\footnotesize UE4, \allowbreak UE6, \allowbreak UE10} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large Q}}\\*
+\textbf{Quit Game} & chiude il gioco (in editor, ferma il Play) & {\footnotesize UE12, \allowbreak GD19} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large R}}\\*
+\textbf{Random Bool / Random Bool with Weight} & un booleano casuale (con una probabilità) & {\footnotesize UE5, \allowbreak BN} \\
+\textbf{Random Float / Random Unit Vector / Random Point in Bounding Box} & valori casuali: un float, una direzione, un punto in un box (anche da Random Stream) & {\footnotesize BN} \\
+\textbf{Random Item in Array (Random Array Item)} & un elemento a caso di un array, con il suo indice & {\footnotesize GD12, \allowbreak V3.2} \\
+\textbf{Received\_Notify} & la funzione di una classe Anim Notify che scatta quando l'animazione raggiunge il Notify & {\footnotesize UE10} \\
+\textbf{Remove / Remove Index (array)} & toglie un elemento per valore o per indice & {\footnotesize GD12, \allowbreak BN} \\
+\textbf{Remove from Parent} & toglie un widget dallo schermo & {\footnotesize GD19} \\
+\textbf{Remove Mapping Context} & disattiva un Input Mapping Context & {\footnotesize BN} \\
+\textbf{Reroute Node} & un punto di piegatura su un filo (doppio clic sul filo), per ordinare il grafo & {\footnotesize UE10, \allowbreak UE15} \\
+\textbf{Retriggerable Delay} & come Delay, ma ogni nuova chiamata fa ripartire il conto & {\footnotesize BN} \\
+\textbf{Return Node} & l'uscita di una funzione, con i suoi valori di ritorno & {\footnotesize GD13} \\
+\textbf{RInterp To} & avvicina gradualmente un rotator a un altro; va eseguito a ogni frame & {\footnotesize UE4, \allowbreak UE10, \allowbreak BN} \\
+\textbf{Rotate Vector} & ruota un vettore secondo un rotator & {\footnotesize BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large S}}\\*
+\textbf{Save Game to Slot} & scrive su disco un oggetto SaveGame con uno Slot Name & {\footnotesize GD16} \\
+\textbf{Select} & restituisce uno fra più valori in base a un indice (booleano, intero, enumerazione); il tipo è quello del primo collegato & {\footnotesize UE5, \allowbreak UE12, \allowbreak BN} \\
+\textbf{Sequence} & esegue in ordine le uscite Then 0, Then 1\ldots & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE8, \allowbreak GD7} \\
+\textbf{Set Actor Scale 3D} & cambia la scala dell'actor & {\footnotesize GD7} \\
+\textbf{Set Actor Tick Enabled} & accende o spegne l'Event Tick di un actor & {\footnotesize UE6} \\
+\textbf{Set Air Control / Set Gravity Scale / Set Velocity} & parametri del Character Movement impostati da codice (controllo in aria, gravità, velocità) & {\footnotesize BN} \\
+\textbf{Set Brush from Texture} & cambia l'immagine di un widget Image con una texture & {\footnotesize V3.2} \\
+\textbf{Set Game Paused} & mette in pausa (o riprende) il gioco & {\footnotesize GD19} \\
+\textbf{Set Hidden in Game} & nasconde o mostra un componente in gioco & {\footnotesize UE12, \allowbreak V3.2} \\
+\textbf{Set Input Mode UI Only / Game Only / Game and UI} & a chi va l'input: solo all'interfaccia, solo al gioco, a entrambi & {\footnotesize UE12, \allowbreak GD19, \allowbreak GD23} \\
+\textbf{Set Max Walk Speed} & la velocità massima a piedi del Character Movement (camminata e corsa) & {\footnotesize UE9, \allowbreak UE11, \allowbreak GD7} \\
+\textbf{Set Orient Rotation to Movement / Set Use Controller Rotation Yaw} & cambia da codice come si gira il personaggio (verso il movimento o verso la camera) & {\footnotesize UE9} \\
+\textbf{Set Owner No See} & nasconde un componente al solo proprietario (per esempio il corpo in prima persona) & {\footnotesize BN} \\
+\textbf{Set Percent} & il riempimento di una Progress Bar, da 0 a 1 & {\footnotesize UE11, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{Set Pitch Multiplier / Stop (Audio)} & cambia il pitch di un Audio Component; lo ferma & {\footnotesize UE6, \allowbreak UE7} \\
+\textbf{Set Start and End} & deforma uno Spline Mesh Component fra due posizioni e tangenti & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Set Static Mesh} & cambia la mesh di uno Static Mesh Component & {\footnotesize BN} \\
+\textbf{Set Text} & cambia il testo di un Text Render o di un Text Block & {\footnotesize GD13, \allowbreak GD19} \\
+\textbf{Set Timer by Event / Set Timer by Function Name} & chiama un evento dopo un tempo, una volta o in loop; restituisce un Timer Handle & {\footnotesize UE4, \allowbreak UE11, \allowbreak GD12, \allowbreak BN} \\
+\textbf{Set View Target with Blend} & cambia la camera da cui guarda il Player Controller, con una transizione & {\footnotesize UE12} \\
+\textbf{Set Visibility} & mostra o nasconde un widget (Visible, Hidden, Collapsed, Not Hit-Testable) o un componente & {\footnotesize GD19, \allowbreak BN, \allowbreak V3.2} \\
+\textbf{Set World Location / Set World Rotation} & posizione e rotazione di un componente nel mondo & {\footnotesize GD12, \allowbreak GD23} \\
+\textbf{Show Mouse Cursor (Set Show Mouse Cursor)} & mostra o nasconde il cursore (proprietà del Player Controller) & {\footnotesize UE12, \allowbreak GD19, \allowbreak GD23, \allowbreak V3.2} \\
+\textbf{Shuffle} & mescola a caso gli elementi di un array & {\footnotesize V3.2} \\
+\textbf{Simple Move to Actor / Simple Move to Location} & muove un Pawn con l'IA verso un actor o un punto, sulla Nav Mesh & {\footnotesize GD23} \\
+\textbf{Sin} & seno di un angolo, per oscillazioni regolari & {\footnotesize BN} \\
+\textbf{Spawn Actor from Class} & fa nascere un actor di una classe con uno Spawn Transform; le variabili Expose on Spawn compaiono come pin & {\footnotesize UE5, \allowbreak UE11, \allowbreak GD7, \allowbreak V3.2} \\
+\textbf{Spawn Sound 2D / Spawn Sound at Location} & suona un suono e restituisce l'Audio Component, per fermarlo o modificarlo & {\footnotesize UE6, \allowbreak UE7} \\
+\textbf{Sphere Trace By Channel} & un trace con lo spessore di una sfera (Radius) & {\footnotesize UE5, \allowbreak UE11, \allowbreak UE12} \\
+\textbf{Split Struct Pin / Recombine Struct Pin} & divide un pin struttura (vettore, rotator, transform) nei suoi campi e viceversa & {\footnotesize UE2, \allowbreak UE4, \allowbreak UE6, \allowbreak GD12} \\
+\textbf{Stop Movement Immediately} & azzera il movimento del personaggio & {\footnotesize UE12} \\
+\textbf{Subtract} & sottrazione (nel materiale non ha scorciatoia: S è Scalar Parameter) & {\footnotesize UE3, \allowbreak UE11, \allowbreak UE15} \\
+\textbf{Switch on Enum / Switch on EPhysicalSurface / Switch on ETimelineDirection} & un'uscita di esecuzione per ogni valore di un'enumerazione & {\footnotesize UE6, \allowbreak UE7, \allowbreak UE10, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large T}}\\*
+\textbf{Teleport} & sposta un actor in un punto controllando che ci stia & {\footnotesize BN} \\
+\textbf{To Array (Set)} & converte un Set in array, per leggerne gli elementi per indice & {\footnotesize V3.2} \\
+\textbf{To Float / To Text (Float)} & conversioni di tipo (per esempio un numero in testo, con Minimum e Maximum Fractional Digits) & {\footnotesize GD19, \allowbreak GD23, \allowbreak BN} \\
+\textbf{Transform Location} & porta un punto dallo spazio locale di un transform a quello del mondo & {\footnotesize BN} \\
+\textbf{Truncate} & tronca un float all'intero & {\footnotesize UE16} \\
+\textbf{Try Get Pawn Owner} & nell'Animation Blueprint, il Pawn che lo usa & {\footnotesize UE8, \allowbreak UE10} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large U}}\\*
+\textbf{Unbind Event / Unbind All} & slega uno o tutti gli eventi da un dispatcher & {\footnotesize UE7} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large V}}\\*
+\textbf{Vector Length / Vector Length XY} & la lunghezza di un vettore (sul piano XY: la velocità a terra, GroundSpeed) & {\footnotesize UE8, \allowbreak UE10} \\
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\section{Nodi del Material Editor}
+\label{glos:sec:materiali}
+
+Il Material Editor ha un grafo suo, senza esecuzione: i fili portano valori (numeri,
+colori, UV) fino agli ingressi del nodo del materiale (Base Color, Metallic, Roughness,
+Normal, Emissive, Opacity). Molti nodi matematici hanno lo stesso nome di quelli dei
+Blueprint ma lavorano \textbf{per pixel}.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.30\textwidth}p{0.52\textwidth}p{0.12\textwidth}@{}}
+\caption{Nodi del Material Editor}\label{glos:tab:materiali}\\
+\toprule
+\textbf{Nodo} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{(continua dalla pagina precedente)}}\\
+\toprule
+\textbf{Nodo} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize\emph{(continua)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{\large 0--9}}\\*
+\textbf{1-x (OneMinus)} & inverte un valore fra 0 e 1 & {\footnotesize UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large A}}\\*
+\textbf{Absolute World Position} & la posizione del pixel nel mondo: base per le texture \emph{world aligned} e per la fusione per altezza (Z) & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Add / Subtract / Multiply / Divide} & le quattro operazioni (scorciatoie A, M, D + clic; Subtract non ne ha) & {\footnotesize UE3, \allowbreak GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large B}}\\*
+\textbf{Blend Material Attributes} & mescola due insiemi di attributi del materiale con un alfa & {\footnotesize UE15} \\
+\textbf{Break / Set Material Attributes} & separa o raccoglie gli attributi (Base Color, Roughness, Normal\ldots) in un unico filo; richiede Use Material Attributes & {\footnotesize UE14, \allowbreak UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large C}}\\*
+\textbf{Clamp} & limita un valore fra minimo e massimo & {\footnotesize UE15} \\
+\textbf{Constant / Constant2Vector / Constant3Vector} & un numero; due numeri; un colore RGB (scorciatoie 1, 2, 3 + clic) & {\footnotesize UE3, \allowbreak GD22} \\
+\textbf{Convert to Parameter} & trasforma una costante in un parametro & {\footnotesize UE3, \allowbreak UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large D}}\\*
+\textbf{Decal Color / Decal Lifetime Opacity} & nei materiali da decal: il colore impostato sull'actor; l'opacità che cala durante il fade & {\footnotesize UE16} \\
+\textbf{Desaturation} & toglie saturazione a un colore & {\footnotesize GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large L}}\\*
+\textbf{Landscape Grass Output} & fa spawnare un Landscape Grass Type dove il suo ingresso è positivo & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Landscape Layer Blend} & mescola i layer dipinti sul landscape (un elemento per layer, con il nome esatto) & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Landscape Layer Sample} & il peso di un layer in ogni punto: dove è stato dipinto & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Landscape Visibility Mask} & collegato all'Opacity Mask (Blend Mode Masked), abilita i buchi nel landscape & {\footnotesize UE14} \\
+\textbf{Lerp (Linear Interpolate)} & interpola fra A e B secondo un alfa (L + clic) & {\footnotesize UE3, \allowbreak UE15, \allowbreak GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large M}}\\*
+\textbf{Material Function} & un sotto-grafo riutilizzabile (MF\_) & {\footnotesize UE3, \allowbreak UE14} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large N}}\\*
+\textbf{Noise} & un rumore procedurale per variare colori e maschere & {\footnotesize UE3} \\
+\textbf{Normalize} & porta un vettore a lunghezza 1 & {\footnotesize GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large P}}\\*
+\textbf{Panner} & fa scorrere le UV nel tempo (Speed X, Speed Y): acqua, nastri, lava (P + clic) & {\footnotesize UE3} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large R}}\\*
+\textbf{Runtime Virtual Texture Output} & scrive nella virtual texture (richiede Enable Virtual Texture Support) & {\footnotesize UE14} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large S}}\\*
+\textbf{Scalar Parameter / Vector Parameter} & un numero o un colore regolabile dalle Material Instance (S + clic, V + clic) & {\footnotesize UE3, \allowbreak UE15, \allowbreak GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large T}}\\*
+\textbf{Texture Coordinate (TexCoord)} & le UV, con UTiling e VTiling per ripetere la texture (U + clic) & {\footnotesize UE3, \allowbreak UE14, \allowbreak GD22} \\
+\textbf{Texture Object / Texture Sample} & la texture come oggetto (per i nodi World Aligned); la texture campionata, con le uscite RGB e A (T + clic) & {\footnotesize UE3, \allowbreak GD22} \\
+\textbf{Texture Sample Parameter 2D (Texture Parameter)} & una texture sostituibile dalle Material Instance & {\footnotesize GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large W}}\\*
+\textbf{World Aligned Blend} & un alfa che dipende dall'inclinazione della superficie: roccia sui pendii (Blend Sharpness, Blend Bias) & {\footnotesize UE15} \\
+\textbf{World Aligned Texture / World Aligned Normal} & proiettano una texture (o una normal map) secondo le coordinate del mondo, senza UV & {\footnotesize UE3} \\
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\section{Classi, componenti e asset}
+\label{glos:sec:classi}
+
+Le classi da cui si crea un Blueprint, i componenti che si aggiungono a un actor e gli
+asset che contengono dati, animazioni, suoni o interfacce.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.30\textwidth}p{0.52\textwidth}p{0.12\textwidth}@{}}
+\caption{Classi, componenti e asset}\label{glos:tab:classi}\\
+\toprule
+\textbf{Classe, componente o asset} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{(continua dalla pagina precedente)}}\\
+\toprule
+\textbf{Classe, componente o asset} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize\emph{(continua)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{\large A}}\\*
+\textbf{Actor} & la classe base di tutto ciò che si piazza nel livello & {\footnotesize UE1, \allowbreak UE2, \allowbreak GD7} \\
+\textbf{Actor Component / Scene Component} & componente di sola logica (senza transform) / con un transform nella gerarchia: la vita, l'interazione, la bocca del cannone & {\footnotesize UE5, \allowbreak UE12, \allowbreak GD13} \\
+\textbf{Anim Notify (classe)} & un evento in un istante dell'animazione (passi, suoni), ricevuto da Received\_Notify & {\footnotesize UE9, \allowbreak UE10, \allowbreak V3.1} \\
+\textbf{Animation Blueprint (ABP)} & la logica delle animazioni di uno scheletro: Event Graph e AnimGraph & {\footnotesize UE8, \allowbreak UE9} \\
+\textbf{Animation Montage} & un'animazione ``una tantum'' con sezioni e slot, suonata con Play Montage & {\footnotesize UE9, \allowbreak UE12} \\
+\textbf{Animation Sequence} & una singola animazione (Loop, Rate Scale, Enable Root Motion) & {\footnotesize UE8} \\
+\textbf{Audio Component} & il componente che suona un suono e si può fermare o modificare & {\footnotesize UE6} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large B}}\\*
+\textbf{Billboard} & un'icona visibile solo nell'editor, per segnare un punto & {\footnotesize UE6} \\
+\textbf{Blend Space 1D / Blend Space (2D)} & mescola animazioni lungo uno o due assi (GroundSpeed, Direction, Lean) & {\footnotesize UE8, \allowbreak UE9, \allowbreak UE10} \\
+\textbf{Blueprint Class} & il Blueprint di una classe (Actor, Pawn, Character, Game Mode, Actor Component\ldots) & {\footnotesize UE1, \allowbreak UE2, \allowbreak GD7} \\
+\textbf{Blueprint Interface} & solo dichiarazioni di funzioni: classi diverse le implementano a modo loro & {\footnotesize UE12, \allowbreak GD19, \allowbreak V3.1} \\
+\textbf{Box / Sphere / Capsule Collision} & volumi invisibili per overlap e collisioni & {\footnotesize UE4, \allowbreak UE6, \allowbreak GD7} \\
+\textbf{Button / Text Block / Image / Border} & elementi di base di un Widget Blueprint & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large C}}\\*
+\textbf{Camera / Camera Actor} & la camera di un Pawn; una camera piazzata nel livello & {\footnotesize UE9, \allowbreak UE12, \allowbreak UE15} \\
+\textbf{Canvas Panel / Vertical Box / Horizontal Box / Scroll Box / Spacer} & i contenitori che dispongono i widget & {\footnotesize UE11, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{Character} & il Pawn che cammina, salta, nuota e vola: Capsule, Arrow, Mesh, Character Movement & {\footnotesize UE8, \allowbreak GD7} \\
+\textbf{Character Movement Component} & il movimento del Character: Max Walk Speed, Jump Z Velocity, Air Control, Max Step Height, Walkable Floor Angle, Orient Rotation to Movement & {\footnotesize UE9, \allowbreak UE13} \\
+\textbf{Child Actor Component} & un actor intero dentro un altro (i bicchieri sul tavolo) & {\footnotesize V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large D}}\\*
+\textbf{Data Asset} & un asset che contiene solo dati, istanza di una classe di dati & {\footnotesize V3.1, \allowbreak V3.2} \\
+\textbf{Data Table} & una tabella di righe con la stessa struttura, compilata come un foglio di calcolo e letta per nome & {\footnotesize V3.2} \\
+\textbf{Decal Actor} & proietta un materiale sulle superfici dentro il suo box & {\footnotesize UE15, \allowbreak UE16} \\
+\textbf{Directional / Point / Spot / Rect / Sky Light} & le luci: il sole; una lampadina; un faro a cono; un pannello; la luce del cielo & {\footnotesize UE7, \allowbreak UE13, \allowbreak GD11} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large E}}\\*
+\textbf{Enumeration} & un tipo con un elenco chiuso di valori con nome (le fasi del turno, le abilità) & {\footnotesize BN, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large G}}\\*
+\textbf{Game Instance} & l'oggetto che vive per tutta la partita e sopravvive ai cambi di livello & {\footnotesize UE8, \allowbreak GD13, \allowbreak GD16, \allowbreak BN} \\
+\textbf{Game Mode} & le regole del livello: Default Pawn Class, HUD, Player Controller & {\footnotesize UE12, \allowbreak GD23} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large I}}\\*
+\textbf{Input Action / Input Mapping Context} & l'azione (con Value Type e Triggers) e la tabella che la lega ai tasti (Enhanced Input) & {\footnotesize UE9, \allowbreak UE10, \allowbreak GD23} \\
+\textbf{Instanced Static Mesh} & tante copie della stessa mesh in un solo componente & {\footnotesize BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large L}}\\*
+\textbf{Landscape / Landscape Grass Type / Landscape Layer Info} & il terreno modellabile; l'erba procedurale; l'asset di ogni layer dipinto & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Level Blueprint} & il Blueprint del livello corrente & {\footnotesize UE1, \allowbreak UE12, \allowbreak GD19} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large M}}\\*
+\textbf{Material / Material Instance} & lo shader; la sua istanza con parametri modificabili senza ricompilare & {\footnotesize UE3, \allowbreak GD22} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large N}}\\*
+\textbf{Niagara System} & un sistema di effetti particellari & {\footnotesize UE1, \allowbreak UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large P}}\\*
+\textbf{Pawn} & un actor che può essere posseduto da un controller & {\footnotesize UE1, \allowbreak GD7} \\
+\textbf{Physical Material} & attributi fisici e tipo di superficie (Surface Type) di un materiale & {\footnotesize UE10, \allowbreak UE14} \\
+\textbf{Physics Asset / Skeleton / Skeletal Mesh} & i corpi fisici delle ossa; la gerarchia delle ossa; la mesh con le ossa & {\footnotesize UE8} \\
+\textbf{Player Controller} & il ``cervello'' del giocatore: input, cursore, camera & {\footnotesize GD19, \allowbreak GD23} \\
+\textbf{Post Process Volume} & le lenti della camera dentro un volume, o ovunque con Infinite Extent (Unbound) & {\footnotesize GD11, \allowbreak UE15, \allowbreak UE16} \\
+\textbf{Progress Bar} & una barra con Percent da 0 a 1 (Fill Color, Bar Fill Type) & {\footnotesize UE11, \allowbreak GD19, \allowbreak V3.2} \\
+\textbf{Projectile Movement Component} & muove un actor come un proiettile (Initial e Max Speed, Gravity Scale) & {\footnotesize UE5, \allowbreak UE11} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large R}}\\*
+\textbf{Random Stream} & un generatore casuale con un seme: stessi numeri a ogni partita & {\footnotesize BN} \\
+\textbf{Rotating Movement Component} & fa ruotare l'actor a velocità costante (Rotation Rate) & {\footnotesize UE4, \allowbreak BN} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large S}}\\*
+\textbf{Save Game} & la classe dei dati da salvare su disco & {\footnotesize GD16, \allowbreak BN} \\
+\textbf{Sound Wave / Sound Cue} & il file audio; il grafo che lo combina (Random, Modulator, Looping) & {\footnotesize UE6, \allowbreak UE10} \\
+\textbf{Spline Component / Spline Mesh Component} & una linea con punti e tangenti; una mesh deformata fra due estremi & {\footnotesize UE16, \allowbreak BN} \\
+\textbf{Spring Arm (Camera Boom)} & il braccio della camera: Target Arm Length, Socket Offset, Use Pawn Control Rotation & {\footnotesize UE9, \allowbreak GD23} \\
+\textbf{State Machine} & nell'AnimGraph, stati (Entry, State, Conduit, Alias) e transizioni & {\footnotesize UE9, \allowbreak UE10} \\
+\textbf{Structure} & un tipo composto da più campi (nome, valore, icona\ldots), base delle Data Table & {\footnotesize V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large T}}\\*
+\textbf{Text Render} & un testo nel mondo 3D & {\footnotesize UE8, \allowbreak BN, \allowbreak V3.2} \\
+\textbf{Timeline} & una linea del tempo con tracce Float, Vector, Event, Color (Play, Reverse, Update, Finished, Direction) & {\footnotesize UE6, \allowbreak UE7, \allowbreak GD12} \\
+\textbf{Trigger Box} & un actor volume per gli eventi del Level Blueprint & {\footnotesize GD7} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large W}}\\*
+\textbf{Widget Blueprint (User Widget)} & l'asset dell'interfaccia: Designer (Palette, Hierarchy) e Graph & {\footnotesize UE11, \allowbreak UE12, \allowbreak GD19} \\
+\textbf{Widget Component} & un widget attaccato a un actor (Space World o Screen, Draw Size) & {\footnotesize UE12, \allowbreak GD19, \allowbreak GD23} \\
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\section{Impostazioni e strumenti dell'editor}
+\label{glos:sec:impostazioni}
+
+Caselle dei Details, voci dei Project Settings e strumenti che cambiano il comportamento
+di un Blueprint senza aggiungere nodi.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.30\textwidth}p{0.52\textwidth}p{0.12\textwidth}@{}}
+\caption{Impostazioni e strumenti dell'editor}\label{glos:tab:impostazioni}\\
+\toprule
+\textbf{Impostazione o strumento} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{(continua dalla pagina precedente)}}\\
+\toprule
+\textbf{Impostazione o strumento} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize\emph{(continua)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{\large A}}\\*
+\textbf{Auto Possess Player / Auto Possess AI} & il Pawn viene posseduto all'avvio dal giocatore o da un AI Controller & {\footnotesize GD23, \allowbreak V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large B}}\\*
+\textbf{Blend Mode (Opaque, Masked, Translucent)} & come il materiale tratta la trasparenza & {\footnotesize UE3, \allowbreak UE14, \allowbreak UE16} \\
+\textbf{Build Configuration (Debug, DebugGame, Development, Shipping)} & il tipo di eseguibile prodotto dal packaging & {\footnotesize GD12, \allowbreak UE16} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large C}}\\*
+\textbf{Class Settings: Implemented Interfaces / Parent Class} & aggiungere un'interfaccia; cambiare la classe genitore & {\footnotesize UE12, \allowbreak GD23} \\
+\textbf{Collision Presets, Object Type, Object Responses} & come un componente risponde (Ignore, Overlap, Block) a ciascun canale & {\footnotesize UE6, \allowbreak UE11} \\
+\textbf{Create Child Blueprint Class} & un Blueprint figlio che eredita componenti, variabili ed eventi & {\footnotesize UE7, \allowbreak GD13} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large D}}\\*
+\textbf{Default Pawn Class} & il personaggio del giocatore (nella Game Mode o nei World Settings) & {\footnotesize UE8, \allowbreak UE9, \allowbreak GD23} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large E}}\\*
+\textbf{Enable Virtual Texture Support} & Project Settings: attiva le virtual texture & {\footnotesize UE14} \\
+\textbf{Expose on Spawn} & la variabile compare come pin nello Spawn Actor from Class & {\footnotesize V3.2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large F}}\\*
+\textbf{Find Results (Ctrl+F)} & cerca un testo nei grafi del Blueprint & {\footnotesize UE11} \\
+\textbf{Foliage Mode} & spargere mesh con un pennello come istanze & {\footnotesize UE13, \allowbreak UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large G}}\\*
+\textbf{GameMode Override} & World Settings: la Game Mode di una sola mappa & {\footnotesize UE12, \allowbreak GD19} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large I}}\\*
+\textbf{Instance Editable (occhietto)} & la variabile si modifica nei Details di ogni istanza & {\footnotesize UE2, \allowbreak UE7, \allowbreak UE14} \\
+\textbf{Is Variable} & rende un elemento del widget usabile nel Graph & {\footnotesize UE11, \allowbreak GD19} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large L}}\\*
+\textbf{Localization Dashboard} & lo strumento che raccoglie e traduce i testi del gioco & {\footnotesize V3.1} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large M}}\\*
+\textbf{Maps \& Modes (Project Settings)} & mappe di avvio, Game Instance Class, Game Mode di default & {\footnotesize UE8, \allowbreak GD12, \allowbreak GD16} \\
+\textbf{Material Domain (Surface, Deferred Decal)} & che tipo di materiale è & {\footnotesize UE3, \allowbreak UE16} \\
+\textbf{Mobility (Static, Stationary, Movable)} & se l'oggetto (o la luce) può muoversi e come viene illuminato & {\footnotesize UE13} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large N}}\\*
+\textbf{New Trace Channel / New Object Channel} & nuovi canali di collisione personalizzati & {\footnotesize UE5, \allowbreak UE6, \allowbreak UE12} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large P}}\\*
+\textbf{Package Project / Platforms} & creare l'eseguibile del gioco & {\footnotesize GD12, \allowbreak UE16} \\
+\textbf{Physical Surface (Project Settings)} & i nomi dei tipi di superficie & {\footnotesize UE10} \\
+\textbf{Plugins} & attivare e disattivare plugin (anche da Fab) & {\footnotesize UE16, \allowbreak V3.1} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large S}}\\*
+\textbf{Show Inherited Variables} & mostra nel My Blueprint le variabili del genitore & {\footnotesize GD13} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large U}}\\*
+\textbf{Use Material Attributes} & riduce il nodo del materiale a un unico ingresso Material Attributes & {\footnotesize UE14, \allowbreak UE15} \\
+\textbf{Use Pawn Control Rotation / Use Controller Rotation Yaw / Orient Rotation to Movement} & chi segue la rotazione della camera: la camera, il corpo, o il corpo verso il movimento & {\footnotesize UE9} \\
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\section{Scorciatoie da tastiera}
+\label{glos:sec:scorciatoie}
+
+\begingroup\small
+\begin{longtable}{@{}p{0.30\textwidth}p{0.52\textwidth}p{0.12\textwidth}@{}}
+\caption{Scorciatoie da tastiera nei grafi e nell'editor}\label{glos:tab:scorciatoie}\\
+\toprule
+\textbf{Scorciatoia} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{(continua dalla pagina precedente)}}\\
+\toprule
+\textbf{Scorciatoia} & \textbf{Che cosa fa} & \textbf{Dove} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize\emph{(continua)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{\large 0--9}}\\*
+\textbf{1 / 2 / 3 + clic (materiale)} & Constant; Constant2Vector; Constant3Vector & {\footnotesize UE3} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large A}}\\*
+\textbf{A / M / D / S + clic (materiale)} & Add; Multiply; Divide; Scalar Parameter & {\footnotesize UE3} \\
+\textbf{Alt + clic su un pin} & stacca i collegamenti del pin & {\footnotesize UE2, \allowbreak UE3} \\
+\textbf{Alt + trascinamento (actor)} & duplica l'actor nel livello & {\footnotesize UE1, \allowbreak UE16} \\
+\textbf{Alt + trascinamento (variabile)} & crea un SET & {\footnotesize UE2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large B}}\\*
+\textbf{B + clic} & Branch & {\footnotesize UE2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large C}}\\*
+\textbf{C (con nodi selezionati)} & Comment & {\footnotesize UE10} \\
+\textbf{Ctrl + trascinamento (variabile)} & crea un GET & {\footnotesize UE2} \\
+\textbf{Ctrl+G / Shift+G} & raggruppa e separa gli actor & {\footnotesize UE1, \allowbreak UE3, \allowbreak GD11} \\
+\textbf{Ctrl+S / Ctrl+Shift+S} & salva; salva tutto & {\footnotesize UE3, \allowbreak GD7, \allowbreak GD11} \\
+\textbf{Ctrl+Spazio} & apre il Content Drawer & {\footnotesize GD11} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large D}}\\*
+\textbf{Doppio clic su un filo} & Reroute Node & {\footnotesize UE10, \allowbreak UE15} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large F}}\\*
+\textbf{F8} & stacca la camera dal giocatore durante il Play & {\footnotesize UE11} \\
+\textbf{F9} & mette o toglie un breakpoint & {\footnotesize UE2, \allowbreak UE5, \allowbreak UE11} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large Q}}\\*
+\textbf{Q} & raddrizza i collegamenti (Straighten Connections) & {\footnotesize UE2} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{\large T}}\\*
+\textbf{T / U / L / P + clic (materiale)} & Texture Sample; Texture Coordinate; Lerp; Panner & {\footnotesize UE3} \\
+\end{longtable}
+\endgroup
+
+\section*{Punti chiave del capitolo}
+\addcontentsline{toc}{section}{Punti chiave del capitolo}
+\begin{itemize}
+  \item Il glossario è un indice: per ogni nodo dice che cosa fa e dove è stato
+        usato; la spiegazione completa resta nel capitolo indicato.
+  \item I nomi sono quelli inglesi dell'editor, cercabili con il tasto destro nel
+        grafo.
+  \item Le famiglie che tornano più spesso sono poche: eventi (Begin Play, Tick,
+        Overlap, Custom Event), flusso (Branch, Sequence, Delay, For Loop),
+        referenze (Get Player Character, Get Actor Of Class, Cast To), spazio
+        (Get/Set Location e Rotation, trace), interfaccia (Create Widget, Add to
+        Viewport, Set Percent).
+  \item Il capitolo è ``vivo'': ogni nodo nuovo visto a lezione va aggiunto alla
+        tabella giusta, in ordine alfabetico.
+\end{itemize}

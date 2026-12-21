@@ -7,27 +7,25 @@ Lezioni di Game Design (analogico e digitale), con elementi di Unreal Engine e i
 | Percorso | Contenuto |
 |---|---|
 | `main.tex` | Libro completo: copertina, frontespizio, indici, e tutte le parti con la loro pagina illustrata |
-| `libro-*.tex` | Un volume autonomo per ogni parte, con copertina propria (`libro-0-seminari`, `libro-c-conferenze`, `libro-1-unreal-engine`, `libro-2-analog-game-design`, `libro-3-professioni`, `libro-4-game-design`, `libro-5-revisioni`) |
+| `libro-*.tex` | Un volume autonomo per ogni parte, con copertina propria (`libro-0-seminari`, `libro-c-conferenze`, `libro-v-video`, `libro-1-unreal-engine`, `libro-2-analog-game-design`, `libro-3-professioni`, `libro-4-game-design`, `libro-5-revisioni`, `libro-6-glossario-unreal`) |
 | `preambolo.tex` | Preambolo comune a tutti i libri (pacchetti, macro `\slidefig` per le figure) |
 | `copertine.tex` | Copertine TikZ dei volumi e illustrazioni delle pagine di parte |
 | `parti/` | Contenuto di ogni parte (`\input` dei capitoli e numerazione), condiviso tra libro completo e volumi |
-| `img/` | Figure tratte dalle slide e dalle dispense delle lezioni (`img/AGD`, `img/GD`) e fotografie per le copertine (`img/copertine`) |
+| `img/` | Figure tratte dalle slide e dalle dispense delle lezioni (`img/AGD`, `img/GD`, `img/VID`) e fotografie per le copertine (`img/copertine`) |
 | `Seminari/` | Parte 0 – Seminari per il Game Designer (`GD0_*`) |
 | `Conferenze/` | Conferenze: GAMM di Roma, Checkpoint Festival (`CONF1_*`, capitoli C1.x) e On The Road a Zagarolo, giorno 1 (`CONF2_*`, C2.x) e giorno 2 (`CONF3_*`, C3.x); i file `*_0_*` introducono la parte e ciascun evento |
+| `Video/` | Video consigliati, raggruppati per canale: GDC (`VID1_*`, capitoli V1.x), People Make Games (`VID2_*`, V2.x), lezioni di rafforzo di programmazione (`VID3_*`, V3.x); `VID0` introduce la parte e i file `*_0_*` ciascun canale |
 | `UE/` | Parte 1 – Fondamenti di Unreal Engine (`UE1`–`UE16`) |
 | `AGD/` | Parte 2 – Analog Game Design (`AGD1`–`AGD20`) |
 | `Professioni/` | Parte 3 – Alcune professioni nel mondo videoludico (`AIV*`) |
-| `GD1/` | Parte 4 – Game Design (`GD1`–`GD25`) |
+| `GD1/` | Parte 4 – Game Design (`GD1`–`GD26`) |
 | `REV/GD/` | Parte 5 – Revisioni dei compiti |
+| `GLOS/` | Parte 6 – Glossario delle funzioni di Unreal Engine viste nel corso (capitolo G, tabelle alfabetiche) |
 | `blueprint_ninja/` | Documento a parte: *Diventare ninja dei Blueprint* (ha il suo `main.tex` e lo stile `bpninja.sty`) |
-| `blueprint_livelli/` | *Rifare i livelli in Blueprint* (solo PDF, nessun sorgente) |
-| `appunti/` | Appunti di lavoro non ancora integrati nel libro |
 
 Ogni capitolo è un file `.tex` senza preambolo, incluso tramite i file in `parti/`. I pacchetti necessari sono caricati in `preambolo.tex`.
 
 Le figure si inseriscono con `\slidefig{img/...}{didascalia}{fonte}{etichetta}`.
-
-> Nota: in `main.tex` la parte di Unreal Engine include per ora solo `UE1` e `UE2`; i capitoli `UE3`–`UE16` sono nel repository e si attivano aggiungendo le relative righe `\input{UE/...}`.
 
 ## Compilare
 

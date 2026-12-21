@@ -4,8 +4,8 @@
 %  Uso:
 %    \copertinaLibro{<chiave>}            copertina a tutta pagina di un volume
 %    \parteillustrata{<chiave>}{<titolo>}  \part{<titolo>} con la pagina illustrata
-%  Chiavi: completo, seminari, conferenze, unreal, agd, professioni,
-%          gamedesign, revisioni.
+%  Chiavi: completo, seminari, conferenze, video, unreal, agd, professioni,
+%          gamedesign, revisioni, glossario.
 %  Ogni copertina e' disegnata in TikZ (con alcune fotografie tratte dalle
 %  slide delle lezioni per AGD e Game Design). La parte centrale resta
 %  libera: nei volumi ospita titolo e autore, nel libro completo ospita il
@@ -33,6 +33,9 @@
 \definecolor{copRule}{HTML}{BFD3E6}
 \definecolor{copPen}{HTML}{D0262B}
 \definecolor{copPostit}{HTML}{FFE873}
+\definecolor{copCinema}{HTML}{4A1426}
+\definecolor{copCinemaDark}{HTML}{2A0B16}
+\definecolor{copInk}{HTML}{3B2F1E}
 
 % --- Elementi grafici riutilizzabili -----------------------------------
 \tikzset{
@@ -141,6 +144,16 @@
 \def\copertina@vol@revisioni{Volume 5}
 \def\copertina@col@revisioni{copPen}
 
+\def\copertina@titolo@video{Video consigliati}
+\def\copertina@sotto@video{GDC, People Make Games e lezioni di rafforzo di programmazione}
+\def\copertina@vol@video{Volume V}
+\def\copertina@col@video{copCinema}
+
+\def\copertina@titolo@glossario{Glossario delle funzioni di Unreal Engine}
+\def\copertina@sotto@glossario{Nodi, componenti, asset e scorciatoie visti nel corso, dalla A alla Z}
+\def\copertina@vol@glossario{Volume 6}
+\def\copertina@col@glossario{copInk}
+
 % --- Sfondi ---------------------------------------------------------------
 % Ogni sfondo disegna in coordinate di pagina (cm), con \W e \H dimensioni
 % del foglio. La fascia centrale (circa H/2 +- 4.6 cm) resta per i testi.
@@ -179,9 +192,9 @@
     \draw[-{Stealth[length=3mm]}, white, line width=1pt] (d) -- (e);
     \draw[-{Stealth[length=3mm]}, white, line width=1pt, dashed] (d.south) to[bend left=35] (b.south);
   \end{scope}
-  % dorsi dei sette volumi
-  \foreach \c/\t [count=\k] in {copRed/0, copViolet/C, copBlueprint/1, copFelt/2, copTeal/3, copSlate/4, copPen/5} {
-    \pgfmathsetmacro{\sx}{\W/2 - 7*1.1/2 + (\k-1)*1.1}
+  % dorsi dei nove volumi
+  \foreach \c/\t [count=\k] in {copRed/0, copViolet/C, copCinema/V, copBlueprint/1, copFelt/2, copTeal/3, copSlate/4, copPen/5, copInk/6} {
+    \pgfmathsetmacro{\sx}{\W/2 - 9*1.1/2 + (\k-1)*1.1}
     \fill[\c, draw=copGold, line width=.6pt] (\sx,1.2) rectangle ++(1,2.2);
     \node[text=copGold, font=\sffamily\bfseries] at (\sx+.5,2.3) {\t};
   }
@@ -385,6 +398,55 @@
     \node[fill=copPostit, drop shadow={opacity=.3}, rotate=\a, minimum width=3.6cm, minimum height=2.2cm,
           text width=3.2cm, align=center, font=\sffamily\bfseries\itshape\large, text=copPen] at (\x,\y) {\t};
   }
+}
+
+% Video consigliati: pellicola, pulsante play e barra di avanzamento
+\def\copertina@video{%
+  \shade[top color=copCinema, bottom color=copCinemaDark] (0,0) rectangle (\W,\H);
+  % due strisce di pellicola, in alto e in basso
+  \foreach \y in {\H-3.4, 1.0} {
+    \fill[black!90] (0,\y) rectangle (\W,\y+2.4);
+    \foreach \k in {0,...,30} {
+      \fill[white!85!black] (\k*0.8+.15,\y+.12) rectangle ++(.4,.28);
+      \fill[white!85!black] (\k*0.8+.15,\y+2.0) rectangle ++(.4,.28);
+    }
+    \foreach \k in {0,...,6} {
+      \pgfmathsetmacro{\op}{0.25+mod(\k,3)*0.15}
+      \fill[copGold, opacity=\op, rounded corners=2pt] (\k*3.2+.4,\y+.55) rectangle ++(2.7,1.3);
+    }
+  }
+  % pulsante play
+  \fill[copPen] (\W-3.2,\H-6.2) circle (1.2);
+  \fill[white] (\W-3.6,\H-6.85) -- (\W-3.6,\H-5.55) -- (\W-2.5,\H-6.2) -- cycle;
+  % etichette dei canali
+  \node[fill=copGold, text=copCinemaDark, rounded corners=4pt, font=\sffamily\bfseries\small, rotate=-4]
+    at (4.6,\H-5.6) {GDC};
+  \node[fill=white, text=copCinema, rounded corners=4pt, font=\sffamily\bfseries\small, rotate=3]
+    at (8.4,\H-6.3) {People Make Games};
+  \node[fill=copCyan, text=copCinemaDark, rounded corners=4pt, font=\sffamily\bfseries\small, rotate=-2]
+    at (\W/2,5.0) {Lezioni di rafforzo};
+  % barra di avanzamento del video
+  \fill[white, opacity=.3, rounded corners=1pt] (2.2,3.9) rectangle (\W-2.2,4.05);
+  \fill[copPen, rounded corners=1pt] (2.2,3.9) rectangle (\W*0.62,4.05);
+  \fill[copPen] (\W*0.62,3.975) circle (.16);
+}
+
+% Glossario: un dizionario di nodi Blueprint
+\def\copertina@glossario{%
+  \fill[copInk] (0,0) rectangle (\W,\H);
+  \begin{scope}[opacity=.10]
+    \foreach \l [count=\k] in {A,B,C,D,E,F,G,H,I,L,M,N,O,P,R,S,T,U,V,W} {
+      \pgfmathsetmacro{\lx}{1.2 + mod(\k-1,5)*4.6}
+      \pgfmathsetmacro{\ly}{\H - 1.6 - floor((\k-1)/5)*1.7}
+      \node[text=copPaper, font=\rmfamily\bfseries\fontsize{40}{40}\selectfont] at (\lx,\ly) {\l};
+    }
+  \end{scope}
+  \copBPnode{2.0}{\H-2.0}{4.4}{copBlueprint!60!copCyan}{Print String}{2}
+  \copBPnode{\W-6.6}{\H-2.6}{4.4}{copGold!80!black}{Branch}{1}
+  \copBPnode{7.6}{\H-4.4}{5.0}{copTeal}{Cast To Glass}{2}
+  \copBPnode{2.4}{7.8}{4.8}{copPen}{Event BeginPlay}{1}
+  \copBPnode{\W-7.2}{8.4}{5.0}{copViolet}{Line Trace By Channel}{3}
+  \copBPnode{8.4}{5.2}{4.4}{copFelt}{Delay}{2}
 }
 
 % --- Modi: volume autonomo o pagina di parte --------------------------------
